@@ -1,4 +1,5 @@
 ><!DOCTYPE html>
+<!-- V28.5.12 : អានសំឡេងស្របគ្នាច្រើនជាងមុន (PAR 20, ×4 ក្នុង Server, ឡើងវិញលឿន 3s) · បន្ថែមម៉ូឌែល Gemini 3.8/3.7/3.5 Flash, 3.1 Pro, 2.5 Pro/Flash/Flash-Lite -->
 <!-- V28.4.10 : សាក KEEP មុន Native (តេស្តល្បឿន) · V28.4.9 : សារ Export ចប់ (បង្ហាញពេល prep/voice/render/ffmpeg/save) នៅជាប់ ៣ នាទី — ចុចលើសារដើម្បីបិទ · គ្មានអ្វីផ្សេងប្តូរ -->
 <!-- V28.4.3 : Prompt បកប្រែ — ឃ្លាវែងត្រូវបង្រួមខ្លីដោយរក្សាអត្ថន័យ (ច្បាប់ឃ្លាវែង) + កន្ទុយពាក្យអារម្មណ៍ត្រូវតែមានក្នុងឈុតទំនើប/ជិតស្និទ្ធ (ណា ណ៎ ហ្មង តើ អញ្ចឹង វ៉ាយ ហាស ចា៎ ចុះ) · ប្តូរ cache v20→v21 -->
 <!-- V28.4.2 : សំឡេងអាន — ឃ្លាមិនត្រូវបានកាត់/ជាន់ដោយឃ្លាបន្ទាប់ទៀត: (១) រុញឃ្លាបន្ទាប់បានដល់ 1.2s ដើម្បីរង់ចាំឃ្លាមុនអានចប់ (ពីមុន 0.15s) (២) កាត់ឃ្លាតាមការផ្អាកតួអង្គ ត្រឹមសញ្ញាវណ្ណយុត្តិ/ពាក្យតភ្ជាប់ មិនកាត់ត្រង់ចន្លោះដកឃ្លាធម្មតាទៀត -->
@@ -1014,6 +1015,13 @@ html body #pbot .pst span,html body #pbot .pst span.on,html body #pbot .pst span
 <option value="gemini-3.0-pro">👑 3.0 Pro (អាជីព)</option>
 <option value="gemini-2.5-pro">💎 2.5 Pro (ហេតុផល)</option>
 <option value="gemini-3.0-flash">⚡ 3.0 Flash (លឿន 1-2s)</option>
+<option value="gemini-3.8-flash">🚀 3.8 Flash (ថ្មីបំផុត)</option>
+<option value="gemini-3.7-flash">✨ 3.7 Flash</option>
+<option value="gemini-3.6-flash">⚡ 3.6 Flash (ស្ថេរភាព)</option>
+<option value="gemini-3.5-flash">⚖️ 3.5 Flash</option>
+<option value="gemini-3.1-pro-preview">🔥 3.1 Pro (គុណភាពខ្ពស់បំផុត)</option>
+<option value="gemini-2.5-flash">⚡ 2.5 Flash</option>
+<option value="gemini-2.5-flash-lite">🪶 2.5 Flash-Lite</option>
 </select>
 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:9px;top:10px;pointer-events:none"><path d="M6 9l6 6 6-6"/></svg>
 </div>
@@ -1234,8 +1242,8 @@ const voiceOfSlot=i=>(i%2===0)?"km-KH-PisethNeural":"km-KH-SreymomNeural";
 genView();slots();steps();
 
 /* gemini panel */
-const GM=[["3.0 Flash Preview","gemini-3-flash-preview"],["3.6 Flash","gemini-3.6-flash"],["3.5 Flash-Lite","gemini-3.5-flash-lite"],["3.1 Flash-Lite","gemini-3.1-flash-lite"],["3.8 Flash","gemini-3.8-flash"],["3.7 Flash","gemini-3.7-flash"],["3.5 Flash","gemini-3.5-flash"],["2.5 Flash","gemini-2.5-flash"],["2.5 Flash-Lite","gemini-2.5-flash-lite"],["3.1 Pro","gemini-3.1-pro-preview"],["2.5 Pro","gemini-2.5-pro"]];
-const GMX={"gemini-3-flash-preview":"👑 3.0 Flash Preview","gemini-3.6-flash":"⚡ 3.6 Flash (ស្ថេរភាព)","gemini-3.5-flash-lite":"🛡️ 3.5 Flash-Lite (ស្តង់ដារ)","gemini-3.1-flash-lite":"🔹 3.1 Flash-Lite (សន្សំ Token)","gemini-3.8-flash":"🚀 3.8 Flash (ឆ្លាតបំផុតក្នុង Flash)","gemini-3.7-flash":"⚡ 3.7 Flash (ស្ថេរភាព)","gemini-3.5-flash":"⚡ 3.5 Flash","gemini-2.5-flash":"💡 2.5 Flash (បម្រុង)","gemini-2.5-flash-lite":"💸 2.5 Flash-Lite (ស្រាល)","gemini-3.1-pro-preview":"🔥 3.1 Pro (ឆ្លាតខ្លាំង · យឺត)","gemini-2.5-pro":"💎 2.5 Pro (ហេតុផល · យឺត)"};
+const GM=[["3.0 Flash Preview","gemini-3-flash-preview"],["3.6 Flash","gemini-3.6-flash"],["3.5 Flash-Lite","gemini-3.5-flash-lite"],["3.1 Flash-Lite","gemini-3.1-flash-lite"],["3.8 Flash","gemini-3.8-flash"],["3.7 Flash","gemini-3.7-flash"],["3.5 Flash","gemini-3.5-flash"],["3.1 Pro","gemini-3.1-pro-preview"],["2.5 Pro","gemini-2.5-pro"],["2.5 Flash","gemini-2.5-flash"],["2.5 Flash-Lite","gemini-2.5-flash-lite"]];
+const GMX={"gemini-3-flash-preview":"👑 3.0 Flash Preview","gemini-3.6-flash":"⚡ 3.6 Flash (ស្ថេរភាព)","gemini-3.5-flash-lite":"🛡️ 3.5 Flash-Lite (ស្តង់ដារ)","gemini-3.1-flash-lite":"🔹 3.1 Flash-Lite (សន្សំ Token)","gemini-3.8-flash":"🚀 3.8 Flash (ថ្មីបំផុត · ខ្មែរល្អ)","gemini-3.7-flash":"✨ 3.7 Flash (ខ្មែរល្អ)","gemini-3.5-flash":"⚖️ 3.5 Flash (ស្ថេរភាព)","gemini-3.1-pro-preview":"🔥 3.1 Pro (គុណភាពខ្ពស់បំផុត)","gemini-2.5-pro":"💎 2.5 Pro (ហេតុផលល្អ)","gemini-2.5-flash":"⚡ 2.5 Flash (លឿន ស្ថេរភាព)","gemini-2.5-flash-lite":"🪶 2.5 Flash-Lite (ស្រាល)"};
 {const _g=S.get("gmid",null),_i=GM.findIndex(m=>m[1]===_g);if(_i>=0)gmodel=_i}
 const gmHtml=()=>{const _st=window.__zsfAutoSt,_auto=_st?_st.on:(S.get("gmauto",true)!==false),_cur=_auto?"auto":GM[gmodel][1];return `<div style="position:relative;width:100%"><select id="gmSel" style="display:block;width:100%;height:38px;padding:0 30px 0 12px;border-radius:9px;border:1px solid #ffb703;background:#0f172a;color:#ffb703;font-size:13.5px;font-weight:700;-webkit-appearance:none;appearance:none"><option value="auto"${_cur==="auto"?" selected":""}>🤖 Auto (ស្វ័យប្រវត្តិ)</option>${GM.map(m=>`<option value="${m[1]}"${m[1]===_cur?" selected":""}>${GMX[m[1]]||m[0]}</option>`).join("")}</select><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffb703" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:11px;top:13px;pointer-events:none"><path d="M6 9l6 6 6-6"/></svg></div>`};
 function gmBind(){const sel=document.getElementById("gmSel");if(!sel)return;sel.onchange=function(){const v=sel.value,st=window.__zsfAutoSt;if(v==="auto"){if(st)st.on=true;S.set("gmauto",true);gms();if(typeof zsfAutoRun==="function")zsfAutoRun(true);return}const i=GM.findIndex(m=>m[1]===v);if(i<0)return;if(st)st.on=false;S.set("gmauto",false);gmodel=i;if(typeof selections!=="undefined")selections.geminiModel=GM[i][1];S.set("gmid",GM[i][1]);gms()}}
@@ -2251,7 +2259,7 @@ function stretchRaw(raw,tempo){
  __stLock=job.catch(()=>{});return job}
 /* ===== v21 : TTS លឿន + ច្បាស់ ៖ retry, cache (មិនបង្កើតឃ្លាដដែលពីរដង), កាត់ស្ងាត់ដើម/ចុង, WSOLA ក្នុង JS (មិនរង់ចាំ FFmpeg) ===== */
 const TTS_CONC=6,TTS_TRIES=3,__ttsCache=new Map(),__sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function __zsfC(k,ms){if(k==="r429"){window.__zsfLast429=Date.now();window.__zsfParCap=Math.max(1,Math.ceil((window.__zsfParCap||1)/2))}else if(k==="ok"&&window.__zsfParTgt&&(window.__zsfParCap||1)<window.__zsfParTgt&&Date.now()-(window.__zsfLast429||0)>8000)window.__zsfParCap++; /* PERF: 429 → បន្ថយពាក់កណ្តាល ហើយស្តារវិញ (មិនជាប់ ១ រហូត) */
+function __zsfC(k,ms){if(k==="r429"){window.__zsfLast429=Date.now();window.__zsfParCap=Math.max(1,Math.ceil((window.__zsfParCap||1)/2))}else if(k==="ok"&&window.__zsfParTgt&&(window.__zsfParCap||1)<window.__zsfParTgt&&Date.now()-(window.__zsfLast429||0)>3000)window.__zsfParCap++; /* PERF: 429 → បន្ថយពាក់កណ្តាល ហើយស្តារវិញ (មិនជាប់ ១ រហូត) */
  const R=window.__zsfReq=window.__zsfReq||{ok:0,r429:0,to:0,err:0,ms:0};R[k]=(R[k]||0)+1;if(ms)R.ms+=ms}
 async function ttsRaw(text,slot,speed,pitch){
  try{if(/[0-9\uFF10-\uFF19\u17E0-\u17E9\[\]\uFF3B\uFF3D\u3010\u3011]/.test(text)){const __c=zsfTtsText(text);if(__c)text=__c}}catch(_){} /* V28.3.10 */
@@ -2506,9 +2514,9 @@ async function buildDub(btn){
    done++;{let eta="";if(done>=6){const sc=(Date.now()-T0d)/done*(J2.length-done)/1000;eta=" • នៅសល់ ~"+(sc>=90?Math.round(sc/60)+" នាទី":Math.max(1,Math.round(sc))+" វិនាទី")}zsfTdSet(btn,`🎙 កំពុងបង្កើតសំឡេងខ្មែរ `,done,J2.length,eta)}
   }
  }
- {let PAR=12;try{const v=parseInt(localStorage.getItem("zsf_tts_par"));if(v>=1&&v<=12)PAR=v}catch(_){}
+ {let PAR=20;try{const v=parseInt(localStorage.getItem("zsf_tts_par"));if(v>=1&&v<=32)PAR=v}catch(_){}
   const healthy=ttsList().filter(u=>!(__ttsH[u]&&__ttsH[u].until>Date.now())).length;
-  window.__zsfParCap=Math.max(1,Math.min(PAR,Math.max(1,healthy*2),J2.length));window.__zsfParTgt=window.__zsfParCap;window.__zsfLast429=0;
+  window.__zsfParCap=Math.max(1,Math.min(PAR,Math.max(1,healthy*4),J2.length));window.__zsfParTgt=window.__zsfParCap;window.__zsfLast429=0;
   await Promise.all(Array.from({length:window.__zsfParCap},(_,k)=>wk(k)))}const __m2=Date.now();
  /* V27.8.19: ឃ្លាណាបរាជ័យ → ព្យាយាមម្តងទៀតរហូតដល់ ៥ ជុំ (តិចៗម្តង រង់ចាំរវាងជុំ) មិនរំលងចោលទេ */
  /* V27.8.19: ឃ្លាក្នុង SRT ដែលមិនបានចូលជាការងារអាន (អត្ថបទទទេបន្ទាប់ពីសម្អាត) → អានពីអត្ថបទដើម (ដកតែ tag) */
@@ -2522,7 +2530,7 @@ async function buildDub(btn){
  for(let rd=0;rd<12&&left.length;rd++){
   await __sleep(Math.min(3000,400+rd*400)+Math.random()*300);
   const q=left.slice();left=[];let qi=0;
-  const W=Math.min(rd<8?3:1,q.length); /* V28.1.0: retry 2 ស្របគ្នា ហើយ ១ ក្នុងជុំចុងក្រោយ */
+  const W=Math.min(rd<8?5:1,q.length); /* V28.1.0: retry 2 ស្របគ្នា ហើយ ១ ក្នុងជុំចុងក្រោយ */
   await Promise.all(Array.from({length:W},async()=>{while(qi<q.length){const ji=q[qi++];btn.textContent=`🔁 ព្យាយាមឃ្លាដែលអានមិនបាន ${okJ.size}/${J2.length} • ជុំ ${rd+1} នៃ 12 • នៅសល់ ${Math.max(0,q.length-qi+1)} ឃ្លា`+(window.__zsfLastTtsErr?" • "+window.__zsfLastTtsErr:"");if(!(await one(ji)))left.push(ji)}}));
  }
  /* V28.3.3: last safety net - lines still failing after 12 rounds are tried one by one with the local-stretch path (no server rate parameter) */
@@ -4051,7 +4059,7 @@ function zsfErrKind(e){var m=String((e&&e.message)||e||""),s=e&&e.status;
  if((s>=500)||/high demand|overloaded|unavailable|try again|timeout|abort|failed to fetch|network|invalid json/i.test(m))return"busy";
  if(s===400)return"invalid";return"busy"}
 function zsfWait(ms){return new Promise(function(r){setTimeout(r,ms)})}
-var ZSF_TR_ALT=["gemini-4-hydrogen","gemini-3.8-flash","gemini-3.7-flash","gemini-3.6-flash","gemini-3.5-flash","gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-flash-lite-latest","gemini-2.5-flash","gemini-2.5-flash-lite"],zsfTrCool={},zsfTrDay={},zsfTrNote=0;
+var ZSF_TR_ALT=["gemini-4-hydrogen","gemini-3.8-flash","gemini-3.7-flash","gemini-3.6-flash","gemini-3.5-flash","gemini-flash-latest","gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-flash-lite-latest"],zsfTrCool={},zsfTrDay={},zsfTrNote=0;
 function zsfTrModels(){var cur=selections.geminiModel,l=[cur].concat(ZSF_TR_ALT);return l.filter(function(m,i,a){return m&&a.indexOf(m)===i})}
 function zsfTrCooled(key,m){var u=zsfTrCool[key+"|"+m]||zsfTrCool[key+"|*"];return !!u&&Date.now()<u}
 async function zsfTrRequest(pr,key,model){
@@ -6377,7 +6385,7 @@ $("#asrGem").onclick=zsfTranscribeGeminiMain;
 
 /* ===== V11.3 : Auto Model — ស្វែងរក Gemini model ដែលដំណើរការភ្លាមៗដោយស្វ័យប្រវត្តិ ===== */
 window.__zsfAutoSt=window.__zsfAutoSt||{on:S.get("gmauto",true)!==false,busy:false,p:null};
-var ZSF_AUTO_PRI=["gemini-3.6-flash","gemini-3-flash-preview","gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.7-flash","gemini-3.8-flash","gemini-3.5-flash","gemini-2.5-flash","gemini-2.5-flash-lite"];
+var ZSF_AUTO_PRI=["gemini-3.6-flash","gemini-3-flash-preview","gemini-3.5-flash-lite","gemini-3.1-flash-lite"];
 function zsfAutoBtn(){
   var st=window.__zsfAutoSt||{},cur="";
   try{var i=GM.findIndex(function(m){return m[1]===selections.geminiModel});if(i>=0)cur=GM[i][0]}catch(_){}
@@ -7327,15 +7335,15 @@ async function translateAll(){
    if(bad.length){
     try{setProgress(95,"✂️ កំពុងកាត់ឃ្លាវែងពេក "+bad.length+" ឃ្លា ឱ្យសមនឹងមាត់តួ...")}catch(_){}
     var key2=null;for(var q2=0;q2<keys.length;q2++){if(!dead[keys[q2]]){key2=keys[q2];break}}
-    var mods=zsfTrModels().slice(0,3),__shT0=Date.now();
-    if(key2){for(var c2=0;c2<bad.length&&!abort&&Date.now()-__shT0<60000;c2+=25){
-     var grp=bad.slice(c2,c2+25),spr="ROLE: expert Khmer subtitle editor for a dubbed Chinese short drama.\nEach numbered item gives the ORIGINAL Chinese line, the CURRENT Khmer translation and MAX (the maximum number of Khmer letters that fits the speaker's mouth time).\nTASK: rewrite the CURRENT Khmer so it is at most MAX letters (a little over is allowed ONLY if the meaning needs it) WITHOUT losing meaning. KEEP: every name, number (as Khmer words), negation (មិន កុំ គ្មាន), question, the key fact, the emotion, the speaker's register and the fitting ending word and end mark. DELETE only: filler words, repeated words, empty connectors and subject pronouns that the verb already makes clear; use short spoken words (បើ not ប្រសិនបើ, ព្រោះ not ដោយសារតែ, ពេល not នៅពេលដែល). The result must be a complete natural sentence that a listener understands without the Chinese. Check it against the ORIGINAL once more: nothing important may be missing and nothing may be added. If the line cannot be shortened without losing meaning, output the CURRENT line unchanged.\nNumbers as Khmer words; no Latin letters; never the repeat sign ៗ.\nOUTPUT FORMAT: keep the numbering and the order. Output only the numbered lines, one line per item, no notes.\n"+grp.map(function(g,x){return (x+1)+". ORIGINAL: "+plain(g.j).replace(/\n/g," ")+" | CURRENT: "+out[g.j]+" | MAX: "+g.bd}).join("\n");
+    var mods=zsfTrModels();
+    if(key2){for(var c2=0;c2<bad.length&&!abort;c2+=25){
+     var grp=bad.slice(c2,c2+25),spr="ROLE: expert Khmer subtitle editor for a dubbed Chinese short drama.\nEach numbered item gives the ORIGINAL Chinese line, the CURRENT Khmer translation and MAX (the maximum number of Khmer letters that fits the speaker's mouth time).\nTASK: rewrite the CURRENT Khmer so it is at most MAX letters (a little over is allowed ONLY if the meaning needs it) WITHOUT losing meaning. KEEP: every name, number (as Khmer words), negation (មិន កុំ គ្មាន), question, the key fact, the emotion, the speaker's register and the fitting ending word and end mark. DELETE only: filler words, repeated words, empty connectors and subject pronouns that the verb already makes clear; use short spoken words (បើ not ប្រសិនបើ, ព្រោះ not ដោយសារតែ, ពេល not នៅពេលដែល). The result must be a complete natural sentence that a listener understands without the Chinese. Check it against the ORIGINAL once more: nothing important may be missing and nothing may be added. If the line cannot be shortened without losing meaning, output the CURRENT line unchanged.\nNumbers as Khmer words; no Latin letters; never the repeat sign ៗ.\nOUTPUT: only the numbered lines, same order, one line per item, no notes.\n"+grp.map(function(g,x){return (x+1)+". ORIGINAL: "+plain(g.j).replace(/\n/g," ")+" | CURRENT: "+out[g.j]+" | MAX: "+g.bd}).join("\n");
      var done2=false;
-     for(var mi2=0;mi2<mods.length&&!done2&&Date.now()-__shT0<60000;mi2++){if(zsfTrCooled(key2,mods[mi2]))continue;
-      try{var tx2=await Promise.race([requestGeminiOnce(spr,key2,mods[mi2],false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},25000)})]);
+     for(var mi2=0;mi2<mods.length&&!done2;mi2++){if(zsfTrCooled(key2,mods[mi2]))continue;
+      try{var tx2=await Promise.race([requestGeminiOnce(spr,key2,mods[mi2],false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},60000)})]);
        var ar2=zsfParseNumbered(tx2,grp.length),pp=[];
        ar2.forEach(function(v,x){if(v===null)return;var g=grp[x],t=String(v).replace(ZSF_TAGANY,"").replace(/\s*\(\d+(?:\.\d+)?\s*s\)\s*$/i,"");t=zsfStripDur(t).trim();var nn=kl(t),on=kl(out[g.j]);if(t&&zsfTrOk(tv,plain(g.j),t)&&nn<on&&nn>=Math.min(on,g.bd)*0.5){out[g.j]=t;pp.push([zk(g.j),t]);live(g.j)}});
-       if(pp.length)zsfTrPutMany(pp);done2=true}catch(e2){try{zsfTrCool[key2+"|"+mods[mi2]]=Date.now()+60000}catch(_){}}
+       if(pp.length)zsfTrPutMany(pp);done2=true}catch(e2){}
      }
     }}
    }
@@ -7383,7 +7391,7 @@ function zsfCjkCount(t){var m=String(t||"").match(/[㐀-䶿一-鿿豈-﫿]/g);re
 var ZSF_LEN_PROMPT="You are a professional Khmer subtitle editor for a Chinese short drama. Each numbered item below gives the Chinese source line (CN), the current Khmer translation (KM) which is TOO LONG for the voice-over, and a target length (TARGET, in Khmer letters). Rewrite ONLY the Khmer so that it is about 90% of the current length (at or just under TARGET) and NEVER below 85% of it: do not over-shorten, the line must stay natural, complete and not clipped. "+
 "KEEP the complete meaning: every fact, name, number (write numbers as Khmer words), negation, emotion, and who is speaking to whom, with the same address terms. Shorten ONLY by cutting filler words, repeated subjects/pronouns, wordy connectors and redundant particles, and by choosing the most natural compact spoken Khmer. Never drop information to reach the target: if it cannot be shortened to about 90% without losing meaning, shorten only as far as is safe (a smaller cut is fine). Keep the speaker's voice and the spoken ending particles that fit the tone (e.g. ហ្អេស, ហ្នឹង, សោះ). "+
 "END MARK (MANDATORY): end every line with exactly ONE punctuation mark that truly fits the emotion of the Chinese source line and the Khmer meaning: ! for anger, shouting, orders or strong emotion; ? for a real question; ?! for a shocked question; ... when the sentence trails off or continues; ។ for a calm finished statement. ENDING PARTICLE (MANDATORY): if the current KM ends with a spoken ending particle (e.g. ហ្អេស, អ្ហេស, ហ្អី, ហ្អក, ណា, ចុះ, សោះ, ផង, ទេ, ដែរ, ម្ល៉េះ), the shortened line MUST keep a fitting ending particle too, followed by the end mark; a line must never stop abruptly in the middle of the sentence. If the current KM already ends with a mark that fits, keep it. Decide from the meaning of each line, never out of habit. "+
-"NO LATIN LETTERS and NO Chinese characters in the output. OUTPUT FORMAT: keep the numbering and the order, one line per item, and do not add any tag like [1] or [2]. Output only numbered lines.";
+"NO LATIN LETTERS and NO Chinese characters in the output. Keep the numbering, one line per item, and do not add any tag like [1] or [2]. Output only numbered lines.";
 /* V27.7.4 : ការពារអត្ថន័យ — បដិសេធឃ្លាកាត់ បើបាត់ពាក្យបញ្ចប់ ឬបាត់ពាក្យបដិសេធ (មិន/កុំ/គ្មាន) → ទុកឃ្លាដើម */
 function zsfLenGuard(old,nw){
  var P=["ហ្អេស","អ្ហេស","ហ្អី","អ្ហី","ហ្អក","សោះ","ណា៎","ណា","ចុះ","ទេ","ផង","ដែរ","ម្ល៉េះ","ឯណា","ហើយ"],NEG=["មិន","កុំ","គ្មាន"];
@@ -9389,7 +9397,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.14";
+  var EMB="28.5.15";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
