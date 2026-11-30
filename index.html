@@ -1392,7 +1392,7 @@ function load(f){file=f;V.preload="auto";V.poster="data:image/gif;base64,R0lGODl
 $("#browse").onclick=$("#b2").onclick=()=>$("#vidFile").click();$("#vidFile").onchange=e=>e.target.files[0]&&load(e.target.files[0]);
 V.onloadedmetadata=()=>{$("#td").textContent=fmt(V.duration);$("#tot").innerHTML=ICO.timer+" "+fmt(V.duration);plan()};
 V.addEventListener("loadedmetadata",function(){try{if(!V.currentTime&&V.paused)V.currentTime=0.05}catch(e){}});V.addEventListener("loadeddata",function(){try{if(!V.currentTime&&V.paused&&V.readyState>=2)V.currentTime=0.05}catch(e){}});
-V.ontimeupdate=()=>{const t=V.currentTime;$("#tc").textContent=fmt(t);$("#seek").value=V.duration?t/V.duration*100:0;const c=cues.find(x=>t>=x.s&&t<=x.e);$("#sub").textContent=c?c.t:""};
+V.ontimeupdate=()=>{const t=V.currentTime;$("#tc").textContent=fmt(t);$("#seek").value=V.duration?t/V.duration*100:0;const c=cues.find(x=>t>=x.s&&t<=x.e);$("#sub").textContent=(c&&!zsfHasCjk(c.t))?c.t:""};
 V.onplay=()=>$("#bigPlay").classList.add("hide");V.onpause=()=>$("#bigPlay").classList.remove("hide");
 $("#seek").oninput=e=>{if(V.duration)V.currentTime=e.target.value/100*V.duration};
 $("#bigPlay").onclick=$("#play").onclick=()=>V.play();$("#stop").onclick=()=>{V.pause();V.currentTime=0};
@@ -6521,7 +6521,7 @@ gms();
 
 /* E5. មិនបង្ហាញ tag [1]-[4] លើវីដេអូ និងពេល Export */
 var __stripTag=function(t){return String(t).replace(/\[[1-4]\]\s*/g,"")};
-V.ontimeupdate=function(){var t=V.currentTime;$("#tc").textContent=fmt(t);$("#seek").value=V.duration?t/V.duration*100:0;var c=cues.find(function(x){return t>=x.s&&t<=x.e});$("#sub").textContent=c?__stripTag(c.t):""};
+V.ontimeupdate=function(){var t=V.currentTime;$("#tc").textContent=fmt(t);$("#seek").value=V.duration?t/V.duration*100:0;var c=cues.find(function(x){return t>=x.s&&t<=x.e});$("#sub").textContent=(c&&!zsfHasCjk(c.t))?__stripTag(c.t):""};
 var __capOrig=caption;
 caption=function(c,t,x,y,w,fs){return __capOrig(c,__stripTag(t),x,y,w,fs)};
 
@@ -9398,7 +9398,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.16";
+  var EMB="28.5.17";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
