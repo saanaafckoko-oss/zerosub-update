@@ -5520,7 +5520,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   /* Gemini: short clips for uncertain lines only. items=[{id,ms:{s,e},s,e,text}] (s,e = seconds in the WAV) ; refs = reference voices ; ctxSec = clip length incl. context */
   function gxParts(A,items,refs,ctxSec){
     var f=A.info.fmt,dur=A.info.data.len/(f.ba||2*(f.ch||1))/f.sr,cs=ctxSec||3;
-    var parts=[{text:"You are a careful voice classifier for a Chinese short drama (voice gender: male or female only). Below are short audio clips cut from the same video. You may first hear a few REFERENCE clips (voices already verified by acoustic measurement; they can be other characters than the targets, so use them only to calibrate your ear). Then come the TARGET clips. Each target clip is introduced by a label with its LINE NUMBER, the video time, the Chinese subtitle text, and the seconds INSIDE the clip where the target line is spoken; the clip also contains context before and after that may belong to other people. Listen ONLY to the voice that speaks the target subtitle text between those seconds. Decide ONE tag per line: tag 1 = male voice; tag 2 = female voice. There are ONLY these two tags: NEVER answer 3 or 4. Whether the line is normal speech, a whisper, a shout, a phone call, a narrator or a character's inner thought / mind-voice / voice-over does NOT matter: always classify it by the gender of the voice you hear. Decide the speaker gender (male or female) from the physical sound of the voice. Judge the gender only from the physical sound of the voice: pitch together with timbre, resonance and formants. Boyish voices and deep female voices exist, so never decide from pitch alone, and never from the subtitle wording, names or titles. For an inner thought, the gender is the gender of the thinking voice you hear (still answer tag 1 or 2). For each line also give conf: \"high\" only when you are certain; use \"low\" whenever the clip is very short, noisy, whispered, shouted, covered by music or overlapped by another voice, or you hesitate for any reason (then still give your best tag). Never claim \"high\" when you are unsure. Never mix up line numbers."}];
+    var parts=[{text:"You are a careful voice classifier for a Chinese short drama (voice gender: male or female only). Below are short audio clips cut from the same video. You may first hear a few REFERENCE clips (voices already verified by acoustic measurement; they can be other characters than the targets, so use them only to calibrate your ear). Then come the TARGET clips. Each target clip is introduced by a label with its LINE NUMBER, the video time, the Chinese subtitle text, and the seconds INSIDE the clip where the target line is spoken; the clip also contains context before and after that may belong to other people. Listen ONLY to the voice that speaks the target subtitle text between those seconds. Speech inside the clip but outside the target seconds usually belongs to the OTHER person of the dialogue: ignore it completely, and ignore background music and sound effects. Decide ONE tag per line: tag 1 = male voice; tag 2 = female voice. There are ONLY these two tags: NEVER answer 3 or 4. Whether the line is normal speech, a whisper, a shout, a phone call, a narrator or a character's inner thought / mind-voice / voice-over does NOT matter: always classify it by the gender of the voice you hear. Decide the speaker gender (male or female) from the physical sound of the voice. Judge the gender only from the physical sound of the voice: pitch together with timbre, resonance and formants. Boyish voices and deep female voices exist, so never decide from pitch alone, and never from the subtitle wording, names or titles. For an inner thought, the gender is the gender of the thinking voice you hear (still answer tag 1 or 2). For each line also give conf: \"high\" only when you are certain; use \"low\" whenever the clip is very short, noisy, whispered, shouted, covered by music or overlapped by another voice, or you hesitate for any reason (then still give your best tag). Never claim \"high\" when you are unsure. Never mix up line numbers."}];
     (refs||[]).forEach(function(q){
       var a=Math.max(0,q.s),b=Math.min(dur,q.s+Math.min(3.5,q.e-q.s));
       if(b-a<0.8)return;
@@ -5528,7 +5528,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,a,b))}});
     });
     items.forEach(function(q){
-      var len=q.e-q.s,pad=Math.max(1,(cs-len)/2),a=Math.max(0,q.s-pad),b=Math.min(dur,q.e+pad);
+      var len=q.e-q.s,pad=Math.max(0.4,Math.min(1.2,(cs-len)/2)),a=Math.max(0,q.s-pad),b=Math.min(dur,q.e+pad);
       parts.push({text:"TARGET - LINE NUMBER "+q.id+" | video time "+gxMmss(q.ms.s)+" to "+gxMmss(q.ms.e)+" | subtitle: "+q.text+(q.th?" ":"")+" | target voice is from "+(q.s-a).toFixed(1)+"s to "+(q.e-a).toFixed(1)+"s of this "+(b-a).toFixed(1)+"s clip:"});
       parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,a,b))}});
     });
@@ -5848,7 +5848,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   }
   function gxCnnSlices(a){
     var SR=22050,LS=Math.floor(1.5*SR),L=a.length,out=[],i;
-    if(L<LS){var s0=new Float32Array(LS);s0.set(a);out.push(s0)}
+    if(L<LS){var s0=new Float32Array(LS);for(i=0;i<LS;i++)s0[i]=a[i%Math.max(1,L)];out.push(s0)}
     else{
       /* V28.0.2: pick the 1.5 s windows that hold the MOST real speech (energy gate) instead of evenly spaced windows that can land on silence / music */
       var __vp=null;try{__vp=gxCnnVad(a,LS)}catch(_){__vp=null}
@@ -5876,7 +5876,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var __t0=Date.now(),fm=A.info.fmt,d=A.info.data,sr=fm.sr,pcm=new Int16Array(A.ab.slice(d.off,d.off+(d.len-(d.len%2)))),N=rows.length,done=0,i;
     for(i=0;i<N;i++){
       var r=rows[i],i0=Math.max(0,Math.round(r.s*sr)),i1=Math.min(pcm.length,Math.round(r.e*sr));
-      if(i1-i0>=Math.round(sr*0.1)){
+      if(i1-i0>=Math.round(sr*0.6)){
         var n=Math.floor((i1-i0)*22050/sr),a=new Float32Array(n),k;
         for(k=0;k<n;k++){var x=i0+k*sr/22050,j=Math.floor(x),fr=x-j,v1=pcm[j],v2=pcm[Math.min(j+1,pcm.length-1)];a[k]=(v1*(1-fr)+v2*fr)/32768}
         var p=await gxCnnP(se,a);
@@ -5927,7 +5927,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       while(!fatal&&!window.__zsfTagAbort&&Date.now()-T0<240000){
         var i=next++;if(i>=N)break;
         var r=rows[i],i0=Math.max(0,Math.round(r.s*sr)),i1=Math.min(pcm.length,Math.round(r.e*sr));
-        if(i1-i0>=Math.round(sr*0.1)){
+        if(i1-i0>=Math.round(sr*0.6)){
           var n=Math.floor((i1-i0)*22050/sr),a=new Float32Array(n),k;
           for(k=0;k<n;k++){var x=i0+k*sr/22050,j=Math.floor(x),fr=x-j,v1=pcm[j],v2=pcm[Math.min(j+1,pcm.length-1)];a[k]=(v1*(1-fr)+v2*fr)/32768}
           var sl=gxCnnSlices(a),LS=Math.floor(1.5*22050),data=new Float32Array(sl.length*LS);
@@ -5953,6 +5953,52 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     return done;
   }
   
+  /* V28.5.19 : (1) CNN is checked against the f0/voice-colour anchors of THIS video; label inverted -> flipped, unreliable -> switched off.
+     (2) self-trained timbre classifier (co-training: pitch-chosen seeds -> 24 voice-colour bands) adapts to this video's music/noise and arbitrates unsure lines. */
+  function gxCnnCalib(rows,strong,minN){
+    var a=rows.filter(function(r){return (r.cn===1||r.cn===2)&&r.sc!==null&&r.n>=minN&&r.why!=="mixed"&&Math.abs(r.sc)>=strong+0.8&&r.f0>0&&((r.sc<0&&r.f0<=150)||(r.sc>0&&r.f0>=190))});
+    var m=a.filter(function(r){return r.sc<0}).length,f=a.length-m;
+    if(a.length<10||m<3||f<3)return {n:a.length,ag:null,mode:"flag"};
+    var ok=function(r){return r.cn===(r.sc<0?1:2)},ag=a.filter(ok).length/a.length,hi=a.filter(function(r){return r.cc>=0.95}),agHi=hi.length?hi.filter(ok).length/hi.length:ag;
+    var mode=ag<=0.15?"flip":(ag>=0.88&&(hi.length<5||agHi>=0.9)?"full":"off");
+    return {n:a.length,ag:ag,agHi:agHi,mode:mode};
+  }
+  function gxSelfTrain(rows,strong,minN){
+    var S=[],D=24,i,j,cnnOn=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip");
+    rows.forEach(function(r){
+      if(!r.v||r.sc===null||r.n<minN||r.why==="mixed"||!(r.f0>0)||Math.abs(r.sc)<strong+0.5)return;
+      var g=r.sc<0?1:2;if(!((g===1&&r.f0<=155)||(g===2&&r.f0>=185)))return;
+      if(cnnOn&&(r.cn===1||r.cn===2)&&r.cn!==g)return;
+      S.push({z:gxZ(r.v),y:g===2?1:0});
+    });
+    var nf=S.filter(function(s){return s.y}).length,nm=S.length-nf;
+    if(S.length<16||nf<6||nm<6)return null;
+    var mu=[],sd=[];for(j=0;j<D;j++){mu.push(0);sd.push(0)}
+    S.forEach(function(s){for(j=0;j<D;j++)mu[j]+=s.z[3+j]/S.length});
+    S.forEach(function(s){for(j=0;j<D;j++){var t=s.z[3+j]-mu[j];sd[j]+=t*t/S.length}});
+    for(j=0;j<D;j++)sd[j]=Math.sqrt(sd[j])||1;
+    var nz=function(z){var x=[];for(var q=0;q<D;q++)x.push(Math.max(-4,Math.min(4,(z[3+q]-mu[q])/sd[q])));return x};
+    var X=S.map(function(s){return nz(s.z)});
+    var fit=function(idx){
+      var w=[],b=0,np=0,nn=0,it,k;for(j=0;j<D;j++)w.push(0);
+      idx.forEach(function(k){if(S[k].y)np++;else nn++});var wp=0.5/Math.max(1,np),wn=0.5/Math.max(1,nn);
+      for(it=0;it<300;it++){
+        var gw=[],gb=0;for(j=0;j<D;j++)gw.push(0);
+        idx.forEach(function(k){var z=b;for(j=0;j<D;j++)z+=w[j]*X[k][j];var e=(1/(1+Math.exp(-z))-S[k].y)*(S[k].y?wp:wn);for(j=0;j<D;j++)gw[j]+=e*X[k][j];gb+=e});
+        for(j=0;j<D;j++)w[j]-=0.8*(gw[j]+0.02*w[j]);b-=0.8*gb;
+      }
+      return {w:w,b:b};
+    };
+    var pr=function(M,x){var z=M.b;for(var q=0;q<D;q++)z+=M.w[q]*x[q];return 1/(1+Math.exp(-z))};
+    var hit=0,tot=0,fo;
+    for(fo=0;fo<5;fo++){
+      var tr=[],te=[];for(i=0;i<S.length;i++)(i%5===fo?te:tr).push(i);
+      var Mf=fit(tr);te.forEach(function(k){tot++;if((pr(Mf,X[k])>=0.5?1:0)===S[k].y)hit++});
+    }
+    var cv=tot?hit/tot:0;if(cv<0.9)return null;
+    var M=fit(S.map(function(_,k){return k}));
+    return {cv:cv,seeds:S.length,p:function(r){return pr(M,nz(gxZ(r.v)))}};
+  }
   async function gxHybrid(A,f){
     var fm=A&&A.info&&A.info.fmt;
     if(!fm||fm.bits!==16||!(fm.sr>=8000))return null;
@@ -5981,7 +6027,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     /* V27.9.2: voice-table cross-check - a line the computer decided alone but whose voice colour sits with the OTHER gender of this same video goes to Gemini */
     var vt=0;try{if(gxNum("zsf_vt",1)===1)vt=gxKnnCheck(rows,strong,minN)}catch(e){console.warn("voice-table check failed",e)}
     /* V27.9.4: CNN opinion. (a) computer decided alone but CNN is >=90% sure of the OPPOSITE gender -> Gemini checks it. (b) computer was unsure and CNN is >=98% sure -> CNN decides. Any failure = old behaviour */
-    var __cnnN=0,__cnnFlip=0,__cnnDec=0,__cnnAgree=0;
+    var __cnnN=0,__cnnFlip=0,__cnnDec=0,__cnnAgree=0;window.__gxCnnMode=null;
     try{
       if(gxNum("zsf_cnn",1)===1){
         prog("🎭 កំពុងទាញម៉ូដែល CNN (4.6 MB)...",41);
@@ -5990,6 +6036,10 @@ function zsfFitDur(L,R,F,ks,ke,tk){
           else prog("🎭 ម៉ូដែល CNN រួចរាល់ — កំពុងស្តាប់ឃ្លា...",41);
         if(__se){
           __cnnN=await gxCnnRows(__se,A,rows);
+          try{var __cal=gxCnnCalib(rows,strong,minN);window.__zsfCnnCal=__cal;window.__gxCnnMode=__cal.mode;
+            if(__cal.mode==="flip")rows.forEach(function(r){if(r.cn===1||r.cn===2){r.cn=3-r.cn;r.cp=1-r.cp}});
+            if(__cal.mode==="off"){rows.forEach(function(r){r.cn=0;r.cc=0});__cnnN=0}
+            toastS("🧪 CNN ផ្ទៀងនឹង f0 ក្នុងវីដេអូនេះ៖ "+(__cal.ag===null?"ទិន្នន័យតិចពេក (CNN ជាការព្រមានតែប៉ុណ្ណោះ)":Math.round(__cal.ag*100)+"% ស្រប ("+__cal.n+" ឃ្លា) → "+({full:"ទុកចិត្ត",flip:"លទ្ធផលបញ្ច្រាស់ — ត្រឡប់ត្រឹមត្រូវ",off:"មិនទុកចិត្ត — បិទ CNN"})[__cal.mode]),__cal.mode!=="off")}catch(_){window.__gxCnnMode="flag"}
           /* V28.3.0: strict CNN rules. The computer decides alone ONLY when CNN (>= zsf_cnn_min) and the voice-colour score agree; any doubt -> Gemini */
           var __cMin=gxCnnMin(),__cSolo=gxCnnSolo(),__strict=__cnnN>=Math.max(1,Math.floor(rows.length*0.5)),__cUns=0;
           if(!__strict){try{toastS("⚠ CNN វាស់បានតិចជាង ៥០% នៃឃ្លា — ប្រើច្បាប់ចាស់ដោយគ្មាន CNN តឹងរ៉ឹង",true)}catch(_){}}
@@ -6007,7 +6057,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
             /* only lines the computer itself was unsure about may be resolved here; pitch-conflict / fast-switch / voice-table / thought lines always go to Gemini */
             if(!/^(weak-score|few-frames|no-voice)/.test(String(r.why||"")))return;
             /* V28.3.1: CNN is the main decider - when it is >= zsf_cnn_min sure (and the voice-colour score does not clearly say the opposite) it tags the line alone; only the others go to Gemini */
-            if(r.cc>=__cMin&&!(r.sc!==null&&Math.abs(r.sc)>=1&&r.cn!==(r.sc<0?1:2))){
+            if(r.cc>=__cMin&&window.__gxCnnMode!=="flag"&&(r.e-r.s)>=1.0&&!(r.sc!==null&&Math.abs(r.sc)>=1&&r.cn!==(r.sc<0?1:2))){
               r.tag=r.cn;r.src=(r.sc!==null&&r.cn===(r.sc<0?1:2))?"cnn+dsp":"cnn";if(r.src==="cnn")__cnnDec++;else __cnnAgree++;
             }
           });
@@ -6017,7 +6067,43 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         }
       }
     }catch(e){console.warn("CNN step failed",e)}
-    window.__zsfCnnInfo={n:__cnnN,flip:__cnnFlip,dec:__cnnDec,agree:__cnnAgree};
+    /* V28.5.19 STRICT CNN GATE: CNN decides alone ONLY when it is >= zsf_cnn_gate % (default 99.9) sure, calibrated, line >= 1 s and f0 does not strongly oppose. EVERY other line goes to Gemini (zsf_strict_cnn=0 = old rules) */
+    try{
+      if(gxNum("zsf_strict_cnn",1)===1){
+        var __gt=gxNum("zsf_cnn_gate",99.9)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0;
+        rows.forEach(function(r){
+          if(r.why==="mixed"||r.th)return;
+          var sure=__ok&&(r.cn===1||r.cn===2)&&r.cc>=__gt&&(r.e-r.s)>=1.0&&!(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=strong&&r.cn!==(r.sc<0?1:2));
+          if(sure){r.tag=r.cn;r.src="cnn100";r.flag=true;r.why="";__sN++}
+          else{r.tag=0;r.src="";r.flag=true;r.why="cnn-not-sure";__gN++}
+        });
+        window.__gxStrict={cnn:__sN,gem:__gN};
+        toastS("🎯 CNN ប្រាកដ ≥"+(__gt*100)+"% សម្រេចបាន "+__sN+" ឃ្លា · ផ្ញើ Gemini ស្តាប់ "+__gN+" ឃ្លា"+(__ok?"":" (CNN មិនអាចទុកចិត្តបាន → ទាំងអស់ទៅ Gemini)"),true);
+      }
+    }catch(e){console.warn("strict CNN gate failed",e)}
+    var __selfN=0,__selfFl=0;window.__gxTb=null;
+    try{
+      var __tb=gxSelfTrain(rows,strong,minN);
+      if(__tb){
+        window.__gxTb=function(r){return __tb.p(r)};
+        var __cm2=window.__gxCnnMode,__cOn=(__cm2==="full"||__cm2==="flip");
+        rows.forEach(function(r){
+          if(r.tag||r.th||!r.v||r.n<8||r.why==="mixed"||gxNum("zsf_selfdecide",0)!==1)return;
+          var p=__tb.p(r),g=p>=0.5?2:1,sure=(p>=0.93||p<=0.07),dt=r.sc<0?1:2,why=String(r.why||"");
+          if(r.flag){
+            if(!sure)return;
+            if(/^cnn-/.test(why)){if(g!==dt)return}
+            else if(/^(weak-score|few-frames|no-voice)/.test(why)){
+              if(Math.abs(r.sc)>=0.8&&dt!==g)return;
+              if(__cOn&&(r.cn===1||r.cn===2)&&r.cn!==g&&r.cc>=0.9)return;
+            }else return;
+            r.tag=g;r.src="self";__selfN++;
+          }else if(g!==dt&&(p>=0.97||p<=0.03)&&Math.abs(r.sc)<strong+1.5&&!(__cOn&&r.cn===dt&&r.cc>=0.95)){r.flag=true;r.why="timbre-disagree";__selfFl++}
+        });
+        try{toastS("🧬 ម៉ូដែលពណ៌សំឡេងរៀនពីវីដេអូនេះ (គំរូ "+__tb.seeds+" ឃ្លា, ត្រឹមត្រូវ "+Math.round(__tb.cv*100)+"%) សម្រេចបាន "+__selfN+" ឃ្លា · ផ្ញើ Gemini ពិនិត្យបន្ថែម "+__selfFl+" ឃ្លា",true)}catch(_){}
+      }
+    }catch(e){console.warn("self-train failed",e)}
+    window.__zsfCnnInfo={n:__cnnN,flip:__cnnFlip,dec:__cnnDec,agree:__cnnAgree,cal:window.__zsfCnnCal||null,self:__selfN,selfFlag:__selfFl};
     var local=0;
     rows.forEach(function(r){if(!r.flag){r.tag=r.sc<0?1:2;r.src="dsp";local++}});
     /* Gemini answers are cached (only the SURE ones), so a retry only asks the lines that are still unresolved. New cache name = old forced guesses are not reused */
@@ -6031,7 +6117,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       if(!ks.length){err=new Error("គ្មាន Gemini API Key")}
       else{
         var model=(typeof selections!=="undefined"&&selections.geminiModel)||"gemini-3.8-flash";
-        var models=[(/high|pro/i.test(model))?"gemini-3.8-flash":model,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i});
+        var models=[(/high/i.test(model))?"gemini-3.8-flash":model,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i});
         var pairs=[];models.forEach(function(m){ks.forEach(function(k,ki){pairs.push({m:m,k:k,ki:ki})})});
         var ctx={mi:0,deadK:{},deadM:{}},refs=[];
         try{refs=gxAnchors(rows)}catch(_){refs=[]}
@@ -6086,7 +6172,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     if(!window.__zsfTagAbort){
       pend().forEach(function(r){
         var c1=0,c2=0;r.votes.forEach(function(v){if(v===1)c1++;else if(v===2)c2++});
-        if(r.sc!==null){if(r.sc<0)c1++;else c2++}if(r.cn===1)c1++;else if(r.cn===2)c2++;
+        if(r.sc!==null){if(r.sc<0)c1++;else c2++}if(r.cn===1)c1++;else if(r.cn===2)c2++;if(window.__gxTb&&r.v){var __pp=window.__gxTb(r);if(__pp>=0.65)c2++;else if(__pp<=0.35)c1++}
         var __g1=0,__g2=0;r.votes.forEach(function(v){if(v===1)__g1++;else if(v===2)__g2++});if(Math.abs(c1-c2)>=2&&(!gxNoGuess()||Math.max(__g1,__g2)>=2)&&!r.th){r.tag=(c1>c2?1:2)+(((r.thV||0)*2>r.votes.length)?2:0);r.src="vote";voted++}
       });
     }
@@ -6103,7 +6189,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         pend().forEach(function(r){
           var a=0,b=0;r.votes.forEach(function(v){if(v===1)a++;else if(v===2)b++});
           if(a!==b){r.tag=(a>b?1:2)+(((r.thV||0)*2>r.votes.length)?2:0);r.src="gem-low"}
-          else if(r.sc!==null){var kg=0;try{kg=gxKnnGuess(rows,r,minN)}catch(_){kg=0}r.tag=kg||(r.sc<thr?1:2);r.src="calib"}
+          else if(r.sc!==null){var kg=0;try{kg=gxKnnGuess(rows,r,minN)}catch(_){kg=0}var __pp2=(window.__gxTb&&r.v)?window.__gxTb(r):0.5;r.tag=(__pp2>=0.65||__pp2<=0.35)?(__pp2>=0.5?2:1):(kg||(r.sc<thr?1:2));r.src="calib"}
         });
         rows.forEach(function(r,ix){
           if(r.tag)return;
@@ -9398,7 +9484,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.17";
+  var EMB="28.5.19";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
