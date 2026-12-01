@@ -5737,12 +5737,20 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   function gxAlive(pairs,ctx,i){return !ctx.deadK[pairs[i].ki]&&!ctx.deadM[pairs[i].m]&&!(ctx.deadP&&ctx.deadP[i])}
   /* V28.3.9: batch size follows the real number of unsure lines: spread them evenly over all parallel workers (few lines -> small groups, all workers busy; many lines -> up to maxB per request) */
   function gxAutoB(n,maxB,nk){var w=Math.max(1,Math.min(12,(nk||1)*2)),minB=maxB>=12?3:(maxB>=6?2:1);return Math.max(minB,Math.min(maxB,Math.ceil(n/w)))}
-  function gxPick(pairs,ctx,slot){var m0=pairs[ctx.mi].m,c=[],cc=[],now=Date.now();for(var i=ctx.mi;i<pairs.length;i++){if(pairs[i].m===m0&&gxAlive(pairs,ctx,i)){c.push(i);if(!(ctx.cool&&ctx.cool[i]>now))cc.push(i)}}var u=cc.length?cc:c;return u.length?u[(slot||0)%u.length]:ctx.mi}
+  function gxPick(pairs,ctx,slot){
+    /* V28.5.23 router: rotate over ALL alive model+key pairs. Pairs of the current model first; a pair that is cooling (503/429/timeout) is skipped, other models take over */
+    var now=Date.now(),m0=pairs[ctx.mi].m,pri=[],oth=[],i;
+    for(i=0;i<pairs.length;i++){if(!gxAlive(pairs,ctx,i))continue;if(ctx.cool&&ctx.cool[i]>now)continue;(pairs[i].m===m0?pri:oth).push(i)}
+    var u=pri.length?pri:oth;
+    if(u.length)return u[(slot||0)%u.length];
+    var best=-1;for(i=0;i<pairs.length;i++){if(!gxAlive(pairs,ctx,i))continue;if(best<0||((ctx.cool&&ctx.cool[i])||0)<((ctx.cool&&ctx.cool[best])||0))best=i}
+    return best>=0?best:ctx.mi}
   async function gxAsk(pairs,ctx,A,part,pct,refs,ctxSec,slot){
     var tries=0;
     while(true){
       if(window.__zsfTagAbort)throw new Error("abort");
       var __mi=gxPick(pairs,ctx,slot),P=pairs[__mi];
+      try{var __cw=(ctx.cool&&ctx.cool[__mi])?Math.ceil((ctx.cool[__mi]-Date.now())/1000):0;if(__cw>0)await gxWait(Math.min(__cw,30),"🎭 Gemini ទាំងអស់ដំណើរការមិនទាន់បាន រង់ចាំ",pct)}catch(_){}
       try{return await gxCall(P.k,P.m,A,part,refs,ctxSec)}
       catch(e){
         tries++;var msg=String(e&&e.message||""),why=null;
@@ -5762,18 +5770,18 @@ function zsfFitDur(L,R,F,ks,ke,tk){
           var __ds=Math.min(120,Math.max(5,gxParseDelay(msg)||15*tries));
           ctx.cool=ctx.cool||{};ctx.cool[__mi]=Date.now()+__ds*1000;
           var __oth=false,__n2=Date.now();
-          for(var __j=ctx.mi;__j<pairs.length;__j++){if(pairs[__j].m===pairs[ctx.mi].m&&gxAlive(pairs,ctx,__j)&&!(ctx.cool[__j]>__n2)){__oth=true;break}}
+          for(var __j=0;__j<pairs.length;__j++){if(gxAlive(pairs,ctx,__j)&&!(ctx.cool[__j]>__n2)){__oth=true;break}}
           if(__oth){tries=Math.max(0,tries-1);await new Promise(function(r){setTimeout(r,300)});continue}
           if(tries>=6)throw e;
           await gxWait(__ds,"🎭 លើសកូតាក្នុងមួយនាទី ("+gxName(P)+") រង់ចាំសាកម្តងទៀត",pct);continue;
         }
         if(!e.status||e.status>=500){
-          if(tries>=4)throw e;
-          ctx.cool=ctx.cool||{};ctx.cool[__mi]=Date.now()+60000;
+          if(tries>=12)throw e;
+          ctx.cool=ctx.cool||{};ctx.cool[__mi]=Date.now()+45000;
           if(!e.status){ctx.slowN=(ctx.slowN||0)+1;
             if(ctx.slowN>=3){var __nj=-1;for(var __k=ctx.mi+1;__k<pairs.length;__k++){if(pairs[__k].m!==pairs[ctx.mi].m&&gxAlive(pairs,ctx,__k)){__nj=__k;break}}
               if(__nj>=0){ctx.slowN=0;ctx.mi=__nj;prog("🎭 Gemini យឺត → ប្តូរទៅម៉ូដែលលឿនជាង "+gxName(pairs[__nj]),pct)}}}
-          await new Promise(function(r){setTimeout(r,800*tries)});continue}
+          await new Promise(function(r){setTimeout(r,Math.min(3000,800*tries))});continue}
         throw e;
       }
     }
@@ -6149,7 +6157,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       if(!ks.length){err=new Error("គ្មាន Gemini API Key")}
       else{
         var model=(typeof selections!=="undefined"&&selections.geminiModel)||"gemini-3.8-flash";
-        var models=[(/high/i.test(model))?"gemini-3.8-flash":model,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i});
+        var models=[(/high/i.test(model))?"gemini-3.8-flash":model,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite","gemini-2.5-flash","gemini-2.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i});
         var pairs=[];models.forEach(function(m){ks.forEach(function(k,ki){pairs.push({m:m,k:k,ki:ki})})});
         var ctx={mi:0,deadK:{},deadM:{}},refs=[];
         try{toastS("🎭 ចាប់ផ្តើមផ្ញើ Gemini "+total+" ឃ្លា · Key "+ks.length+" · ម៉ូដែល "+models[0],true)}catch(_){}
@@ -9537,7 +9545,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.23";
+  var EMB="28.5.24";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
