@@ -1,6 +1,4 @@
 ><!DOCTYPE html>
-<!-- V28.5.27 : សំឡេង ពិសិដ្ឋ/ស្រីមុំ ស្ទីល «សម្រាយរឿងផ្អែមស្រទន់» ផ្អែម ស្រទន់ ស្តាប់ស្រួលត្រចៀកជាងមុន — កាត់សំឡេងស្រួចស្រៀវ (2.5–3.5kHz) · កាត់ស៊ីសៗ (5.6–8kHz) · បន្ថែមកក់ក្តៅ (140–220Hz) · បន្ទន់កំពូលខ្ពស់ · Compressor ស្រាលជាងមុន · មិនប៉ះល្បឿន/ពេលវេលា SRT -->
-<!-- V28.5.22 : ចែកប្រុស/ស្រី — CNN សម្រេចតែពេលប្រាកដ ≥99.9% · ឃ្លាផ្សេងទៀត Gemini សម្រេចតែឯង (conf=high) · កុំព្យូទ័រលែងស្មាន/បោះឆ្នោត/ចម្លងពីឃ្លាជិត · ឃ្លាដែល Gemini មិនប្រាកដ នៅទទេដើម្បីពិនិត្យ -->
 <!-- V28.5.16 : Gemini ចាត់ថ្នាក់តែ ប្រុស [1] / ស្រី [2] ប៉ុណ្ណោះ — សំឡេងគិតក្នុងចិត្តអានជាសំឡេងប្រុស/ស្រីធម្មតាតាមភេទ (លែងមាន [3]/[4]) -->
 <!-- V28.5.12 : អានសំឡេងស្របគ្នាច្រើនជាងមុន (PAR 20, ×4 ក្នុង Server, ឡើងវិញលឿន 3s) · បន្ថែមម៉ូឌែល Gemini 3.8/3.7/3.5 Flash, 3.1 Pro, 2.5 Pro/Flash/Flash-Lite -->
 <!-- V28.4.10 : សាក KEEP មុន Native (តេស្តល្បឿន) · V28.4.9 : សារ Export ចប់ (បង្ហាញពេល prep/voice/render/ffmpeg/save) នៅជាប់ ៣ នាទី — ចុចលើសារដើម្បីបិទ · គ្មានអ្វីផ្សេងប្តូរ -->
@@ -1146,10 +1144,10 @@ $("#eq").onchange=()=>{P[slot].eq=$("#eq").value};
 $("#resetP").onclick=()=>{P=[{},{},{},{}];S.set("pre",P);steps();__msg("✅ បានកំណត់ Preset សំឡេងតួទាំង ៤ ទៅជាលំនាំដើម (Default)")};
 $("#applyStoryVoice").onclick=()=>{
  P=[
-  {vol:-3,pitch:-2,bass:1,speed:0,level:8,echo:0,auto:20,eq:"softstory"},
-  {vol:-3,pitch:-2,bass:0,speed:0,level:8,echo:0,auto:20,eq:"softstory"},
-  {vol:-3,pitch:-2,bass:1,speed:0,level:8,echo:0,auto:18,eq:"softstory"},
-  {vol:-3,pitch:-2,bass:0,speed:0,level:8,echo:0,auto:18,eq:"softstory"}
+  {vol:0,pitch:-1,bass:-1,speed:3,level:10,echo:0,auto:20,eq:"softstory"},
+  {vol:0,pitch:-2,bass:-1,speed:3,level:10,echo:0,auto:20,eq:"softstory"},
+  {vol:0,pitch:-1,bass:-1,speed:1,level:10,echo:0,auto:18,eq:"softstory"},
+  {vol:0,pitch:-2,bass:-1,speed:1,level:10,echo:0,auto:18,eq:"softstory"}
  ];
  S.set("pre",P);steps();
  __msg("🌷 បានកំណត់ស្ទីលសម្រាយរឿងផ្អែមស្រទន់ សម្រាប់ ពិសិដ្ឋ និងស្រីមុំ ទាំងសំឡេងនិយាយ និងគិតក្នុងចិត្ត។ សូមសាកល្បងសំឡេង រួចចុច រក្សាទុក ប្រសិនបើពេញចិត្ត។");
@@ -1171,8 +1169,8 @@ const EQ_PRESETS={
  flat:{b:[]},
  ref:{hp:70,b:[[150,1.1,1.2],[320,1.2,-1.2],[1400,.9,-1.8],[3000,1,-.8]],t:[6000,-2.5],c:[-21,3,12,160,2.2]},
  ref1:{hp:70,b:[[220,1.1,.8],[330,1.2,-1],[1500,.9,-1.5],[2600,1,-1.2]],t:[6000,-2.5],c:[-21,3,12,160,2.2]},
- softstory:{hp:80,b:[[140,1.0,1.4],[220,1.0,.8],[320,1.2,-1.5],[1400,1,.2],[2500,1.3,-1.2],[3300,1.4,-1.8],[5600,2,-3],[7600,2,-2.6]],t:[9000,-3],lp:11000,c:[-24,2.0,28,240,1.4]},
- softstory1:{hp:90,b:[[200,1.0,1.2],[280,1.0,.7],[380,1.2,-1.4],[1600,1,.2],[2700,1.3,-1.3],[3500,1.4,-2.0],[6000,2,-3.2],[8000,2,-2.8]],t:[9000,-3.5],lp:10500,c:[-24,2.0,30,250,1.3]},
+ softstory:{hp:75,b:[[180,1.1,.5],[320,1.2,-1.4],[1400,1,.5],[2900,1,1.2],[6500,1.2,-1.1]],t:[9500,.3],c:[-23,2.1,24,210,1.2]},
+ softstory1:{hp:85,b:[[210,1.1,.3],[350,1.2,-1.3],[1600,1,.6],[3100,1,1.0],[6800,1.2,-1.4]],t:[9500,.2],c:[-23,2.1,26,220,1.1]},
  natural:{hp:70,b:[[150,1.1,1.2],[320,1.2,-1.2],[1400,.9,-1.8],[3000,1,-.8]],t:[6000,-2.5],c:[-21,3,12,160,2.2],air:.10},
  natural1:{hp:70,b:[[220,1.1,.8],[330,1.2,-1],[1500,.9,-1.5],[2600,1,-1.2]],t:[6000,-2.5],c:[-21,3,12,160,2.2],air:.13}
 };
@@ -1184,7 +1182,7 @@ function fxChain(ctx,src,p,out){
  const nodes=[bq("lowshelf",100,p.bass),bq("peaking",1800,20*Math.log10(Math.max(.05,1+p.vol/100)),1)];
  if(E.hp)nodes.push(bq("highpass",E.hp,0,-3.01));
  E.b.forEach(a=>nodes.push(bq("peaking",a[0],a[2],a[1])));
- if(E.t)nodes.push(bq("highshelf",E.t[0],E.t[1]));if(E.lp)nodes.push(bq("lowpass",E.lp,0,.7));
+ if(E.t)nodes.push(bq("highshelf",E.t[0],E.t[1]));
  const g=ctx.createGain();g.gain.value=Math.max(0,1+p.level/100);nodes.push(g);
  if(E.c){const c=ctx.createDynamicsCompressor();c.threshold.value=E.c[0];c.knee.value=3;c.ratio.value=E.c[1];c.attack.value=E.c[2]/1000;c.release.value=E.c[3]/1000;nodes.push(c);
   const mk=ctx.createGain();mk.gain.value=Math.pow(10,E.c[4]/20);nodes.push(mk)}
@@ -2453,12 +2451,12 @@ function zsfVoicedSec(q){const SP=window.__spEn;if(!SP||SP.file!==file||!SP.e.le
  if(SP.__fl===undefined){const db=Array.from(e,v=>10*Math.log10(v+1e-10)).sort((a,b)=>a-b);SP.__fl=db[Math.floor(db.length*.1)]}
  const i0=Math.max(0,Math.floor((q.s-.1)/fs)),i1=Math.min(e.length-1,Math.ceil((q.e+.1)/fs));let n=0;
  for(let i=i0;i<=i1;i++)if(10*Math.log10(e[i]+1e-10)>SP.__fl+8)n++;return n*fs}
-function zsfIsGhostCue(q){try{if(localStorage.getItem("zsf_ghost")==="0")return false}catch(_){}const v=zsfVoicedSec(q);return v>=0&&v<Math.min(.25,Math.max(.1,(q.e-q.s)*.2))}
+function zsfIsGhostCue(q){try{if(localStorage.getItem("zsf_ghost")!=="1")return false}catch(_){return false}const v=zsfVoicedSec(q);return v>=0&&v<Math.min(.25,Math.max(.1,(q.e-q.s)*.2))}
 function zsfCueSig(){let h=0,n=0;for(const q of cues){const t=String(q.t||"")+"|"+(+q.s).toFixed(2)+"|"+(+q.e).toFixed(2);for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;n++}return n+":"+h}
 (function(){let pd=null;try{Object.defineProperty(window,"__preDub",{configurable:true,get(){if(pd&&pd.sig&&pd.sig!==zsfCueSig())pd=null;return pd},set(v){pd=v}})}catch(_){}})();
 /* V28.0.1: text sent to TTS = Khmer letters only (zsfCleanTTS was defined but never used -> stray symbols/Chinese/emoji were spoken as phantom sounds) */
 function zsfTtsText(t){var r=(/[\u1780-\u17FF]/.test(t)?zsfLatinToKhmer:function(x){return x})(zsfNumToKhmer(zsfTtsClean(t)));
- if(/[\u1780-\u17FF]/.test(r)){try{var c=zsfCleanTTS(r).replace(/([,.!?])[\s,.!?]*\1+/g,"$1");r=/[\u1780-\u17B3]/.test(c)?c:""}catch(e){}}return /[\u1780-\u17B3]/.test(r)?r:""}
+ if(/[\u1780-\u17FF]/.test(r)){try{var c=zsfCleanTTS(r).replace(/([,.!?])[\s,.!?]*\1+/g,"$1");r=/[\u1780-\u17B3]/.test(c)?c:""}catch(e){}}return r}
 async function buildDub(btn){
  /* V27.5.5 safety gate: never let an untagged line silently fall back to the male TTS voice. */
  const __missingVoice=cues.filter(function(q){return String(q.t||"").trim()&&!/^\s*\[[1-4]\]/.test(String(q.t||""))});
@@ -2469,9 +2467,7 @@ async function buildDub(btn){
  /* V28.3.3: a cue with a broken time (end<=start / negative / not a number) is REPAIRED, never dropped from the dub */
  try{let __rp=0;cues.forEach((q,k)=>{let s=+q.s,e=+q.e,ch=false;if(!isFinite(s)){const p=cues[k-1];s=p&&isFinite(+p.e)?+p.e:0;ch=true}if(s<0){s=0;ch=true}if(!isFinite(e)||e<=s){const n=(String(q.t||"").match(/[\u1780-\u17B3]/g)||[]).length;e=s+Math.max(.8,n*.08);ch=true}if(ch){q.s=s;q.e=e;__rp++}});window.__zsfRepairedCues=__rp;if(__rp)showToast("🛠 ជួសជុលម៉ោងខុស "+__rp+" ឃ្លា ដើម្បីកុំរំលងការអាន",true)}catch(_){}
  const __VAL=validate_timestamps(cues);window.__zsfValidation=__VAL;
- window.__zsfGhostIdx=[];
- const jobs=cues.filter(q=>!__VAL.bad.has(q)).map(q=>({q,slot:slotOfText(q.t),text:zsfTtsText(q.t)})).filter(j=>j.text).filter(j=>{try{if(zsfIsGhostCue(j.q)){window.__zsfGhostSk=(window.__zsfGhostSk||0)+1;window.__zsfGhostIdx.push(cues.indexOf(j.q)+1);return false}}catch(e){}return true});
- try{if(window.__zsfGhostIdx.length)showToast("🔇 រំលងឃ្លាដែលគ្មានសំឡេងនិយាយក្នុងវីដេអូដើម "+window.__zsfGhostIdx.length+" ឃ្លា (បន្ទាត់៖ "+window.__zsfGhostIdx.slice(0,12).join(", ")+(window.__zsfGhostIdx.length>12?" ...":"")+")",true)}catch(_){}
+ const jobs=cues.filter(q=>!__VAL.bad.has(q)).map(q=>({q,slot:slotOfText(q.t),text:zsfTtsText(q.t)})).filter(j=>j.text).filter(j=>{try{if(zsfIsGhostCue(j.q)){window.__zsfGhostSk=(window.__zsfGhostSk||0)+1;return false}}catch(e){}return true});
  /* V28.3.4: audit - the text sent to TTS must keep every Khmer letter of the SRT line (lines with digits/Latin are converted to Khmer words on purpose, so they are not compared) */
  try{const __td=[];jobs.forEach(j=>{const src=String(j.q.t||"").replace(ZSF_TAGANY," ");if(/[0-9A-Za-z\u17E0-\u17E9]/.test(src))return;const a=(src.match(/[\u1780-\u17B3]/g)||[]).length,b=(j.text.match(/[\u1780-\u17B3]/g)||[]).length;if(a!==b)__td.push(cues.indexOf(j.q)+1)});window.__zsfTextDiff=__td;if(__td.length)showToast("⚠ អត្ថបទអានខុសពី SRT "+__td.length+" ឃ្លា (បន្ទាត់៖ "+__td.slice(0,12).join(", ")+")",false)}catch(_){}
  const __cs=cues.slice().sort((a,b)=>a.s-b.s),__ix=new Map(__cs.map((c,i)=>[c,i]));
@@ -5429,9 +5425,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
      Lines whose text hints an inner thought (or ALL lines when zsf_th_all=1) always go to Gemini, which hears the clip and decides [1]-[4]. */
   function gxCnnMin(){var v=gxNum("zsf_cnn_min",95);return (v>=60&&v<=99.9)?v/100:0.95}
   function gxCnnSolo(){var v=gxNum("zsf_cnn_solo",99);return (v>=80&&v<=99.99)?v/100:0.99}
-  function gxNoGuess(){try{return localStorage.getItem("zsf_noguess")!=="0"}catch(_){return true}}
-  /* V28.5.22: uncertain lines are decided ONLY by Gemini (conf=high). The computer never guesses/votes/copies a neighbour. zsf_gem_only=0 = old behaviour */
-  function gxGemOnly(){try{return localStorage.getItem("zsf_gem_only")!=="0"}catch(_){return true}}
+  function gxNoGuess(){try{return localStorage.getItem("zsf_noguess")==="1"}catch(_){return false}}
   function gxThAll(){return false}
   function gxThHint(s){
     return false;
@@ -5716,11 +5710,10 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     return {n:n,mapId:function(id){var k=oldIds.indexOf(String(id));return k<0?String(id):String(map[k]+1)}};
   }
   async function gxCall(key,model,A,items,refs,ctxSec){
-    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},90000);
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},50000);
     try{
       /* V28.3.6: faster - request timeout 50s (was 120s) and Gemini "thinking" switched off (auto fallback if the model refuses it) */
       var __ct=[{role:"user",parts:((items.length&&items[0].mixed)?gxPartsMix(A,items,refs):gxParts(A,items,refs,ctxSec))}];
-      try{window.__gxLastKB=Math.round(__ct[0].parts.reduce(function(n,p){return n+(p.inline_data?p.inline_data.data.length:String(p.text||"").length)},0)/1024)}catch(_){}
       var __send=function(th){var gc={temperature:0,responseMimeType:"application/json"};if(th)gc.thinkingConfig={thinkingBudget:0};
         return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:__ct,generationConfig:gc}),signal:ctl.signal})};
       var r=await __send(!window.__gxNoThink);
@@ -5729,7 +5722,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       if(!r.ok){var e=new Error((d&&d.error&&d.error.message)||("HTTP "+r.status));e.status=r.status;throw e}
       var txt="";try{d.candidates[0].content.parts.forEach(function(p){if(p.text)txt+=p.text})}catch(_){}
       var __ids=items.map(function(q){return q.id});return (items.length&&items[0].mixed)?gxParseMix(txt,__ids):gxParse(txt,__ids);
-    }catch(e){if(e&&e.name==="AbortError"){var e2=new Error("Gemini យឺតពេក (ផ្ញើ "+(window.__gxLastKB||"?")+" KB ក្នុង 90 វិនាទី)");e2.status=0;throw e2}throw e}
+    }catch(e){if(e&&e.name==="AbortError"){var e2=new Error("Gemini យឺតពេក");e2.status=0;throw e2}throw e}
     finally{clearTimeout(tm)}
   }
   function gxParseDelay(m){var x=String(m||"").match(/retry in\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*([\d.]+)s/i);return x?(+x[1]||0)*3600+(+x[2]||0)*60+parseFloat(x[3]):0}
@@ -5740,24 +5733,15 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   function gxAlive(pairs,ctx,i){return !ctx.deadK[pairs[i].ki]&&!ctx.deadM[pairs[i].m]&&!(ctx.deadP&&ctx.deadP[i])}
   /* V28.3.9: batch size follows the real number of unsure lines: spread them evenly over all parallel workers (few lines -> small groups, all workers busy; many lines -> up to maxB per request) */
   function gxAutoB(n,maxB,nk){var w=Math.max(1,Math.min(12,(nk||1)*2)),minB=maxB>=12?3:(maxB>=6?2:1);return Math.max(minB,Math.min(maxB,Math.ceil(n/w)))}
-  function gxPick(pairs,ctx,slot){
-    /* V28.5.23 router: rotate over ALL alive model+key pairs. Pairs of the current model first; a pair that is cooling (503/429/timeout) is skipped, other models take over */
-    var now=Date.now(),m0=pairs[ctx.mi].m,pri=[],oth=[],i;
-    for(i=0;i<pairs.length;i++){if(!gxAlive(pairs,ctx,i))continue;if(ctx.cool&&ctx.cool[i]>now)continue;(pairs[i].m===m0?pri:oth).push(i)}
-    var u=pri.length?pri:oth;
-    if(u.length)return u[(slot||0)%u.length];
-    var best=-1;for(i=0;i<pairs.length;i++){if(!gxAlive(pairs,ctx,i))continue;if(best<0||((ctx.cool&&ctx.cool[i])||0)<((ctx.cool&&ctx.cool[best])||0))best=i}
-    return best>=0?best:ctx.mi}
+  function gxPick(pairs,ctx,slot){var m0=pairs[ctx.mi].m,c=[],cc=[],now=Date.now();for(var i=ctx.mi;i<pairs.length;i++){if(pairs[i].m===m0&&gxAlive(pairs,ctx,i)){c.push(i);if(!(ctx.cool&&ctx.cool[i]>now))cc.push(i)}}var u=cc.length?cc:c;return u.length?u[(slot||0)%u.length]:ctx.mi}
   async function gxAsk(pairs,ctx,A,part,pct,refs,ctxSec,slot){
     var tries=0;
     while(true){
       if(window.__zsfTagAbort)throw new Error("abort");
       var __mi=gxPick(pairs,ctx,slot),P=pairs[__mi];
-      try{var __cw=(ctx.cool&&ctx.cool[__mi])?Math.ceil((ctx.cool[__mi]-Date.now())/1000):0;if(__cw>0)await gxWait(Math.min(__cw,30),"🎭 Gemini ទាំងអស់ដំណើរការមិនទាន់បាន រង់ចាំ",pct)}catch(_){}
       try{return await gxCall(P.k,P.m,A,part,refs,ctxSec)}
       catch(e){
         tries++;var msg=String(e&&e.message||""),why=null;
-        try{toastS("⚠ Gemini កំហុស ["+(e&&e.status!==undefined?e.status:"?")+"] "+msg.slice(0,110)+" · "+gxName(P)+" · ដងទី "+tries,false)}catch(_){}
         var daily=e.status===429&&(/per ?day/i.test(msg)||gxParseDelay(msg)>180);
         if(e.status===404){ctx.deadM[P.m]=true;why="ម៉ូដែលមិនមាន"}
         else if((e.status===400||e.status===401||e.status===403)&&/api key|permission|unauthenticated|denied|invalid/i.test(msg)){ctx.deadK[P.ki]=true;why="Key មិនត្រឹមត្រូវ"}
@@ -5773,18 +5757,18 @@ function zsfFitDur(L,R,F,ks,ke,tk){
           var __ds=Math.min(120,Math.max(5,gxParseDelay(msg)||15*tries));
           ctx.cool=ctx.cool||{};ctx.cool[__mi]=Date.now()+__ds*1000;
           var __oth=false,__n2=Date.now();
-          for(var __j=0;__j<pairs.length;__j++){if(gxAlive(pairs,ctx,__j)&&!(ctx.cool[__j]>__n2)){__oth=true;break}}
+          for(var __j=ctx.mi;__j<pairs.length;__j++){if(pairs[__j].m===pairs[ctx.mi].m&&gxAlive(pairs,ctx,__j)&&!(ctx.cool[__j]>__n2)){__oth=true;break}}
           if(__oth){tries=Math.max(0,tries-1);await new Promise(function(r){setTimeout(r,300)});continue}
           if(tries>=6)throw e;
           await gxWait(__ds,"🎭 លើសកូតាក្នុងមួយនាទី ("+gxName(P)+") រង់ចាំសាកម្តងទៀត",pct);continue;
         }
         if(!e.status||e.status>=500){
-          if(tries>=12)throw e;
-          ctx.cool=ctx.cool||{};ctx.cool[__mi]=Date.now()+45000;
+          if(tries>=4)throw e;
+          ctx.cool=ctx.cool||{};ctx.cool[__mi]=Date.now()+60000;
           if(!e.status){ctx.slowN=(ctx.slowN||0)+1;
             if(ctx.slowN>=3){var __nj=-1;for(var __k=ctx.mi+1;__k<pairs.length;__k++){if(pairs[__k].m!==pairs[ctx.mi].m&&gxAlive(pairs,ctx,__k)){__nj=__k;break}}
               if(__nj>=0){ctx.slowN=0;ctx.mi=__nj;prog("🎭 Gemini យឺត → ប្តូរទៅម៉ូដែលលឿនជាង "+gxName(pairs[__nj]),pct)}}}
-          await new Promise(function(r){setTimeout(r,Math.min(3000,800*tries))});continue}
+          await new Promise(function(r){setTimeout(r,800*tries)});continue}
         throw e;
       }
     }
@@ -6036,49 +6020,6 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var M=fit(S.map(function(_,k){return k}));
     return {cv:cv,seeds:S.length,p:function(r){return pr(M,nz(gxZ(r.v)))}};
   }
-
-  /* ===== V28.5.24 : STORY VOICE MEMORY =====
-     file name  <story>_EP<n>  ->  story = text before EP, episode = n. Different text before EP = a different story (separate memory).
-     Only voices that were SURE (CNN>=gate, CNN+voice colour, or Gemini conf=high) are remembered. Later episodes of the same story compare each unsure line with that memory first. */
-  function gxStoryInfo(name){
-    /* story = everything before the episode number at the END of the file name; episode = that number. Works for EP01, E01, Ep.01, episode 1, \u7b2c3\u96c6, \u1797\u17b6\u1782 5, "- 03", "_12" ... Noise like 1080p / final / (1) after it is ignored. */
-    var n=String(name||"").replace(/\.[A-Za-z0-9]{2,4}$/,"").trim(),p;
-    for(var k=0;k<4;k++){p=n.replace(/[\s_\-.]*(?:\d{3,4}p|[24]k|f?hd|uhd|final|copy|\(\d{1,2}\))\s*$/i,"");if(p===n)break;n=p}
-    var m=/^([\s\S]*?)[\s_\-.\[\(#]*(?:episode|ep|e|\u7b2c|\u1797\u17b6\u1782)?[\s_.\-]*0*(\d{1,4})\s*(?:\u96c6|\u8bdd|\u8a71)?[\s\])]*$/i.exec(n);
-    if(!m)return null;
-    var st=m[1].replace(/[\s_\-.\[\(\uff08\u3010#]+$/,"").replace(/^[\s_\-.\[\(\uff08\u3010]+/,"").toLowerCase();
-    if(!st)return null;
-    return {name:st,ep:parseInt(m[2],10),key:"zsf_smem2:"+st};
-  }
-  /* a different story name = the user finished the old story: its memory is deleted automatically */
-  function gxStoryPurge(st){
-    var del=[],i,k;
-    try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf("zsf_smem2:")===0&&k!==st.key)del.push(k)}
-      del.forEach(function(x){localStorage.removeItem(x)})}catch(_){}
-    return del.length;
-  }
-  function gxStoryPool(st){
-    var o=null;try{o=JSON.parse(localStorage.getItem(st.key)||"null")}catch(_){o=null}
-    var pool=[];if(!o||!o.eps)return pool;
-    Object.keys(o.eps).forEach(function(e){if(+e===st.ep)return;(o.eps[e]||[]).forEach(function(p){if(p&&p.length===28)pool.push({z:p.slice(1),l:p[0]})})});
-    return pool;
-  }
-  function gxStorySave(st,rows){
-    var ok={cnn100:1,"cnn+dsp":1,gemini:1,cache:1},M=[],F=[];
-    rows.forEach(function(r){
-      if(!r.v||r.why==="mixed"||!(r.tag===1||r.tag===2)||!ok[r.src]||!(r.n>=8)||(r.e-r.s)<0.5)return;
-      var z=gxZ(r.v),a=new Array(28),i;a[0]=r.tag;for(i=0;i<27;i++)a[i+1]=Math.round(z[i]*100)/100;
-      (r.tag===1?M:F).push(a)});
-    var cap=function(a,n){if(a.length<=n)return a;var o=[],i;for(i=0;i<n;i++)o.push(a[Math.floor(i*a.length/n)]);return o};
-    var pts=cap(M,80).concat(cap(F,80));
-    if(!pts.length)return 0;
-    var o=null;try{o=JSON.parse(localStorage.getItem(st.key)||"null")}catch(_){o=null}
-    if(!o||!o.eps)o={eps:{},order:[]};
-    o.eps[st.ep]=pts;o.order=(o.order||[]).filter(function(e){return +e!==st.ep});o.order.push(st.ep);
-    while(o.order.length>8){var d=o.order.shift();delete o.eps[d]}
-    try{localStorage.setItem(st.key,JSON.stringify(o))}catch(e){console.warn("story memory save failed",e);return 0}
-    return pts.length;
-  }
   async function gxHybrid(A,f){
     var fm=A&&A.info&&A.info.fmt;
     if(!fm||fm.bits!==16||!(fm.sr>=8000))return null;
@@ -6150,55 +6091,17 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     /* V28.5.19 STRICT CNN GATE: CNN decides alone ONLY when it is >= zsf_cnn_gate % (default 99.9) sure, calibrated, line >= 1 s and f0 does not strongly oppose. EVERY other line goes to Gemini (zsf_strict_cnn=0 = old rules) */
     try{
       if(gxNum("zsf_strict_cnn",1)===1){
-        var __gt=gxNum("zsf_cnn_gate",95)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0,__hv=false;
-        try{var __s0=gxGemOnly()?gxStoryInfo(f&&f.name):null;if(__s0&&gxStoryPool(__s0).length<20){__hv=true;toastS("🧠 ភាគដំបូងនៃរឿង «"+__s0.name+"» — ធ្វើការធ្ងន់៖ CNN ត្រូវតែត្រូវគ្នាជាមួយពណ៌សំឡេង បើមិនដូច្នេះទេ Gemini ស្តាប់",true)}}catch(_){}
+        var __gt=gxNum("zsf_cnn_gate",99.9)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0;
         rows.forEach(function(r){
           if(r.why==="mixed"||r.th)return;
-          var sure=__ok&&(r.cn===1||r.cn===2)&&r.cc>=__gt&&(r.e-r.s)>=(gxGemOnly()?0.8:1.0)&&!(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=strong&&r.cn!==(r.sc<0?1:2));
-          if(__hv)sure=false;
-          var sure2=false;
-          if(!sure&&gxGemOnly()&&__ok&&(r.cn===1||r.cn===2)&&r.cc>=gxNum("zsf_cnn_two",95)/100&&(r.e-r.s)>=0.6&&r.sc!==null&&gxWhy(r,strong,minN)===""&&r.cn===(r.sc<0?1:2))sure2=true;
-          if(sure2){r.tag=r.cn;r.src="cnn+dsp";r.flag=true;r.why="";__sN++}
-          else if(sure){r.tag=r.cn;r.src="cnn100";r.flag=true;r.why="";__sN++}
+          var sure=__ok&&(r.cn===1||r.cn===2)&&r.cc>=__gt&&(r.e-r.s)>=1.0&&!(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=strong&&r.cn!==(r.sc<0?1:2));
+          if(sure){r.tag=r.cn;r.src="cnn100";r.flag=true;r.why="";__sN++}
           else{r.tag=0;r.src="";r.flag=true;r.why="cnn-not-sure";__gN++}
         });
-        /* V28.5.22: two CNN-sure lines touching each other (gap <= 0.5 s) with OPPOSITE genders = usually one speaker continuing -> both go to Gemini */
-        if(gxGemOnly()){try{for(var __q=1;__q<rows.length;__q++){var __a=rows[__q-1],__b=rows[__q];
-          if((__a.src==="cnn100"||__a.src==="cnn+dsp")&&(__b.src==="cnn100"||__b.src==="cnn+dsp")&&__a.tag!==__b.tag&&(__b.ms.s-__a.ms.e)<=300){__a.tag=0;__a.src="";__a.why="cnn-switch";__b.tag=0;__b.src="";__b.why="cnn-switch";__sN-=2;__gN+=2}}}catch(_){}}
         window.__gxStrict={cnn:__sN,gem:__gN};
         toastS("🎯 CNN ប្រាកដ ≥"+(__gt*100)+"% សម្រេចបាន "+__sN+" ឃ្លា · ផ្ញើ Gemini ស្តាប់ "+__gN+" ឃ្លា"+(__ok?"":" (CNN មិនអាចទុកចិត្តបាន → ទាំងអស់ទៅ Gemini)"),true);
       }
     }catch(e){console.warn("strict CNN gate failed",e)}
-
-    /* V28.5.24 STORY MEMORY: lines still undecided are compared with the remembered voices of EARLIER episodes of the same story. Used only when the memory is clear (>=92%), the line is >=0.5 s, and neither CNN (>=80%) nor the voice-colour score opposes it. */
-    var __story=null,__memN=0,__memPool=0;
-    try{
-      __story=gxStoryInfo(f&&f.name);
-      if(__story){
-        try{var __pg=gxStoryPurge(__story);if(__pg)toastS("🗑 រឿងថ្មី «"+__story.name+"» — បានលុបអង្គចងចាំរឿងចាស់ "+__pg+" រឿង",true)}catch(_){}
-        var __pl=gxStoryPool(__story),__pm=__pl.filter(function(p){return p.l===1}).length,__pf=__pl.length-__pm;__memPool=__pl.length;
-        if(__pm>=10&&__pf>=10){
-          var __dz=function(z,p){var d=0,j,t;for(j=0;j<27;j++){t=z[j]-p.z[j];d+=t*t}return Math.sqrt(d)};
-          var __sm=[],__stp=Math.max(1,Math.floor(__pl.length/60)),__ia,__ib,__bs,__dd;
-          for(__ia=0;__ia<__pl.length;__ia+=__stp){__bs=1e9;for(__ib=0;__ib<__pl.length;__ib++){if(__ib===__ia)continue;__dd=__dz(__pl[__ia].z,__pl[__ib]);if(__dd<__bs)__bs=__dd}__sm.push(__bs)}
-          __sm.sort(function(a,b){return a-b});
-          var __T=__sm[Math.floor(__sm.length/2)]*2.2,__newN=0;
-          rows.forEach(function(r){
-            if(r.tag||r.th||r.why==="mixed"||!r.v||!(r.n>=8)||(r.e-r.s)<0.5)return;
-            var __z=gxZ(r.v),__dn=1e9,__ic;for(__ic=0;__ic<__pl.length;__ic++){__dd=__dz(__z,__pl[__ic]);if(__dd<__dn)__dn=__dd}
-            if(__dn>__T){r.nv=true;r.why="new-voice";__newN++;return}
-            var k=gxKnn(__z,__pl,null,9);if(k.n<6)return;
-            var p=k.f/(k.m+k.f),g=p>=0.5?2:1;
-            if(!(p>=0.92||p<=0.08))return;
-            if(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=1&&g!==(r.sc<0?1:2))return;
-            if((r.cn===1||r.cn===2)&&r.cc>=0.8&&r.cn!==g&&window.__gxCnnMode!=="off")return;
-            r.tag=g;r.src="memory";r.flag=true;r.why="";__memN++});
-          toastS("\ud83e\udde0 \u17a2\u1784\u17d2\u1782\u1785\u1784\u1785\u17b6\u17c6\u179a\u17bf\u1784 \u00ab"+__story.name+"\u00bb \u1797\u17b6\u1782 "+__story.ep+" \u17d6 \u179f\u1798\u17d2\u179a\u17c1\u1785\u1794\u17b6\u1793 "+__memN+" \u1783\u17d2\u179b\u17b6 · សំឡេងថ្មី "+__newN+" ឃ្លា ផ្ញើ Gemini (\u1785\u1784\u1785\u17b6\u17c6 "+__memPool+" \u1785\u17c6\u178e\u17bb\u1785)",true);
-        }else{
-          toastS("\ud83e\udde0 \u179a\u17bf\u1784 \u00ab"+__story.name+"\u00bb \u1797\u17b6\u1782 "+__story.ep+" \u17d6 \u1798\u17b7\u1793\u1791\u17b6\u1793\u17cb\u1798\u17b6\u1793\u17a2\u1784\u17d2\u1782\u1785\u1784\u1785\u17b6\u17c6\u1782\u17d2\u179a\u1794\u17cb\u1782\u17d2\u179a\u17b6\u1793\u17cb \u2014 \u1793\u17b9\u1784\u1785\u1784\u1785\u17b6\u17c6\u179f\u17c6\u17a1\u17c1\u1784\u1796\u17b8\u1797\u17b6\u1782\u1793\u17c1\u17c7",true);
-        }
-      }
-    }catch(e){console.warn("story memory failed",e)}
     var __selfN=0,__selfFl=0;window.__gxTb=null;
     try{
       var __tb=gxSelfTrain(rows,strong,minN);
@@ -6229,16 +6132,15 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     try{var oc=JSON.parse(localStorage.getItem(CK)||"{}");rows.forEach(function(r){var g=oc[r.ms.s+"_"+r.ms.e];if(r.flag&&(g>=1&&g<=4)){r.tag=g;r.src="cache"}})}catch(_){}
     var save=function(){try{var o={};rows.forEach(function(r){if(r.flag&&r.src==="gemini")o[r.ms.s+"_"+r.ms.e]=r.tag});var old={};try{old=JSON.parse(localStorage.getItem(CK)||"{}")}catch(_){}Object.keys(o).forEach(function(k){old[k]=o[k]});localStorage.setItem(CK,JSON.stringify(old))}catch(_){}};
     var pend=function(){return rows.filter(function(r){return r.flag&&!r.tag})};
-    var gem=0,voted=0,err=null,total=pend().length,RD=gxGemOnly()?[{B:8,ctx:3},{B:4,ctx:6},{B:2,ctx:10},{B:1,ctx:16}]:[{B:12,ctx:3},{B:6,ctx:6},{B:2,ctx:10,force:true}];
+    var gem=0,voted=0,err=null,total=pend().length,RD=[{B:12,ctx:3},{B:6,ctx:6},{B:2,ctx:10,force:true}];
     if(total){
       var ks=keys();
       if(!ks.length){err=new Error("គ្មាន Gemini API Key")}
       else{
         var model=(typeof selections!=="undefined"&&selections.geminiModel)||"gemini-3.8-flash";
-        var models=[(/high/i.test(model))?"gemini-3.8-flash":model,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite","gemini-2.5-flash","gemini-2.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i});
+        var models=[(/high/i.test(model))?"gemini-3.8-flash":model,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i});
         var pairs=[];models.forEach(function(m){ks.forEach(function(k,ki){pairs.push({m:m,k:k,ki:ki})})});
         var ctx={mi:0,deadK:{},deadM:{}},refs=[];
-        try{toastS("🎭 ចាប់ផ្តើមផ្ញើ Gemini "+total+" ឃ្លា · Key "+ks.length+" · ម៉ូដែល "+models[0],true)}catch(_){}
         try{refs=gxAnchors(rows)}catch(_){refs=[]}
         /* V28.0.2: lines with a man AND a woman inside one subtitle line - Gemini splits them first (2 lines per request, in parallel) */
         try{
@@ -6268,7 +6170,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
             var cand=pend().sort(function(a,b){return a.ms.s-b.ms.s}),B=gxAutoB(cand.length,RD[round-1].B,ks.length),cx=RD[round-1].ctx;
             /* V27.8.10: every round runs its clip-groups IN PARALLEL (up to 4 at once, one key each) instead of one after another */
             var __groups=[];for(var q=0;q<cand.length;q+=B)__groups.push(cand.slice(q,q+B));
-            var __nx=0,__dn=0,__fe=null,__conc=Math.max(1,Math.min(gxGemOnly()?4:12,ks.length*2,__groups.length)),__ws=[];
+            var __nx=0,__dn=0,__fe=null,__conc=Math.max(1,Math.min(12,ks.length*2,__groups.length)),__ws=[];
             var __worker=async function(slot){
               while(__nx<__groups.length&&!window.__zsfTagAbort&&!__fe){
                 var part=__groups[__nx++],pct=42+Math.round(50*(total-pend().length)/Math.max(1,total));
@@ -6286,9 +6188,9 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       }
     }
     /* V27.9.2: lines flagged ONLY by the voice-table check that Gemini never answered (no key / no quota) keep the computer decision they had before */
-    if(!gxGemOnly())pend().forEach(function(r){if(r.why==="voice-table"&&!r.votes.length&&r.sc!==null){r.tag=r.sc<0?1:2;r.src="dsp"}});
+    pend().forEach(function(r){if(r.why==="voice-table"&&!r.votes.length&&r.sc!==null){r.tag=r.sc<0?1:2;r.src="dsp"}});
     /* still not sure after 3 rounds: vote = computer measurement (1 vote) + every "low" Gemini answer. Accept only with a lead of 2 votes, else leave untagged (never guess) */
-    if(!window.__zsfTagAbort&&!gxGemOnly()){
+    if(!window.__zsfTagAbort){
       pend().forEach(function(r){
         var c1=0,c2=0;r.votes.forEach(function(v){if(v===1)c1++;else if(v===2)c2++});
         if(r.sc!==null){if(r.sc<0)c1++;else c2++}if(r.cn===1)c1++;else if(r.cn===2)c2++;if(window.__gxTb&&r.v){var __pp=window.__gxTb(r);if(__pp>=0.65)c2++;else if(__pp<=0.35)c1++}
@@ -6300,7 +6202,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
        1) the majority of Gemini's "low" answers  2) local voice score against the male/female centre measured on THIS video  3) nearest tagged neighbour.
        These lines are counted in "guess" so the user can see how many were estimated. They are NOT saved in the cache. */
     var guess=0,guessIds=[];
-    if(!window.__zsfTagAbort&&pend().length&&!gxNoGuess()&&!gxGemOnly()){
+    if(!window.__zsfTagAbort&&pend().length&&!gxNoGuess()){
       try{
         var med=function(a){a=a.slice().sort(function(x,y){return x-y});return a.length?a[Math.floor((a.length-1)/2)]:null};
         var sM=[],sF=[];rows.forEach(function(r){if(r.tag&&r.sc!==null&&r.n>=minN){if(r.tag%2===1)sM.push(r.sc);else sF.push(r.sc)}});
@@ -6318,7 +6220,6 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         rows.forEach(function(r){if(r.src==="gem-low"||r.src==="calib"||r.src==="near"){r.guess=true;guess++;guessIds.push(String(srtBlocks[r.i].id))}});
       }catch(_){}
     }
-    try{if(__story&&!window.__zsfTagAbort){var __sv=gxStorySave(__story,rows);if(__sv)toastS("\ud83e\udde0 \u1794\u17b6\u1793\u1785\u1784\u1785\u17b6\u17c6\u179f\u17c6\u17a1\u17c1\u1784\u1797\u17b6\u1782 "+__story.ep+" \u17d6 "+__sv+" \u1785\u17c6\u178e\u17bb\u1785 (\u17a0\u17b6\u1793\u17d2\u1793\u17b6\u1794\u17cb\u179f\u17c6\u17a1\u17c1\u1784\u1794\u17d2\u179a\u17b6\u1780\u178a\u17c2\u179b)",true)}}catch(e){console.warn("story save failed",e)}
     var left=pend().length;
     return {rows:rows,local:local,gem:gem,voted:voted,left:left,total:total,err:err,aborted:!!window.__zsfTagAbort,guess:guess,guessIds:guessIds,vt:vt,mixN:__mixN};
   }
@@ -9624,7 +9525,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.27";
+  var EMB="28.5.28";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
