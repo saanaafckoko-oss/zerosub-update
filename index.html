@@ -5713,10 +5713,11 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     return {n:n,mapId:function(id){var k=oldIds.indexOf(String(id));return k<0?String(id):String(map[k]+1)}};
   }
   async function gxCall(key,model,A,items,refs,ctxSec){
-    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},50000);
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},90000);
     try{
       /* V28.3.6: faster - request timeout 50s (was 120s) and Gemini "thinking" switched off (auto fallback if the model refuses it) */
       var __ct=[{role:"user",parts:((items.length&&items[0].mixed)?gxPartsMix(A,items,refs):gxParts(A,items,refs,ctxSec))}];
+      try{window.__gxLastKB=Math.round(__ct[0].parts.reduce(function(n,p){return n+(p.inline_data?p.inline_data.data.length:String(p.text||"").length)},0)/1024)}catch(_){}
       var __send=function(th){var gc={temperature:0,responseMimeType:"application/json"};if(th)gc.thinkingConfig={thinkingBudget:0};
         return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:__ct,generationConfig:gc}),signal:ctl.signal})};
       var r=await __send(!window.__gxNoThink);
@@ -5725,7 +5726,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       if(!r.ok){var e=new Error((d&&d.error&&d.error.message)||("HTTP "+r.status));e.status=r.status;throw e}
       var txt="";try{d.candidates[0].content.parts.forEach(function(p){if(p.text)txt+=p.text})}catch(_){}
       var __ids=items.map(function(q){return q.id});return (items.length&&items[0].mixed)?gxParseMix(txt,__ids):gxParse(txt,__ids);
-    }catch(e){if(e&&e.name==="AbortError"){var e2=new Error("Gemini យឺតពេក");e2.status=0;throw e2}throw e}
+    }catch(e){if(e&&e.name==="AbortError"){var e2=new Error("Gemini យឺតពេក (ផ្ញើ "+(window.__gxLastKB||"?")+" KB ក្នុង 90 វិនាទី)");e2.status=0;throw e2}throw e}
     finally{clearTimeout(tm)}
   }
   function gxParseDelay(m){var x=String(m||"").match(/retry in\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*([\d.]+)s/i);return x?(+x[1]||0)*3600+(+x[2]||0)*60+parseFloat(x[3]):0}
@@ -5745,6 +5746,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       try{return await gxCall(P.k,P.m,A,part,refs,ctxSec)}
       catch(e){
         tries++;var msg=String(e&&e.message||""),why=null;
+        try{toastS("⚠ Gemini កំហុស ["+(e&&e.status!==undefined?e.status:"?")+"] "+msg.slice(0,110)+" · "+gxName(P)+" · ដងទី "+tries,false)}catch(_){}
         var daily=e.status===429&&(/per ?day/i.test(msg)||gxParseDelay(msg)>180);
         if(e.status===404){ctx.deadM[P.m]=true;why="ម៉ូដែលមិនមាន"}
         else if((e.status===400||e.status===401||e.status===403)&&/api key|permission|unauthenticated|denied|invalid/i.test(msg)){ctx.deadK[P.ki]=true;why="Key មិនត្រឹមត្រូវ"}
@@ -6094,16 +6096,19 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     /* V28.5.19 STRICT CNN GATE: CNN decides alone ONLY when it is >= zsf_cnn_gate % (default 99.9) sure, calibrated, line >= 1 s and f0 does not strongly oppose. EVERY other line goes to Gemini (zsf_strict_cnn=0 = old rules) */
     try{
       if(gxNum("zsf_strict_cnn",1)===1){
-        var __gt=gxNum("zsf_cnn_gate",99.9)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0;
+        var __gt=gxNum("zsf_cnn_gate",95)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0;
         rows.forEach(function(r){
           if(r.why==="mixed"||r.th)return;
-          var sure=__ok&&(r.cn===1||r.cn===2)&&r.cc>=__gt&&(r.e-r.s)>=1.0&&!(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=(gxGemOnly()?0.5:strong)&&r.cn!==(r.sc<0?1:2));
-          if(sure){r.tag=r.cn;r.src="cnn100";r.flag=true;r.why="";__sN++}
+          var sure=__ok&&(r.cn===1||r.cn===2)&&r.cc>=__gt&&(r.e-r.s)>=(gxGemOnly()?0.8:1.0)&&!(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=strong&&r.cn!==(r.sc<0?1:2));
+          var sure2=false;
+          if(!sure&&gxGemOnly()&&__ok&&(r.cn===1||r.cn===2)&&r.cc>=gxNum("zsf_cnn_two",95)/100&&(r.e-r.s)>=0.6&&r.sc!==null&&gxWhy(r,strong,minN)===""&&r.cn===(r.sc<0?1:2))sure2=true;
+          if(sure2){r.tag=r.cn;r.src="cnn+dsp";r.flag=true;r.why="";__sN++}
+          else if(sure){r.tag=r.cn;r.src="cnn100";r.flag=true;r.why="";__sN++}
           else{r.tag=0;r.src="";r.flag=true;r.why="cnn-not-sure";__gN++}
         });
         /* V28.5.22: two CNN-sure lines touching each other (gap <= 0.5 s) with OPPOSITE genders = usually one speaker continuing -> both go to Gemini */
         if(gxGemOnly()){try{for(var __q=1;__q<rows.length;__q++){var __a=rows[__q-1],__b=rows[__q];
-          if(__a.src==="cnn100"&&__b.src==="cnn100"&&__a.tag!==__b.tag&&(__b.ms.s-__a.ms.e)<=500){__a.tag=0;__a.src="";__a.why="cnn-switch";__b.tag=0;__b.src="";__b.why="cnn-switch";__sN-=2;__gN+=2}}}catch(_){}}
+          if((__a.src==="cnn100"||__a.src==="cnn+dsp")&&(__b.src==="cnn100"||__b.src==="cnn+dsp")&&__a.tag!==__b.tag&&(__b.ms.s-__a.ms.e)<=300){__a.tag=0;__a.src="";__a.why="cnn-switch";__b.tag=0;__b.src="";__b.why="cnn-switch";__sN-=2;__gN+=2}}}catch(_){}}
         window.__gxStrict={cnn:__sN,gem:__gN};
         toastS("🎯 CNN ប្រាកដ ≥"+(__gt*100)+"% សម្រេចបាន "+__sN+" ឃ្លា · ផ្ញើ Gemini ស្តាប់ "+__gN+" ឃ្លា"+(__ok?"":" (CNN មិនអាចទុកចិត្តបាន → ទាំងអស់ទៅ Gemini)"),true);
       }
@@ -6138,7 +6143,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     try{var oc=JSON.parse(localStorage.getItem(CK)||"{}");rows.forEach(function(r){var g=oc[r.ms.s+"_"+r.ms.e];if(r.flag&&(g>=1&&g<=4)){r.tag=g;r.src="cache"}})}catch(_){}
     var save=function(){try{var o={};rows.forEach(function(r){if(r.flag&&r.src==="gemini")o[r.ms.s+"_"+r.ms.e]=r.tag});var old={};try{old=JSON.parse(localStorage.getItem(CK)||"{}")}catch(_){}Object.keys(o).forEach(function(k){old[k]=o[k]});localStorage.setItem(CK,JSON.stringify(old))}catch(_){}};
     var pend=function(){return rows.filter(function(r){return r.flag&&!r.tag})};
-    var gem=0,voted=0,err=null,total=pend().length,RD=gxGemOnly()?[{B:12,ctx:3},{B:6,ctx:6},{B:2,ctx:10},{B:1,ctx:16}]:[{B:12,ctx:3},{B:6,ctx:6},{B:2,ctx:10,force:true}];
+    var gem=0,voted=0,err=null,total=pend().length,RD=gxGemOnly()?[{B:8,ctx:3},{B:4,ctx:6},{B:2,ctx:10},{B:1,ctx:16}]:[{B:12,ctx:3},{B:6,ctx:6},{B:2,ctx:10,force:true}];
     if(total){
       var ks=keys();
       if(!ks.length){err=new Error("គ្មាន Gemini API Key")}
@@ -6147,6 +6152,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         var models=[(/high/i.test(model))?"gemini-3.8-flash":model,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i});
         var pairs=[];models.forEach(function(m){ks.forEach(function(k,ki){pairs.push({m:m,k:k,ki:ki})})});
         var ctx={mi:0,deadK:{},deadM:{}},refs=[];
+        try{toastS("🎭 ចាប់ផ្តើមផ្ញើ Gemini "+total+" ឃ្លា · Key "+ks.length+" · ម៉ូដែល "+models[0],true)}catch(_){}
         try{refs=gxAnchors(rows)}catch(_){refs=[]}
         /* V28.0.2: lines with a man AND a woman inside one subtitle line - Gemini splits them first (2 lines per request, in parallel) */
         try{
@@ -6176,7 +6182,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
             var cand=pend().sort(function(a,b){return a.ms.s-b.ms.s}),B=gxAutoB(cand.length,RD[round-1].B,ks.length),cx=RD[round-1].ctx;
             /* V27.8.10: every round runs its clip-groups IN PARALLEL (up to 4 at once, one key each) instead of one after another */
             var __groups=[];for(var q=0;q<cand.length;q+=B)__groups.push(cand.slice(q,q+B));
-            var __nx=0,__dn=0,__fe=null,__conc=Math.max(1,Math.min(12,ks.length*2,__groups.length)),__ws=[];
+            var __nx=0,__dn=0,__fe=null,__conc=Math.max(1,Math.min(gxGemOnly()?4:12,ks.length*2,__groups.length)),__ws=[];
             var __worker=async function(slot){
               while(__nx<__groups.length&&!window.__zsfTagAbort&&!__fe){
                 var part=__groups[__nx++],pct=42+Math.round(50*(total-pend().length)/Math.max(1,total));
@@ -9531,7 +9537,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.22";
+  var EMB="28.5.23";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
