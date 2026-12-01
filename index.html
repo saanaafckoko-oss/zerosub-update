@@ -6035,6 +6035,49 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var M=fit(S.map(function(_,k){return k}));
     return {cv:cv,seeds:S.length,p:function(r){return pr(M,nz(gxZ(r.v)))}};
   }
+
+  /* ===== V28.5.24 : STORY VOICE MEMORY =====
+     file name  <story>_EP<n>  ->  story = text before EP, episode = n. Different text before EP = a different story (separate memory).
+     Only voices that were SURE (CNN>=gate, CNN+voice colour, or Gemini conf=high) are remembered. Later episodes of the same story compare each unsure line with that memory first. */
+  function gxStoryInfo(name){
+    /* story = everything before the episode number at the END of the file name; episode = that number. Works for EP01, E01, Ep.01, episode 1, \u7b2c3\u96c6, \u1797\u17b6\u1782 5, "- 03", "_12" ... Noise like 1080p / final / (1) after it is ignored. */
+    var n=String(name||"").replace(/\.[A-Za-z0-9]{2,4}$/,"").trim(),p;
+    for(var k=0;k<4;k++){p=n.replace(/[\s_\-.]*(?:\d{3,4}p|[24]k|f?hd|uhd|final|copy|\(\d{1,2}\))\s*$/i,"");if(p===n)break;n=p}
+    var m=/^([\s\S]*?)[\s_\-.\[\(#]*(?:episode|ep|e|\u7b2c|\u1797\u17b6\u1782)?[\s_.\-]*0*(\d{1,4})\s*(?:\u96c6|\u8bdd|\u8a71)?[\s\])]*$/i.exec(n);
+    if(!m)return null;
+    var st=m[1].replace(/[\s_\-.\[\(\uff08\u3010#]+$/,"").replace(/^[\s_\-.\[\(\uff08\u3010]+/,"").toLowerCase();
+    if(!st)return null;
+    return {name:st,ep:parseInt(m[2],10),key:"zsf_smem2:"+st};
+  }
+  /* a different story name = the user finished the old story: its memory is deleted automatically */
+  function gxStoryPurge(st){
+    var del=[],i,k;
+    try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf("zsf_smem2:")===0&&k!==st.key)del.push(k)}
+      del.forEach(function(x){localStorage.removeItem(x)})}catch(_){}
+    return del.length;
+  }
+  function gxStoryPool(st){
+    var o=null;try{o=JSON.parse(localStorage.getItem(st.key)||"null")}catch(_){o=null}
+    var pool=[];if(!o||!o.eps)return pool;
+    Object.keys(o.eps).forEach(function(e){if(+e===st.ep)return;(o.eps[e]||[]).forEach(function(p){if(p&&p.length===28)pool.push({z:p.slice(1),l:p[0]})})});
+    return pool;
+  }
+  function gxStorySave(st,rows){
+    var ok={cnn100:1,"cnn+dsp":1,gemini:1,cache:1},M=[],F=[];
+    rows.forEach(function(r){
+      if(!r.v||r.why==="mixed"||!(r.tag===1||r.tag===2)||!ok[r.src]||!(r.n>=8)||(r.e-r.s)<0.5)return;
+      var z=gxZ(r.v),a=new Array(28),i;a[0]=r.tag;for(i=0;i<27;i++)a[i+1]=Math.round(z[i]*100)/100;
+      (r.tag===1?M:F).push(a)});
+    var cap=function(a,n){if(a.length<=n)return a;var o=[],i;for(i=0;i<n;i++)o.push(a[Math.floor(i*a.length/n)]);return o};
+    var pts=cap(M,80).concat(cap(F,80));
+    if(!pts.length)return 0;
+    var o=null;try{o=JSON.parse(localStorage.getItem(st.key)||"null")}catch(_){o=null}
+    if(!o||!o.eps)o={eps:{},order:[]};
+    o.eps[st.ep]=pts;o.order=(o.order||[]).filter(function(e){return +e!==st.ep});o.order.push(st.ep);
+    while(o.order.length>8){var d=o.order.shift();delete o.eps[d]}
+    try{localStorage.setItem(st.key,JSON.stringify(o))}catch(e){console.warn("story memory save failed",e);return 0}
+    return pts.length;
+  }
   async function gxHybrid(A,f){
     var fm=A&&A.info&&A.info.fmt;
     if(!fm||fm.bits!==16||!(fm.sr>=8000))return null;
@@ -6106,10 +6149,12 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     /* V28.5.19 STRICT CNN GATE: CNN decides alone ONLY when it is >= zsf_cnn_gate % (default 99.9) sure, calibrated, line >= 1 s and f0 does not strongly oppose. EVERY other line goes to Gemini (zsf_strict_cnn=0 = old rules) */
     try{
       if(gxNum("zsf_strict_cnn",1)===1){
-        var __gt=gxNum("zsf_cnn_gate",95)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0;
+        var __gt=gxNum("zsf_cnn_gate",95)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0,__hv=false;
+        try{var __s0=gxGemOnly()?gxStoryInfo(f&&f.name):null;if(__s0&&gxStoryPool(__s0).length<20){__hv=true;toastS("🧠 ភាគដំបូងនៃរឿង «"+__s0.name+"» — ធ្វើការធ្ងន់៖ CNN ត្រូវតែត្រូវគ្នាជាមួយពណ៌សំឡេង បើមិនដូច្នេះទេ Gemini ស្តាប់",true)}}catch(_){}
         rows.forEach(function(r){
           if(r.why==="mixed"||r.th)return;
           var sure=__ok&&(r.cn===1||r.cn===2)&&r.cc>=__gt&&(r.e-r.s)>=(gxGemOnly()?0.8:1.0)&&!(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=strong&&r.cn!==(r.sc<0?1:2));
+          if(__hv)sure=false;
           var sure2=false;
           if(!sure&&gxGemOnly()&&__ok&&(r.cn===1||r.cn===2)&&r.cc>=gxNum("zsf_cnn_two",95)/100&&(r.e-r.s)>=0.6&&r.sc!==null&&gxWhy(r,strong,minN)===""&&r.cn===(r.sc<0?1:2))sure2=true;
           if(sure2){r.tag=r.cn;r.src="cnn+dsp";r.flag=true;r.why="";__sN++}
@@ -6123,6 +6168,36 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         toastS("🎯 CNN ប្រាកដ ≥"+(__gt*100)+"% សម្រេចបាន "+__sN+" ឃ្លា · ផ្ញើ Gemini ស្តាប់ "+__gN+" ឃ្លា"+(__ok?"":" (CNN មិនអាចទុកចិត្តបាន → ទាំងអស់ទៅ Gemini)"),true);
       }
     }catch(e){console.warn("strict CNN gate failed",e)}
+
+    /* V28.5.24 STORY MEMORY: lines still undecided are compared with the remembered voices of EARLIER episodes of the same story. Used only when the memory is clear (>=92%), the line is >=0.5 s, and neither CNN (>=80%) nor the voice-colour score opposes it. */
+    var __story=null,__memN=0,__memPool=0;
+    try{
+      __story=gxStoryInfo(f&&f.name);
+      if(__story){
+        try{var __pg=gxStoryPurge(__story);if(__pg)toastS("🗑 រឿងថ្មី «"+__story.name+"» — បានលុបអង្គចងចាំរឿងចាស់ "+__pg+" រឿង",true)}catch(_){}
+        var __pl=gxStoryPool(__story),__pm=__pl.filter(function(p){return p.l===1}).length,__pf=__pl.length-__pm;__memPool=__pl.length;
+        if(__pm>=10&&__pf>=10){
+          var __dz=function(z,p){var d=0,j,t;for(j=0;j<27;j++){t=z[j]-p.z[j];d+=t*t}return Math.sqrt(d)};
+          var __sm=[],__stp=Math.max(1,Math.floor(__pl.length/60)),__ia,__ib,__bs,__dd;
+          for(__ia=0;__ia<__pl.length;__ia+=__stp){__bs=1e9;for(__ib=0;__ib<__pl.length;__ib++){if(__ib===__ia)continue;__dd=__dz(__pl[__ia].z,__pl[__ib]);if(__dd<__bs)__bs=__dd}__sm.push(__bs)}
+          __sm.sort(function(a,b){return a-b});
+          var __T=__sm[Math.floor(__sm.length/2)]*2.2,__newN=0;
+          rows.forEach(function(r){
+            if(r.tag||r.th||r.why==="mixed"||!r.v||!(r.n>=8)||(r.e-r.s)<0.5)return;
+            var __z=gxZ(r.v),__dn=1e9,__ic;for(__ic=0;__ic<__pl.length;__ic++){__dd=__dz(__z,__pl[__ic]);if(__dd<__dn)__dn=__dd}
+            if(__dn>__T){r.nv=true;r.why="new-voice";__newN++;return}
+            var k=gxKnn(__z,__pl,null,9);if(k.n<6)return;
+            var p=k.f/(k.m+k.f),g=p>=0.5?2:1;
+            if(!(p>=0.92||p<=0.08))return;
+            if(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=1&&g!==(r.sc<0?1:2))return;
+            if((r.cn===1||r.cn===2)&&r.cc>=0.8&&r.cn!==g&&window.__gxCnnMode!=="off")return;
+            r.tag=g;r.src="memory";r.flag=true;r.why="";__memN++});
+          toastS("\ud83e\udde0 \u17a2\u1784\u17d2\u1782\u1785\u1784\u1785\u17b6\u17c6\u179a\u17bf\u1784 \u00ab"+__story.name+"\u00bb \u1797\u17b6\u1782 "+__story.ep+" \u17d6 \u179f\u1798\u17d2\u179a\u17c1\u1785\u1794\u17b6\u1793 "+__memN+" \u1783\u17d2\u179b\u17b6 · សំឡេងថ្មី "+__newN+" ឃ្លា ផ្ញើ Gemini (\u1785\u1784\u1785\u17b6\u17c6 "+__memPool+" \u1785\u17c6\u178e\u17bb\u1785)",true);
+        }else{
+          toastS("\ud83e\udde0 \u179a\u17bf\u1784 \u00ab"+__story.name+"\u00bb \u1797\u17b6\u1782 "+__story.ep+" \u17d6 \u1798\u17b7\u1793\u1791\u17b6\u1793\u17cb\u1798\u17b6\u1793\u17a2\u1784\u17d2\u1782\u1785\u1784\u1785\u17b6\u17c6\u1782\u17d2\u179a\u1794\u17cb\u1782\u17d2\u179a\u17b6\u1793\u17cb \u2014 \u1793\u17b9\u1784\u1785\u1784\u1785\u17b6\u17c6\u179f\u17c6\u17a1\u17c1\u1784\u1796\u17b8\u1797\u17b6\u1782\u1793\u17c1\u17c7",true);
+        }
+      }
+    }catch(e){console.warn("story memory failed",e)}
     var __selfN=0,__selfFl=0;window.__gxTb=null;
     try{
       var __tb=gxSelfTrain(rows,strong,minN);
@@ -6242,6 +6317,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         rows.forEach(function(r){if(r.src==="gem-low"||r.src==="calib"||r.src==="near"){r.guess=true;guess++;guessIds.push(String(srtBlocks[r.i].id))}});
       }catch(_){}
     }
+    try{if(__story&&!window.__zsfTagAbort){var __sv=gxStorySave(__story,rows);if(__sv)toastS("\ud83e\udde0 \u1794\u17b6\u1793\u1785\u1784\u1785\u17b6\u17c6\u179f\u17c6\u17a1\u17c1\u1784\u1797\u17b6\u1782 "+__story.ep+" \u17d6 "+__sv+" \u1785\u17c6\u178e\u17bb\u1785 (\u17a0\u17b6\u1793\u17d2\u1793\u17b6\u1794\u17cb\u179f\u17c6\u17a1\u17c1\u1784\u1794\u17d2\u179a\u17b6\u1780\u178a\u17c2\u179b)",true)}}catch(e){console.warn("story save failed",e)}
     var left=pend().length;
     return {rows:rows,local:local,gem:gem,voted:voted,left:left,total:total,err:err,aborted:!!window.__zsfTagAbort,guess:guess,guessIds:guessIds,vt:vt,mixN:__mixN};
   }
@@ -9547,7 +9623,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.25";
+  var EMB="28.5.26";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
