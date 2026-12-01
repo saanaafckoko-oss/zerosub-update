@@ -2908,8 +2908,27 @@ function fxZones(items){
  raw.sort((a,b)=>a[0]-b[0]);
  const z=[];for(const r of raw){const l=z[z.length-1];if(l&&r[0]<=l[1]+.35)l[1]=Math.max(l[1],r[1]);else z.push([r[0],r[1]])}
  return z}
+/* V28.5.21 : Export លឿន — ដាក់ Effect (EQ/Compressor/ខ្យល់ដង្ហើម) លើឃ្លាខ្មែរនីមួយៗតែម្តង (ប្រវែងតែឃ្លានោះ) រួចទុក cache
+   ពីមុន៖ ឃ្លានីមួយៗមាន ~១៥ node ដំណើរការពេញ ៦០ វិនាទីនៃបំណែក (៣០ ឃ្លា × ១៥ node × ៦០s) → Render 129s
+   ឥឡូវ៖ Render ការលាយគ្រាន់តែបូក buffer ដែលរួចហើយ · សំឡេងដូចដើម · បិទបានដោយ localStorage zsf_prefx=0 */
+const __fxSem={n:0,q:[]};
+const __fxAcq=()=>new Promise(r=>{if(__fxSem.n<6){__fxSem.n++;r()}else __fxSem.q.push(r)});
+const __fxRel=()=>{const nx=__fxSem.q.shift();if(nx)nx();else __fxSem.n--};
+function fxClipFx(it,SR){
+ try{if(localStorage.getItem("zsf_prefx")==="0")return null}catch(e){}
+ if(typeof OfflineAudioContext!=="function"||!it||!it.buf)return null;
+ let ck;try{ck=SR+"|"+JSON.stringify(it.p||{})}catch(e){return null}
+ const C=it.__fxc||(it.__fxc={});
+ if(!C[ck])C[ck]=(async()=>{await __fxAcq();try{
+  const PAD=.5,oc=new OfflineAudioContext(2,Math.max(1,Math.ceil((PAD+it.buf.duration+.6)*SR)),SR); /* PAD: ស្ងាត់ ០.៥s មុនឃ្លា ដើម្បីឱ្យ Compressor នៅស្ថានភាពដូចពេល Render ចាស់ */
+  if(window.__zsfNzB&&window.__zsfNzB.sampleRate===SR)oc.__zsfNz=window.__zsfNzB;
+  const src=oc.createBufferSource();src.buffer=it.buf;fxChain(oc,src,it.p,oc.destination);src.start(PAD);
+  const r=await oc.startRendering();if(oc.__zsfNz)window.__zsfNzB=oc.__zsfNz;r.__pad=PAD;return r}
+  catch(e){console.warn("prefx",e);return null}finally{__fxRel()}})();
+ return C[ck]}
 async function fxRenderWin(s0,s1,SR,bed,bedGain,plan,base,duck,zones){
  const ws=s0/SR,we=s1/SR,oc=new OfflineAudioContext(2,s1-s0,SR);
+ const __pre=new Map();try{const ps=plan.filter(x=>!(x.en<=ws||x.st>=we));const rs=await Promise.all(ps.map(x=>fxClipFx(x.it,SR)));ps.forEach((x,i)=>{if(rs[i])__pre.set(x,rs[i])})}catch(e){}
  const bg=oc.createGain(),bus=oc.createGain();bg.connect(oc.destination);bus.connect(oc.destination);
  const zs=duck?zsMergeZ((zones||[]).concat(zsfBgmGate()?[]:plan.map(x=>[x.st-.06,x.en+.06]))):[];
  let init=bedGain;for(const z of zs)if(z[0]<=ws&&ws<z[1])init=bedGain*zsDk();
@@ -2917,8 +2936,8 @@ async function fxRenderWin(s0,s1,SR,bed,bedGain,plan,base,duck,zones){
  if(bed){const bs=oc.createBufferSource();bs.buffer=bed;bs.connect(bg);bs.start(0,ws,we-ws)}
  for(const x of plan){
   if(x.en<=ws||x.st>=we)continue;
-  const src=oc.createBufferSource();src.buffer=x.it.buf;fxChain(oc,src,x.it.p,bus);
-  const rel=x.st-ws;if(rel>=0)src.start(rel);else src.start(0,-rel)}
+  const src=oc.createBufferSource(),pb=__pre.get(x);if(pb){src.buffer=pb;src.connect(bus)}else{src.buffer=x.it.buf;fxChain(oc,src,x.it.p,bus)}
+  const rel=x.st-ws-(pb?pb.__pad||0:0);if(rel>=0)src.start(rel);else src.start(0,-rel)}
  const g=bg.gain,dur=we-ws;
  for(const z of zs){
   if(z[1]<=ws||z[0]>=we)continue;
@@ -3646,6 +3665,8 @@ async function doExportNative(){if(window.__zsfStop)throw window.__zsfStopErr();
   /* ៣. FFmpeg native (copy វីដេអូ → បើបរាជ័យ encode ដោយ libx264 ultrafast) */
   const mix=["-f","s16le","-ar",String(SR),"-ac","2","-i",dir+pcm],map=["-map","0:v:0","-map","1:a:0"],aac=["-c:a","aac","-b:a","160k"],tail=["-shortest",dir+out];
   const V2=[
+   /* V28.5.21: AAC "fast coder" លឿនជាង twoloop លំនាំដើម ច្រើនដង (គុណភាព 160k ស្ទើរដូចគ្នា) · បើ FFmpeg មិនស្គាល់ → សាក Copy ធម្មតា */
+   {n:"Copy",a:["-y","-i",src].concat(mix,map,["-c:v","copy"],["-c:a","aac","-aac_coder","fast","-b:a","160k"],tail)},
    {n:"Copy",a:["-y","-i",src].concat(mix,map,["-c:v","copy"],aac,tail)},
    {n:"Encode",a:["-y","-i",src].concat(mix,map,["-c:v","libx264","-preset","ultrafast","-crf","19","-pix_fmt","yuv420p"],aac,tail)}];
   let r=null,used="",lastErr="";
@@ -4103,7 +4124,7 @@ function zsfThinkCfg(m,k){var g3=/gemini-[3-9]|flash-latest|pro-latest/i.test(St
  var L=g3?[{thinkingLevel:"minimal"},{thinkingLevel:"low"},null]:[{thinkingBudget:0},{thinkingLevel:"minimal"},{thinkingLevel:"low"},null];
  return L[Math.min(k,L.length-1)]}
 async function requestGeminiOnce(prompt,key,model,jsonMode){
- var ps=String(prompt||""),tr=ps.indexOf("professional Khmer subtitle translator")>=0||ps.indexOf("OUTPUT FORMAT: keep the numbering and the order")>=0;
+ var ps=String(prompt||""),tr=ps.indexOf("professional Khmer subtitle translator")>=0||ps.indexOf("OUTPUT FORMAT: keep the numbering and the order")>=0||ps.indexOf("expert Khmer subtitle editor")>=0||ps.indexOf("professional Khmer subtitle editor")>=0; /* V28.5.21: ការកាត់ឃ្លាវែង (95%/100%) ក៏បិទ thinking ដែរ — ពីមុន Gemini "គិត" យូរ ធ្វើឱ្យគាំង */
  if(!tr)return requestGeminiOnce0(prompt,key,model,jsonMode,false);
  for(var a=0;a<4;a++){
   var k=+window.__zsfNT[model]||0,cfg=zsfThinkCfg(model,k);
@@ -7335,9 +7356,10 @@ async function translateAll(){
  if(tv==="km"){
   try{
    setProgress(2,"📖 កំពុងអាន SRT ដើម្បីចាប់ប្រភេទសាច់រឿង...");
-   var bible=null,to=function(){return new Promise(function(r){setTimeout(function(){r(null)},60000)})};
-   if(window.__bibleP)bible=await Promise.race([window.__bibleP,to()]);
-   if(!bible){try{gBibleFail={}}catch(_){}bible=await Promise.race([gPrepareBible(keys,function(){}),to()])}
+   /* V28.5.21: ពីមុនរង់ចាំ 60s + 60s (រហូតដល់ ២ នាទី) → ឥឡូវអតិបរមា ២៥ វិនាទីសរុប ហើយមិនចាប់ផ្តើមម្តងទៀតបើកំពុងរត់រួចហើយ */
+   var bible=null,to=function(ms){return new Promise(function(r){setTimeout(function(){r(null)},ms)})};
+   if(window.__bibleP)bible=await Promise.race([window.__bibleP,to(25000)]);
+   else{try{gBibleFail={}}catch(_){}bible=await Promise.race([gPrepareBible(keys,function(){}),to(25000)])}
   }catch(e){}
  }
  var ctx=window.zsfAutoStory?window.zsfAutoStory():"";
@@ -7348,23 +7370,27 @@ async function translateAll(){
  var all=[];for(var i=0;i<N;i++)all.push(i);
  try{var hits=await zsfTrGetMany(all.map(zk));hits.forEach(function(h,j){if(h)h=zsfStripDur(h);if(h&&zsfTrOk(tv,plain(j),h)){out[j]=h;try{ZST.hit++}catch(_){}live(j)}else{try{ZST.miss++}catch(_){}}})}catch(e){}
  /* ៣. បែងចែកជាក្រុម */
- var B=isLocal?Math.min(60,Math.max(8,Math.ceil(N/20))):40,queue=[],pend=all.filter(function(j){return out[j]===null});
+ var B=isLocal?Math.min(60,Math.max(8,Math.ceil(N/20))):25,queue=[],liveB=[],pend=all.filter(function(j){return out[j]===null});
  for(var q=0;q<pend.length;q+=B)queue.push(pend.slice(q,q+B));
  var attempts=new Array(N).fill(0);
  /* ៤. បកប្រែ ១ ក្រុម ដោយ Key ១ */
  async function runBatch(idxs,key){
   var f=idxs[0],l9=idxs[idxs.length-1],prev=f>0?[f-4,f-3,f-2,f-1].filter(function(k){return k>=0}).map(plain).join(" / "):"",nxt=[l9+1,l9+2].filter(function(k){return k<N}).map(plain).join(" / ");
   var prompt=HEAD+(tv==="km"?"\nThe (N.Ns) at the end of each numbered line is only a duration hint. NEVER copy it, or any number of seconds, into your translation.":"")+(prev?"\nPrevious lines for context only, do NOT translate them: "+prev:"")+(nxt?"\nNext lines for context only, do NOT translate them: "+nxt:"")+"\n"+idxs.map(function(j,x){return (x+1)+". "+src[j].t.replace(/\n/g," ")+(tv==="km"?" ("+Math.max(0.3,(+src[j].e-+src[j].s)||0.3).toFixed(1)+"s)":"")}).join("\n");
-  var t0=Date.now();
-  while(Date.now()-t0<150000&&!abort){
+  var t0=Date.now(),allIn=function(){return idxs.every(function(j){return out[j]!==null})};
+  while(Date.now()-t0<100000&&!abort){
    if(dead[key])return;
+   if(allIn())return;
    var models=zsfTrModels();if(isLocal)models=models.slice(0,1);
    var tried=false;
    for(var mi=0;mi<models.length;mi++){
     var m=models[mi];if(zsfTrCooled(key,m))continue;
     tried=true;
     try{
-     var txt=await Promise.race([requestGeminiOnce(prompt,key,m,false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},95000)})]);
+     /* V28.5.21: timeout 95s→60s · ឈប់រង់ចាំភ្លាម បើ worker ផ្សេង (hedge) បកក្រុមនេះរួចហើយ */
+     var __iv=null,doneP=new Promise(function(r){__iv=setInterval(function(){if(abort||allIn())r("__ZSF_DONE__")},400)});
+     var txt;try{txt=await Promise.race([requestGeminiOnce(prompt,key,m,false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},60000)}),doneP])}finally{clearInterval(__iv)}
+     if(txt==="__ZSF_DONE__")return;
      var arr=zsfParseNumbered(txt,idxs.length),ok=0,puts=[];
      arr.forEach(function(v,x){if(v===null)return;var j=idxs[x],t=v.replace(ZSF_TAGANY,"").replace(/\s*\(\d+(?:\.\d+)?\s*s\)\s*$/i,"");t=zsfStripDur(t).trim();
       if(out[j]===null&&zsfTrOk(tv,plain(j),t)){out[j]=t;ok++;puts.push([zk(j),t]);live(j)}else if(out[j]===null&&/^km/i.test(tv)&&zsfKhForeign(t)){var __c=zsfKhClean(t);if(/[\u1780-\u17FF]/.test(__c)){(window.__zsfSalv=window.__zsfSalv||{})[zk(j)]=__c}}});
@@ -7390,20 +7416,25 @@ async function translateAll(){
   while(!abort){
    if(dead[key])break;
    var idxs=queue.shift();
-   if(!idxs){if(inflight===0)break;await sleep(500);continue}
+   if(!idxs){if(inflight===0)break;
+    /* V28.5.21 (hedge): ពេលគ្មានក្រុមនៅសល់ ហើយក្រុមខ្លះនៅជាប់ >20s → worker ទំនេរ បកក្រុមនោះជំនួសដែរ (អ្នកណារួចមុនយកមុន) — កុំឱ្យជាប់ 92% យូរ */
+    var hb=null;liveB.forEach(function(b){if(b.h<1&&b.k!==key&&Date.now()-b.t>20000&&b.idxs.some(function(j){return out[j]===null})&&(!hb||b.t<hb.t))hb=b});
+    if(!hb&&keys.length===1)liveB.forEach(function(b){if(b.h<1&&Date.now()-b.t>30000&&b.idxs.some(function(j){return out[j]===null})&&(!hb||b.t<hb.t))hb=b});
+    if(hb){hb.h++;inflight++;try{await runBatch(hb.idxs.filter(function(j){return out[j]===null}),key)}catch(e){}inflight--;continue}
+    await sleep(500);continue}
    idxs=idxs.filter(function(j){return out[j]===null});if(!idxs.length)continue;
-   inflight++;
+   inflight++;var rec={idxs:idxs,t:Date.now(),h:0,k:key};liveB.push(rec);
    try{await runBatch(idxs,key)}catch(e){lastErr=String((e&&e.message)||e).slice(0,80)}
-   inflight--;
+   inflight--;liveB.splice(liveB.indexOf(rec),1);
    var rem=idxs.filter(function(j){return out[j]===null});
    rem.forEach(function(j){attempts[j]++});
-   rem=rem.filter(function(j){return attempts[j]<6});
-   for(var c=0;c<rem.length;c+=20)queue.push(rem.slice(c,c+20));
+   rem=rem.filter(function(j){return attempts[j]<(isLocal?6:3)}); /* V28.5.21: Gemini សាក ៣ ដង (ពីមុន ៦) — ឃ្លានៅសល់ទៅ Google បម្រុងខាងក្រោម */
+   for(var c=0;c<rem.length;c+=10)queue.unshift(rem.slice(c,c+10));
    if(isLocal){try{var dl=window.zsfLaiCfg().delayMs;if(dl>0)await sleep(dl)}catch(_){}}
    if(doneN===0&&Date.now()-t00>600000){abort=new Error("បកប្រែមិនបានក្នុងរយៈពេល ១០ នាទី — "+(lastErr||"ពិនិត្យ API Key / Quota"))}
   }
  }
- var nb=queue.length,W=isLocal?(function(){try{return window.zsfLaiCfg(nb).workers}catch(_){return 2}})():Math.min(Math.min(8,keys.length*2),Math.max(1,nb));
+ var nb=queue.length,W=isLocal?(function(){try{return window.zsfLaiCfg(nb).workers}catch(_){return 2}})():Math.min(Math.min(8,Math.max(3,keys.length*2)),Math.max(1,nb)); /* V28.5.21: Key តែ ១ ក៏រត់ ៣ ក្រុមស្របគ្នា */
  W=Math.max(1,Math.min(W,Math.max(1,nb)));
  show();
  var hb=setInterval(show,3000);
@@ -7421,18 +7452,22 @@ async function translateAll(){
    var bad=[];for(var jb=0;jb<N;jb++){if(out[jb]){var db=Math.max(0.3,(+src[jb].e-+src[jb].s)||0.3),bd=Math.round(db*(typeof zsfFit==="function"?zsfFit("hint",18):18)),nb2=kl(out[jb]);if(nb2>bd*1.5&&nb2-bd>=12)bad.push({j:jb,bd:bd})}}
    if(bad.length){
     try{setProgress(95,"✂️ កំពុងកាត់ឃ្លាវែងពេក "+bad.length+" ឃ្លា ឱ្យសមនឹងមាត់តួ...")}catch(_){}
-    var key2=null;for(var q2=0;q2<keys.length;q2++){if(!dead[keys[q2]]){key2=keys[q2];break}}
-    var mods=zsfTrModels();
-    if(key2){for(var c2=0;c2<bad.length&&!abort;c2+=25){
-     var grp=bad.slice(c2,c2+25),spr="ROLE: expert Khmer subtitle editor for a dubbed Chinese short drama.\nEach numbered item gives the ORIGINAL Chinese line, the CURRENT Khmer translation and MAX (the maximum number of Khmer letters that fits the speaker's mouth time).\nTASK: rewrite the CURRENT Khmer so it is at most MAX letters (a little over is allowed ONLY if the meaning needs it) WITHOUT losing meaning. KEEP: every name, number (as Khmer words), negation (មិន កុំ គ្មាន), question, the key fact, the emotion, the speaker's register and the fitting ending word and end mark. DELETE only: filler words, repeated words, empty connectors and subject pronouns that the verb already makes clear; use short spoken words (បើ not ប្រសិនបើ, ព្រោះ not ដោយសារតែ, ពេល not នៅពេលដែល). The result must be a complete natural sentence that a listener understands without the Chinese. Check it against the ORIGINAL once more: nothing important may be missing and nothing may be added. If the line cannot be shortened without losing meaning, output the CURRENT line unchanged.\nNumbers as Khmer words; no Latin letters; never the repeat sign ៗ.\nOUTPUT: only the numbered lines, same order, one line per item, no notes.\n"+grp.map(function(g,x){return (x+1)+". ORIGINAL: "+plain(g.j).replace(/\n/g," ")+" | CURRENT: "+out[g.j]+" | MAX: "+g.bd}).join("\n");
+    /* V28.5.21: ពីមុនកាត់ម្តង ២៥ ឃ្លា តាម Key តែមួយ បន្តបន្ទាប់គ្នា (គាំង 95% យូរ) → ឥឡូវកាត់ស្របគ្នាតាម Key ទាំងអស់ · អតិបរមា ~៧០ វិនាទី · ឃ្លាដែលមិនទាន់ទុកដដែល */
+    var alive=keys.filter(function(k){return !dead[k]}),mods=zsfTrModels(),shT0=Date.now(),groups=[],gi=0,gDone=0;
+    for(var c2=0;c2<bad.length;c2+=15)groups.push(bad.slice(c2,c2+15));
+    var shW=async function(wk){var key2=alive[wk%alive.length];if(wk>0)await sleep(wk*200);
+     while(!abort&&gi<groups.length&&Date.now()-shT0<70000){
+     var grp=groups[gi++],spr="ROLE: expert Khmer subtitle editor for a dubbed Chinese short drama.\nEach numbered item gives the ORIGINAL Chinese line, the CURRENT Khmer translation and MAX (the maximum number of Khmer letters that fits the speaker's mouth time).\nTASK: rewrite the CURRENT Khmer so it is at most MAX letters (a little over is allowed ONLY if the meaning needs it) WITHOUT losing meaning. KEEP: every name, number (as Khmer words), negation (មិន កុំ គ្មាន), question, the key fact, the emotion, the speaker's register and the fitting ending word and end mark. DELETE only: filler words, repeated words, empty connectors and subject pronouns that the verb already makes clear; use short spoken words (បើ not ប្រសិនបើ, ព្រោះ not ដោយសារតែ, ពេល not នៅពេលដែល). The result must be a complete natural sentence that a listener understands without the Chinese. Check it against the ORIGINAL once more: nothing important may be missing and nothing may be added. If the line cannot be shortened without losing meaning, output the CURRENT line unchanged.\nNumbers as Khmer words; no Latin letters; never the repeat sign ៗ.\nOUTPUT: only the numbered lines, same order, one line per item, no notes.\n"+grp.map(function(g,x){return (x+1)+". ORIGINAL: "+plain(g.j).replace(/\n/g," ")+" | CURRENT: "+out[g.j]+" | MAX: "+g.bd}).join("\n");
      var done2=false;
-     for(var mi2=0;mi2<mods.length&&!done2;mi2++){if(zsfTrCooled(key2,mods[mi2]))continue;
-      try{var tx2=await Promise.race([requestGeminiOnce(spr,key2,mods[mi2],false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},60000)})]);
+     for(var mi2=0;mi2<mods.length&&!done2;mi2++){if(zsfTrCooled(key2,mods[mi2]))continue;if(Date.now()-shT0>70000)break;
+      try{var tx2=await Promise.race([requestGeminiOnce(spr,key2,mods[mi2],false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},35000)})]);
        var ar2=zsfParseNumbered(tx2,grp.length),pp=[];
        ar2.forEach(function(v,x){if(v===null)return;var g=grp[x],t=String(v).replace(ZSF_TAGANY,"").replace(/\s*\(\d+(?:\.\d+)?\s*s\)\s*$/i,"");t=zsfStripDur(t).trim();var nn=kl(t),on=kl(out[g.j]);if(t&&zsfTrOk(tv,plain(g.j),t)&&nn<on&&nn>=Math.min(on,g.bd)*0.5){out[g.j]=t;pp.push([zk(g.j),t]);live(g.j)}});
        if(pp.length)zsfTrPutMany(pp);done2=true}catch(e2){}
      }
-    }}
+     gDone++;try{setProgress(95,"✂️ កំពុងកាត់ឃ្លាវែងពេក "+gDone+"/"+groups.length+" ក្រុម...")}catch(_){}
+    }};
+    if(alive.length)await Promise.all(Array.from({length:Math.max(1,Math.min(groups.length,Math.min(6,alive.length*2)))},function(_,w){return shW(w)}));
    }
   }}catch(es){console.warn("shorten pass",es)}
   /* ៥. សង្ខេប */
@@ -7489,12 +7524,13 @@ function zsfLenGuard(old,nw){
  return true}
 async function zsfLenAsk(items,keys,models,isLocal){
  var prompt=ZSF_LEN_PROMPT+"\n\n"+items.map(function(x,i){return (i+1)+". CN: "+x.cn+"\n   KM: "+x.km+"\n   TARGET: "+x.max+" Khmer letters"}).join("\n");
- var last=null;
+ var last=null,__la0=Date.now();
  for(var mi=0;mi<models.length;mi++){for(var ki=0;ki<keys.length;ki++){
+  if(Date.now()-__la0>45000)throw last||new Error("timeout"); /* V28.5.21 */
   var key=keys[(ki+(window.__zsfLenRR=(window.__zsfLenRR||0)+1))%keys.length],m=models[mi];
   try{if(typeof zsfTrCooled==="function"&&zsfTrCooled(key,m))continue}catch(_){}
   try{
-   var txt=await Promise.race([requestGeminiOnce(prompt,key,m,false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},90000)})]);
+   var txt=await Promise.race([requestGeminiOnce(prompt,key,m,false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},35000)})]);
    var arr=zsfParseNumbered(txt,items.length);if(arr.some(function(v){return v!==null}))return arr;
    last=new Error("empty");
   }catch(e){last=e;try{var kd=zsfErrKind(e);if(kd==="rate")zsfTrCool[key+"|"+m]=Date.now()+60000;else if(kd==="model")zsfTrCool[key+"|"+m]=Date.now()+1800000}catch(_){}}
@@ -7528,12 +7564,15 @@ async function zsfLenFix(before){
  var __lenT0=Date.now(),END=/(\?!|\.\.\.|…|[!?។])\s*$/,changed=0,todo=cand.slice(),tgt=TG;
  for(var round=1;round<=2&&todo.length;round++){
   var next=[];
-  for(var p=0;p<todo.length;p+=20){
-   var part=todo.slice(p,p+20);
-   if(Date.now()-__lenT0>75000){todo=[];break}try{setProgress(100,"✂️ កំពុងកាត់ឃ្លាខ្មែរវែងពេក "+Math.min(p+part.length,todo.length)+"/"+todo.length+" (ជុំ "+round+")...")}catch(_){}
+  /* V28.5.21: ពីមុនធ្វើម្តង ២០ ឃ្លា បន្តបន្ទាប់ (គាំង 100% យូរ) → ឥឡូវធ្វើស្របគ្នា (Key ច្រើន) */
+  var parts=[];for(var p=0;p<todo.length;p+=15)parts.push(todo.slice(p,p+15));
+  var __pi=0,__pd=0,__rd=round,__tot=todo.length;
+  var lenW=async function(){while(__pi<parts.length){var part=parts[__pi++];
+   if(Date.now()-__lenT0>75000){next=next.concat(part);continue}
    var arr;
-   try{arr=await zsfLenAsk(part.map(function(x){return {cn:x.sb,km:x.b,max:Math.max(6,Math.floor(x.kl*(round===1?tgt:tgt-0.02)))}}),keys,models,isLocal)}
+   try{arr=await zsfLenAsk(part.map(function(x){return {cn:x.sb,km:x.b,max:Math.max(6,Math.floor(x.kl*(__rd===1?tgt:tgt-0.02)))}}),keys,models,isLocal)}
    catch(e){console.warn("len pass failed",e);next=next.concat(part);continue}
+   __pd+=part.length;try{setProgress(100,"✂️ កំពុងកាត់ឃ្លាខ្មែរវែងពេក "+__pd+"/"+__tot+" (ជុំ "+__rd+")...")}catch(_){}
    part.forEach(function(x,k){
     var v=arr[k];if(!v){next.push(x);return}
     v=String(v).replace(TAGR,"").trim();
@@ -7543,7 +7582,9 @@ async function zsfLenFix(before){
     var c=cues[x.i],m=TAGR.exec(String(c.t||""));
     c.t=(m?m[0].trim()+" ":"")+v;changed++;
    });
-  }
+  }};
+  await Promise.all(Array.from({length:Math.max(1,Math.min(parts.length,isLocal?1:Math.min(6,keys.length*2)))},function(){return lenW()}));
+  if(Date.now()-__lenT0>75000)next=[];
   todo=next;
  }
  if(changed){try{zsfKmNums(cues);zsfKmLatin(cues)}catch(_){}try{$("#srtText").value=toSrt(cues)}catch(_){}
@@ -9298,8 +9339,8 @@ ensureDev().catch(function(){}).then(function(){var e=$("zfDev");if(e)e.textCont
       if(!String(t0||"").trim()&&mi<order.length-1){var u0=d0.usage||{};consume(u0.total_tokens||((u0.prompt_tokens||0)+(u0.completion_tokens||0)));mi++;ovRetry=0;continue}}catch(_){}}
     var __ov=mbad&&(r.status>=500||/high demand|overloaded|unavailable/i.test(String(raw).slice(0,500)));
      if(__ov&&sel!=="auto"&&ovRetry<2){ovRetry++;await new Promise(function(z){setTimeout(z,3000*ovRetry)});continue}
-     var __rs=String(raw).slice(0,700),__mErr=mbad&&(r.status===404||r.status===429||r.status===400||/model_not_found|unknown provider|cooldown|cooling down|quota|not found|not supported/i.test(__rs));
-     if(mbad&&(sel==="auto"||__ov||__mErr)&&mi<order.length-1){if(r.status===404||/model_not_found|unknown provider|not found|not supported/i.test(__rs))(window.__laiBad=window.__laiBad||{})[order[mi]]=1;else if(r.status===429||/cooldown|cooling down|quota/i.test(__rs))(window.__laiCool=window.__laiCool||{})[order[mi]]=Date.now()+300000;mi++;ovRetry=0;continue}
+     var __rs=String(raw).slice(0,700),__dis=mbad&&r.status===403&&/disabled in this account|violation of terms|PERMISSION_DENIED/i.test(__rs),__mErr=mbad&&(r.status===404||r.status===429||r.status===400||__dis||/model_not_found|unknown provider|cooldown|cooling down|quota|not found|not supported/i.test(__rs));
+     if(mbad&&(sel==="auto"||__ov||__mErr)&&mi<order.length-1){if(r.status===404||/model_not_found|unknown provider|not found|not supported/i.test(__rs))(window.__laiBad=window.__laiBad||{})[order[mi]]=1;else if(__dis)(window.__laiCool=window.__laiCool||{})[order[mi]]=Date.now()+1800000;else if(r.status===429||/cooldown|cooling down|quota/i.test(__rs))(window.__laiCool=window.__laiCool||{})[order[mi]]=Date.now()+300000;mi++;ovRetry=0;continue}
     break}
    window.__laiModel=order[mi];
    window.__laiLast="HTTP "+r.status+": "+String(raw).replace(/\s+/g," ").slice(0,180);try{d=JSON.parse(raw)}catch(e){return err(r.status||502,"Local AI ឆ្លើយមិនត្រឹមត្រូវ (HTTP "+r.status+")")}
@@ -9484,7 +9525,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.19";
+  var EMB="28.5.21";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
