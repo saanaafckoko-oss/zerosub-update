@@ -1,4 +1,5 @@
 ><!DOCTYPE html>
+<!-- V28.5.22 : ចែកប្រុស/ស្រី — CNN សម្រេចតែពេលប្រាកដ ≥99.9% · ឃ្លាផ្សេងទៀត Gemini សម្រេចតែឯង (conf=high) · កុំព្យូទ័រលែងស្មាន/បោះឆ្នោត/ចម្លងពីឃ្លាជិត · ឃ្លាដែល Gemini មិនប្រាកដ នៅទទេដើម្បីពិនិត្យ -->
 <!-- V28.5.16 : Gemini ចាត់ថ្នាក់តែ ប្រុស [1] / ស្រី [2] ប៉ុណ្ណោះ — សំឡេងគិតក្នុងចិត្តអានជាសំឡេងប្រុស/ស្រីធម្មតាតាមភេទ (លែងមាន [3]/[4]) -->
 <!-- V28.5.12 : អានសំឡេងស្របគ្នាច្រើនជាងមុន (PAR 20, ×4 ក្នុង Server, ឡើងវិញលឿន 3s) · បន្ថែមម៉ូឌែល Gemini 3.8/3.7/3.5 Flash, 3.1 Pro, 2.5 Pro/Flash/Flash-Lite -->
 <!-- V28.4.10 : សាក KEEP មុន Native (តេស្តល្បឿន) · V28.4.9 : សារ Export ចប់ (បង្ហាញពេល prep/voice/render/ffmpeg/save) នៅជាប់ ៣ នាទី — ចុចលើសារដើម្បីបិទ · គ្មានអ្វីផ្សេងប្តូរ -->
@@ -5425,7 +5426,9 @@ function zsfFitDur(L,R,F,ks,ke,tk){
      Lines whose text hints an inner thought (or ALL lines when zsf_th_all=1) always go to Gemini, which hears the clip and decides [1]-[4]. */
   function gxCnnMin(){var v=gxNum("zsf_cnn_min",95);return (v>=60&&v<=99.9)?v/100:0.95}
   function gxCnnSolo(){var v=gxNum("zsf_cnn_solo",99);return (v>=80&&v<=99.99)?v/100:0.99}
-  function gxNoGuess(){try{return localStorage.getItem("zsf_noguess")==="1"}catch(_){return false}}
+  function gxNoGuess(){try{return localStorage.getItem("zsf_noguess")!=="0"}catch(_){return true}}
+  /* V28.5.22: uncertain lines are decided ONLY by Gemini (conf=high). The computer never guesses/votes/copies a neighbour. zsf_gem_only=0 = old behaviour */
+  function gxGemOnly(){try{return localStorage.getItem("zsf_gem_only")!=="0"}catch(_){return true}}
   function gxThAll(){return false}
   function gxThHint(s){
     return false;
@@ -6094,10 +6097,13 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         var __gt=gxNum("zsf_cnn_gate",99.9)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0;
         rows.forEach(function(r){
           if(r.why==="mixed"||r.th)return;
-          var sure=__ok&&(r.cn===1||r.cn===2)&&r.cc>=__gt&&(r.e-r.s)>=1.0&&!(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=strong&&r.cn!==(r.sc<0?1:2));
+          var sure=__ok&&(r.cn===1||r.cn===2)&&r.cc>=__gt&&(r.e-r.s)>=1.0&&!(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=(gxGemOnly()?0.5:strong)&&r.cn!==(r.sc<0?1:2));
           if(sure){r.tag=r.cn;r.src="cnn100";r.flag=true;r.why="";__sN++}
           else{r.tag=0;r.src="";r.flag=true;r.why="cnn-not-sure";__gN++}
         });
+        /* V28.5.22: two CNN-sure lines touching each other (gap <= 0.5 s) with OPPOSITE genders = usually one speaker continuing -> both go to Gemini */
+        if(gxGemOnly()){try{for(var __q=1;__q<rows.length;__q++){var __a=rows[__q-1],__b=rows[__q];
+          if(__a.src==="cnn100"&&__b.src==="cnn100"&&__a.tag!==__b.tag&&(__b.ms.s-__a.ms.e)<=500){__a.tag=0;__a.src="";__a.why="cnn-switch";__b.tag=0;__b.src="";__b.why="cnn-switch";__sN-=2;__gN+=2}}}catch(_){}}
         window.__gxStrict={cnn:__sN,gem:__gN};
         toastS("🎯 CNN ប្រាកដ ≥"+(__gt*100)+"% សម្រេចបាន "+__sN+" ឃ្លា · ផ្ញើ Gemini ស្តាប់ "+__gN+" ឃ្លា"+(__ok?"":" (CNN មិនអាចទុកចិត្តបាន → ទាំងអស់ទៅ Gemini)"),true);
       }
@@ -6132,7 +6138,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     try{var oc=JSON.parse(localStorage.getItem(CK)||"{}");rows.forEach(function(r){var g=oc[r.ms.s+"_"+r.ms.e];if(r.flag&&(g>=1&&g<=4)){r.tag=g;r.src="cache"}})}catch(_){}
     var save=function(){try{var o={};rows.forEach(function(r){if(r.flag&&r.src==="gemini")o[r.ms.s+"_"+r.ms.e]=r.tag});var old={};try{old=JSON.parse(localStorage.getItem(CK)||"{}")}catch(_){}Object.keys(o).forEach(function(k){old[k]=o[k]});localStorage.setItem(CK,JSON.stringify(old))}catch(_){}};
     var pend=function(){return rows.filter(function(r){return r.flag&&!r.tag})};
-    var gem=0,voted=0,err=null,total=pend().length,RD=[{B:12,ctx:3},{B:6,ctx:6},{B:2,ctx:10,force:true}];
+    var gem=0,voted=0,err=null,total=pend().length,RD=gxGemOnly()?[{B:12,ctx:3},{B:6,ctx:6},{B:2,ctx:10},{B:1,ctx:16}]:[{B:12,ctx:3},{B:6,ctx:6},{B:2,ctx:10,force:true}];
     if(total){
       var ks=keys();
       if(!ks.length){err=new Error("គ្មាន Gemini API Key")}
@@ -6188,9 +6194,9 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       }
     }
     /* V27.9.2: lines flagged ONLY by the voice-table check that Gemini never answered (no key / no quota) keep the computer decision they had before */
-    pend().forEach(function(r){if(r.why==="voice-table"&&!r.votes.length&&r.sc!==null){r.tag=r.sc<0?1:2;r.src="dsp"}});
+    if(!gxGemOnly())pend().forEach(function(r){if(r.why==="voice-table"&&!r.votes.length&&r.sc!==null){r.tag=r.sc<0?1:2;r.src="dsp"}});
     /* still not sure after 3 rounds: vote = computer measurement (1 vote) + every "low" Gemini answer. Accept only with a lead of 2 votes, else leave untagged (never guess) */
-    if(!window.__zsfTagAbort){
+    if(!window.__zsfTagAbort&&!gxGemOnly()){
       pend().forEach(function(r){
         var c1=0,c2=0;r.votes.forEach(function(v){if(v===1)c1++;else if(v===2)c2++});
         if(r.sc!==null){if(r.sc<0)c1++;else c2++}if(r.cn===1)c1++;else if(r.cn===2)c2++;if(window.__gxTb&&r.v){var __pp=window.__gxTb(r);if(__pp>=0.65)c2++;else if(__pp<=0.35)c1++}
@@ -6202,7 +6208,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
        1) the majority of Gemini's "low" answers  2) local voice score against the male/female centre measured on THIS video  3) nearest tagged neighbour.
        These lines are counted in "guess" so the user can see how many were estimated. They are NOT saved in the cache. */
     var guess=0,guessIds=[];
-    if(!window.__zsfTagAbort&&pend().length&&!gxNoGuess()){
+    if(!window.__zsfTagAbort&&pend().length&&!gxNoGuess()&&!gxGemOnly()){
       try{
         var med=function(a){a=a.slice().sort(function(x,y){return x-y});return a.length?a[Math.floor((a.length-1)/2)]:null};
         var sM=[],sF=[];rows.forEach(function(r){if(r.tag&&r.sc!==null&&r.n>=minN){if(r.tag%2===1)sM.push(r.sc);else sF.push(r.sc)}});
@@ -9525,7 +9531,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.21";
+  var EMB="28.5.22";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
