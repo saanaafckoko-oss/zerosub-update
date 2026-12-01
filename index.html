@@ -2452,12 +2452,12 @@ function zsfVoicedSec(q){const SP=window.__spEn;if(!SP||SP.file!==file||!SP.e.le
  if(SP.__fl===undefined){const db=Array.from(e,v=>10*Math.log10(v+1e-10)).sort((a,b)=>a-b);SP.__fl=db[Math.floor(db.length*.1)]}
  const i0=Math.max(0,Math.floor((q.s-.1)/fs)),i1=Math.min(e.length-1,Math.ceil((q.e+.1)/fs));let n=0;
  for(let i=i0;i<=i1;i++)if(10*Math.log10(e[i]+1e-10)>SP.__fl+8)n++;return n*fs}
-function zsfIsGhostCue(q){try{if(localStorage.getItem("zsf_ghost")!=="1")return false}catch(_){return false}const v=zsfVoicedSec(q);return v>=0&&v<Math.min(.25,Math.max(.1,(q.e-q.s)*.2))}
+function zsfIsGhostCue(q){try{if(localStorage.getItem("zsf_ghost")==="0")return false}catch(_){}const v=zsfVoicedSec(q);return v>=0&&v<Math.min(.25,Math.max(.1,(q.e-q.s)*.2))}
 function zsfCueSig(){let h=0,n=0;for(const q of cues){const t=String(q.t||"")+"|"+(+q.s).toFixed(2)+"|"+(+q.e).toFixed(2);for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;n++}return n+":"+h}
 (function(){let pd=null;try{Object.defineProperty(window,"__preDub",{configurable:true,get(){if(pd&&pd.sig&&pd.sig!==zsfCueSig())pd=null;return pd},set(v){pd=v}})}catch(_){}})();
 /* V28.0.1: text sent to TTS = Khmer letters only (zsfCleanTTS was defined but never used -> stray symbols/Chinese/emoji were spoken as phantom sounds) */
 function zsfTtsText(t){var r=(/[\u1780-\u17FF]/.test(t)?zsfLatinToKhmer:function(x){return x})(zsfNumToKhmer(zsfTtsClean(t)));
- if(/[\u1780-\u17FF]/.test(r)){try{var c=zsfCleanTTS(r).replace(/([,.!?])[\s,.!?]*\1+/g,"$1");r=/[\u1780-\u17B3]/.test(c)?c:""}catch(e){}}return r}
+ if(/[\u1780-\u17FF]/.test(r)){try{var c=zsfCleanTTS(r).replace(/([,.!?])[\s,.!?]*\1+/g,"$1");r=/[\u1780-\u17B3]/.test(c)?c:""}catch(e){}}return /[\u1780-\u17B3]/.test(r)?r:""}
 async function buildDub(btn){
  /* V27.5.5 safety gate: never let an untagged line silently fall back to the male TTS voice. */
  const __missingVoice=cues.filter(function(q){return String(q.t||"").trim()&&!/^\s*\[[1-4]\]/.test(String(q.t||""))});
@@ -2468,7 +2468,9 @@ async function buildDub(btn){
  /* V28.3.3: a cue with a broken time (end<=start / negative / not a number) is REPAIRED, never dropped from the dub */
  try{let __rp=0;cues.forEach((q,k)=>{let s=+q.s,e=+q.e,ch=false;if(!isFinite(s)){const p=cues[k-1];s=p&&isFinite(+p.e)?+p.e:0;ch=true}if(s<0){s=0;ch=true}if(!isFinite(e)||e<=s){const n=(String(q.t||"").match(/[\u1780-\u17B3]/g)||[]).length;e=s+Math.max(.8,n*.08);ch=true}if(ch){q.s=s;q.e=e;__rp++}});window.__zsfRepairedCues=__rp;if(__rp)showToast("🛠 ជួសជុលម៉ោងខុស "+__rp+" ឃ្លា ដើម្បីកុំរំលងការអាន",true)}catch(_){}
  const __VAL=validate_timestamps(cues);window.__zsfValidation=__VAL;
- const jobs=cues.filter(q=>!__VAL.bad.has(q)).map(q=>({q,slot:slotOfText(q.t),text:zsfTtsText(q.t)})).filter(j=>j.text).filter(j=>{try{if(zsfIsGhostCue(j.q)){window.__zsfGhostSk=(window.__zsfGhostSk||0)+1;return false}}catch(e){}return true});
+ window.__zsfGhostIdx=[];
+ const jobs=cues.filter(q=>!__VAL.bad.has(q)).map(q=>({q,slot:slotOfText(q.t),text:zsfTtsText(q.t)})).filter(j=>j.text).filter(j=>{try{if(zsfIsGhostCue(j.q)){window.__zsfGhostSk=(window.__zsfGhostSk||0)+1;window.__zsfGhostIdx.push(cues.indexOf(j.q)+1);return false}}catch(e){}return true});
+ try{if(window.__zsfGhostIdx.length)showToast("🔇 រំលងឃ្លាដែលគ្មានសំឡេងនិយាយក្នុងវីដេអូដើម "+window.__zsfGhostIdx.length+" ឃ្លា (បន្ទាត់៖ "+window.__zsfGhostIdx.slice(0,12).join(", ")+(window.__zsfGhostIdx.length>12?" ...":"")+")",true)}catch(_){}
  /* V28.3.4: audit - the text sent to TTS must keep every Khmer letter of the SRT line (lines with digits/Latin are converted to Khmer words on purpose, so they are not compared) */
  try{const __td=[];jobs.forEach(j=>{const src=String(j.q.t||"").replace(ZSF_TAGANY," ");if(/[0-9A-Za-z\u17E0-\u17E9]/.test(src))return;const a=(src.match(/[\u1780-\u17B3]/g)||[]).length,b=(j.text.match(/[\u1780-\u17B3]/g)||[]).length;if(a!==b)__td.push(cues.indexOf(j.q)+1)});window.__zsfTextDiff=__td;if(__td.length)showToast("⚠ អត្ថបទអានខុសពី SRT "+__td.length+" ឃ្លា (បន្ទាត់៖ "+__td.slice(0,12).join(", ")+")",false)}catch(_){}
  const __cs=cues.slice().sort((a,b)=>a.s-b.s),__ix=new Map(__cs.map((c,i)=>[c,i]));
@@ -9545,7 +9547,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.24";
+  var EMB="28.5.25";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
