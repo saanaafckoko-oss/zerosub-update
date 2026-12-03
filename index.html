@@ -971,24 +971,12 @@ html body #pbot .pst span,html body #pbot .pst span.on,html body #pbot .pst span
   <div><div class="lbl">Volume High + Mid %</div><div class="step" data-k="vol"></div></div>
   <div><div class="lbl">ខ្ពស់ទាប (Pitch)</div><div class="step" data-k="pitch"></div></div>
   <div><div class="lbl">កម្រិតបាស (Bass)</div><div class="step" data-k="bass"></div></div>
-  <div><div class="lbl">ល្បឿន (Speed · ប្រើពេល Pace = Custom)</div><div class="step" data-k="speed"></div></div>
+  <div><div class="lbl">ល្បឿន (Speed)</div><div class="step" data-k="speed"></div></div>
   <div><div class="lbl">កម្រិតសំឡេង (Volume)</div><div class="step" data-k="level"></div></div>
   <div><div class="lbl">កម្រិតអេកូ (Echo)</div><div class="step" data-k="echo"></div></div>
   <div><div class="lbl">Auto Speed %</div><div class="step" data-k="auto"></div></div>
   <div><div class="lbl">EQ Preset</div><select class="sel2" id="eq" style="padding:15px"><option value="ref">🎯 ពិសិដ្ឋ និងស្រីមុំគំរូ</option><option value="softstory">🌷 សម្រាយរឿងផ្អែមស្រទន់ (ថ្មី)</option><option value="natural">🌬 ធម្មជាតិ មានខ្យល់ស្រាលៗ (ដូចមនុស្សនិយាយ)</option><option value="studio">✨ ស្ទូឌីយោ (ពិរោះ ស្រាល)</option><option value="phone">📱 ស្រួយភ្លឺ (ទូរសព្ទ)</option><option value="narr">🎙 និទានរឿង (ច្បាស់)</option><option value="warm">📻 បាសកក់ក្តៅ (សំឡេងទ្រូង)</option><option value="fairy">🧚 និទានរឿងព្រេង</option><option value="pod">📻 ផតខាស្ត</option><option value="flat">🎚 សំឡេងដើម (Flat)</option></select></div>
  </div>
-<div id="zpPanel" style="margin:10px 0;padding:12px;border-radius:14px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.07)">
- <div class="lbl" style="font-weight:800">🎚 ល្បឿនអាន និងការសម្របតាម SRT</div>
- <div class="grid2" style="margin-top:8px">
-  <div><div class="lbl">ល្បឿនអាន (Pace)</div><select class="sel2" id="zpPace" style="padding:12px"><option value="slow">Slow — 0.85</option><option value="natural">Natural — 0.95 (លំនាំដើម)</option><option value="normal">Normal — 1.00</option><option value="fast">Fast — 1.10</option><option value="custom">Custom — ប្រើ Speed ក្នុង Preset</option></select></div>
-  <div><div class="lbl">ល្បឿនសរុបអតិបរមា</div><select class="sel2" id="zpMax" style="padding:12px"></select></div>
- </div>
- <label style="display:flex;gap:8px;align-items:center;margin:10px 0 6px;font-size:13px"><input type="checkbox" id="zpAdv"> Advanced — អនុញ្ញាតល្បឿនលើស ×1.20 (អាចស្តាប់ញាប់)</label>
- <div class="lbl">ពេលអត្ថបទវែងជាងពេល SRT (លើសល្បឿនអតិបរមា)</div>
- <select class="sel2" id="zpOver" style="padding:12px"><option value="allow">អនុញ្ញាតឱ្យសំឡេងលើសពេលបន្តិច</option><option value="extend">ប្រើចន្លោះ cue មុន/បន្ទាប់ ដើម្បីរៀបចំពេលវេលា (មិនកែ SRT)</option><option value="shorten">បង្រួមអត្ថបទដោយ AI (Shorten Text)</option><option value="readshort">បង្រួមតែអត្ថបទសម្រាប់អាន (subtitle មិនប្តូរ)</option></select>
- <div class="row" style="margin-top:8px"><button class="b" id="zpScan">🔍 ពិនិត្យ subtitle វែងពេក</button><button class="b" id="zpLog">📋 Debug LOG</button></div>
- <div id="zpOut" style="margin-top:8px;font-size:12px"></div>
-</div>
  <div class="row"><button class="b gold" id="applyStoryVoice" style="width:100%;font-size:13px;padding:12px 8px">🌷 កំណត់ស្ទីលសម្រាយរឿងផ្អែមស្រទន់ (ពិសិដ្ឋ + ស្រីមុំ)</button></div>
  <div class="row"><button class="b" id="tryV" style="flex:1.7;font-size:14px;padding:14px 4px"><span class="ia"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></span> សាកល្បងសំឡេង</button><button class="b acc" id="saveP" style="font-size:14px;padding:14px 4px"><svg class="i" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 19a5 5 0 0 1-.7-9.95A6.5 6.5 0 0 1 18.7 9.6 4.7 4.7 0 0 1 18 19H7z"/><path d="M12 16.5v-6M9.3 13l2.7-2.7 2.7 2.7" style="stroke:var(--dk,#10172b)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> រក្សាទុក</button><button class="b gold" id="gen" style="font-size:14px;padding:14px 4px">កំណត់ទូទៅ <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>
 
@@ -2317,7 +2305,7 @@ function zsfDetectLongCues(){
  return out}
 function zsfPaceDubWarn(){
  const L=zsfDetectLongCues();window.__zsfLongCues=L;
- if(L.length)showToast("⚠ Subtitle នេះវែងពេកសម្រាប់រយៈពេលដែលបានកំណត់ "+L.length+" ឃ្លា (បន្ទាត់៖ "+L.slice(0,10).map(x=>x.no).join(", ")+(L.length>10?" ...":"")+") — ល្បឿនត្រូវបានរក្សាត្រឹម ×"+zsfMaxSpeed().toFixed(2)+" មិនបង្ខំឱ្យញាប់ · សូមប្រើ 🔍 ក្នុងផ្នែក «ល្បឿនអាន» ដើម្បី Shorten Text",false);
+ if(L.length){try{console.warn("[ZSF pace] Subtitle នេះវែងពេកសម្រាប់រយៈពេលដែលបានកំណត់ "+L.length+" ឃ្លា (បន្ទាត់៖ "+L.map(x=>x.no).join(", ")+") — ល្បឿនរក្សាត្រឹម ×"+zsfMaxSpeed().toFixed(2))}catch(_){}}
  return L}
 /* សង្ខេបអត្ថបទដោយ Gemini (រក្សាអត្ថន័យ) -> Map(លេខបន្ទាត់ -> អត្ថបទខ្លី) */
 async function zsfAiShorten(items){
@@ -2372,7 +2360,7 @@ function zsfPaceUI(){
   g("zpCopy").onclick=async()=>{try{await navigator.clipboard.writeText(r.text);showToast("✅ Copy LOG រួច",true)}catch(e){alert("Copy មិនបាន")}};
   g("zpDl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([r.text],{type:"text/plain;charset=utf-8"}));a.download="zero_sub_dub_log.txt";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
  return true}
-(function w(n){try{if(zsfPaceUI())return}catch(e){}if(n<60)setTimeout(()=>w(n+1),200)})(0);
+/* UI ត្រូវបានលាក់ទាំងស្រុង៖ ការកំណត់ល្បឿន (Natural 0.95 · max ×1.20 · policy allow) បង្កប់ជាលំនាំដើមក្នុងកូដ ; កែបានតាម localStorage (zsf_pace_mode/zsf_pace_max/zsf_pace_over) ឬ zsfPaceUI() ប្រសិនបើចង់បន្ថែម UI វិញ */
 let __stLock=Promise.resolve(),__stN=0;
 function stretchRaw(raw,tempo){
  const job=__stLock.then(async()=>{
@@ -9659,7 +9647,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.30";
+  var EMB="28.5.31";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
