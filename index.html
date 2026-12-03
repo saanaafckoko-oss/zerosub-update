@@ -1,5 +1,4 @@
 ><!DOCTYPE html>
-<!-- V28.5.41 : សំឡេងគិតក្នុងចិត្ត [3]/[4] ត្រូវបញ្ជាក់ដោយមាត់ក្នុងវីដេអូ (មាត់បិទ+សំឡេងឮច្បាស់) បើមិនដូច្នេះ → [1]/[2] · Prompt Gemini តឹងរ៉ឹង · សំឡេងបោះឆ្នោត/conf ទាប លែងក្លាយជាគិតក្នុងចិត្ត · ពិនិត្យ "គិតក្នុងចិត្ត" — កាត់ក្លីបវីដេអូ+សំឡេងតែឃ្លាសង្ស័យ (FFmpeg ~២៥០p) ផ្ញើ Gemini មើលមាត់+ស្តាប់សំឡេងស្របគ្នា · កាត់និងផ្ញើស្របគ្នា · យឺត/បរាជ័យ → ប្តូរទៅរូបភាព+សំឡេងដោយស្វ័យប្រវត្តិ -->
 <!-- V28.5.31 : សំឡេងឌុប — retry 429/502/503/504 = សំណើដដែល Server ដដែល អតិបរមា 3ដង រង់ចាំ 3–5វិ · អានស្របគ្នាដូចកំណែចាស់ (PAR 28) · ជុំព្យាយាមឃ្លាបរាជ័យ 3ជុំ ម្តងមួយឃ្លា · LOG បន្ថែមបន្ទាត់ពិនិត្យ (យឺត/វែង/ជាន់/Sample rate/បរាជ័យ) -->
 <!-- V28.5.16 : Gemini ចាត់ថ្នាក់តែ ប្រុស [1] / ស្រី [2] ប៉ុណ្ណោះ — សំឡេងគិតក្នុងចិត្តអានជាសំឡេងប្រុស/ស្រីធម្មតាតាមភេទ (លែងមាន [3]/[4]) -->
 <!-- V28.5.12 : អានសំឡេងស្របគ្នាច្រើនជាងមុន (PAR 20, ×4 ក្នុង Server, ឡើងវិញលឿន 3s) · បន្ថែមម៉ូឌែល Gemini 3.8/3.7/3.5 Flash, 3.1 Pro, 2.5 Pro/Flash/Flash-Lite -->
@@ -4390,12 +4389,12 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       "Evidence priority (highest to lowest): (1) the actual audio at the timestamp - voice pitch and timbre, plus "+(hasFrames?"lip movement and scene context from the attached video frames":"scene context only - no video frames are attached in this request, so rely on the sound")+"; (2) speaker voice continuity - compare with nearby established voices; (3) subtitle wording - USE ONLY as a last resort; audio evidence always overrides text.",
       "Crucial rules:",
       "- Whispering / shouting / off-screen / phone calls = SPOKEN DIALOGUE (mode 'spoken').",
-      "- Inner thought / mind-voice of a character: mode 'thought' ONLY when BOTH are true at the same time: (1) the speaker's face is clearly visible and the lips are CLOSED and NOT moving (lip = 'still') while (2) a clearly audible voice plays (normal loudness, produced mind-voice sound: echo / reverb or inside-the-head filter, no room ambience). If the lips move or open in step with the words (lip = 'moving') the line is ALWAYS mode 'spoken', even when the voice is faint, quiet, muffled, distant, whispered or breathy: a weak voice is NEVER a thought. If no readable mouth is visible (lip = 'none' or 'unknown') or you are not 100% sure, use mode 'spoken'. The story and the subtitle meaning must also fit a private thought.",
+      "- Inner thought / mind-voice of a character: mode 'thought'. Typical sound: echo or reverb, a filtered or inside-the-head tone, softer and detached from the room; the character's lips are often closed (still) while the voice plays. Use the story and the subtitle meaning too: it must fit a private thought. A normal voice in the room, even whispered or shouted, stays mode 'spoken'.",
       "- Multiple voices: if several voices overlap near a timestamp, identify the primary voice matching the text and use ONLY ONE voice for that entry. Never give one entry more than one classification.",
       "- A pure NARRATOR telling the story (not a character's private thought) is classified as spoken ([1]/[2]) by the gender of its voice; a character's inner monologue is mode 'thought' ([3]/[4]).",
       "- Gender is judged from the complete physical voice: timbre, resonance, formants, articulation and pitch together. Boyish voices and deep female voices exist, so NEVER use a fixed Hz threshold or the supplied f0 value as the deciding rule. The f0 field is a weak clue only and may be corrupted by music, overlap, shouting or short clips. Do not decide gender from names, pronouns, titles, appearance or the idea that speakers must alternate.",
       "",
-      (hasFrames?"### 2B. LIP-SYNC VERIFICATION (VIDEO FRAMES) - DO THIS FOR EVERY LINE BEFORE DECIDING GENDER AND MODE\nVIDEO FRAMES are attached after the audio. Each image group is labelled with the subtitle id and the clip time of every frame; the frames are spread across that line's duration so you can see whether a mouth moves.\nSTEP V1 - LOOK: read the line's text, then look at THAT line's frames and find the person who says or thinks these words. Record lip = 'moving' (a visible character's lips open/close in step with the line), 'still' (the speaker's face is clearly visible and the lips are closed/motionless while a voice plays), 'none' (no readable mouth: back turned, face covered, far shot, camera on another person, speaker off-screen, phone call, voice-over) or 'unknown' (cannot tell).\nSTEP V2 - LISTEN AGAIN: re-listen to the exact timestamps of that line and check the voice against what you saw. Gender is decided by the SOUND; a person's appearance never decides gender by itself (dubbing, off-screen speakers and voice-overs exist). If the picture and the voice disagree, listen once more and trust the voice for gender.\nSTEP V3 - MODE: mode = 'thought' ONLY when lip = 'still' (face clearly visible, lips closed and motionless in every frame) AND a clear, fully audible mind-voice plays (echo / reverb / inside-the-head sound). If lip = 'moving' the mode is ALWAYS 'spoken' (a faint or quiet voice with moving lips is plain speech). If lip = 'none' or 'unknown', or you hesitate, the mode is 'spoken'. A closed mouth alone is not enough: off-screen speakers, listener shots and phone calls are still 'spoken'.\nSTEP V4 - never conclude from subtitle wording or copy a neighbouring line's gender just because it is nearby. If the actual voice identity is unclear, use conf='low'.":""),
+      (hasFrames?"### 2B. LIP-SYNC VERIFICATION (VIDEO FRAMES) - DO THIS FOR EVERY LINE BEFORE DECIDING GENDER AND MODE\nVIDEO FRAMES are attached after the audio. Each image group is labelled with the subtitle id and the clip time of every frame; the frames are spread across that line's duration so you can see whether a mouth moves.\nSTEP V1 - LOOK: read the line's text, then look at THAT line's frames and find the person who says or thinks these words. Record lip = 'moving' (a visible character's lips open/close in step with the line), 'still' (the speaker's face is clearly visible and the lips are closed/motionless while a voice plays), 'none' (no readable mouth: back turned, face covered, far shot, camera on another person, speaker off-screen, phone call, voice-over) or 'unknown' (cannot tell).\nSTEP V2 - LISTEN AGAIN: re-listen to the exact timestamps of that line and check the voice against what you saw. Gender is decided by the SOUND; a person's appearance never decides gender by itself (dubbing, off-screen speakers and voice-overs exist). If the picture and the voice disagree, listen once more and trust the voice for gender.\nSTEP V3 - MODE: decide 'spoken' (the voice is physically spoken in the room) or 'thought' (an inner thought / mind-voice: lips closed or an inside-the-head, echo or detached sound, matching the story). A closed mouth alone is not enough: off-screen speakers and phone calls are still 'spoken'.\nSTEP V4 - never conclude from subtitle wording or copy a neighbouring line's gender just because it is nearby. If the actual voice identity is unclear, use conf='low'.":""),
       "### 3. STRICT SRT PRESERVATION RULES (CRITICAL GUARDRAILS)",
       "Treat the subtitle lines as a read-only structural template. Do not change ids or timestamps. Do not translate, summarize, correct spelling/grammar or alter the original wording. Do NOT merge or split entries or lines: one entry = one classification. If a line already contains a bracketed tag, judge it from the audio; if it is wrong your classification replaces it (never duplicate tags). Every input id must appear exactly once in the output.",
       "",
@@ -4441,7 +4440,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var map={},low={};
     arr.forEach(function(o){if(!o)return;var id=String(o.id);if(!ids.has(id))return;if(/^l/i.test(String(o.conf||"")))low[id]=1;
       if(Array.isArray(o.parts)&&o.parts.length>=1){
-        var ps=o.parts.map(function(p){p=p||{};return {tag:(function(x){return x>=3?x-2:x})(tagOf(p)),text:String(p.text||"")}}).filter(function(p){return p.tag>=1&&p.tag<=4&&p.text.trim()});
+        var ps=o.parts.map(function(p){p=p||{};return {tag:tagOf(p),text:String(p.text||"")}}).filter(function(p){return p.tag>=1&&p.tag<=4&&p.text.trim()});
         if(ps.length>=1){var __w={};ps.forEach(function(p){__w[p.tag]=(__w[p.tag]||0)+p.text.replace(/\s+/g,"").length});var __b=ps[0].tag;Object.keys(__w).forEach(function(k){if(__w[k]>__w[__b])__b=+k});map[id]=__b;return}
       }
       var tg=tagOf(o);if(tg>=1&&tg<=4)map[id]=tg;
@@ -5163,13 +5162,13 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       "Evidence priority (highest to lowest): (1) the actual audio at the timestamp - voice pitch and timbre, plus "+(hasFrames?"lip movement and scene context from the attached video frames":"scene context only - no video frames are attached in this request, so rely on the sound")+"; (2) speaker voice continuity - compare with nearby established voices; (3) subtitle wording - USE ONLY as a last resort; audio evidence always overrides text.",
       "Crucial rules:",
       "- Whispering / shouting / off-screen / phone calls = SPOKEN DIALOGUE (mode 'spoken').",
-      "- Inner thought / mind-voice of a character: mode 'thought' ONLY when BOTH are true at the same time: (1) the speaker's face is clearly visible and the lips are CLOSED and NOT moving (lip = 'still') while (2) a clearly audible voice plays (normal loudness, produced mind-voice sound: echo / reverb or inside-the-head filter, no room ambience). If the lips move or open in step with the words (lip = 'moving') the line is ALWAYS mode 'spoken', even when the voice is faint, quiet, muffled, distant, whispered or breathy: a weak voice is NEVER a thought. If no readable mouth is visible (lip = 'none' or 'unknown') or you are not 100% sure, use mode 'spoken'. The story and the subtitle meaning must also fit a private thought.",
+      "- Inner thought / mind-voice of a character: mode 'thought'. Typical sound: echo or reverb, a filtered or inside-the-head tone, softer and detached from the room; the character's lips are often closed (still) while the voice plays. Use the story and the subtitle meaning too: it must fit a private thought. A normal voice in the room, even whispered or shouted, stays mode 'spoken'.",
       "- Multiple voices: if several voices overlap near a timestamp, identify the primary voice matching the text and use ONLY ONE voice for that entry. Never give one entry more than one classification.",
       "- A pure NARRATOR telling the story (not a character's private thought) is classified as spoken ([1]/[2]) by the gender of its voice; a character's inner monologue is mode 'thought' ([3]/[4]).",
       "- PITCH MEASUREMENT: each subtitle line has f0 = the median voiced pitch in Hz that the program measured on that line's audio (0 = could not be measured). Adult male is usually below about 160 Hz and adult female above about 170 Hz. Background music or overlapping voices can corrupt f0, so treat it as supporting evidence only: clear listening and lip-sync evidence win, but if you pick the opposite gender to a clean f0 (below 125 or above 200), re-listen and set conf to low unless you are sure.",
       "- Gender is judged from the complete physical voice: timbre, resonance, formants, articulation and pitch together. Boyish voices and deep female voices exist, so NEVER use a fixed Hz threshold or the supplied f0 value as the deciding rule. The f0 field is a weak clue only and may be corrupted by music, overlap, shouting or short clips. Do not decide gender from names, pronouns, titles, appearance or the idea that speakers must alternate.",
       "",
-      (hasFrames?"### 2B. LIP-SYNC VERIFICATION (VIDEO FRAMES) - DO THIS FOR EVERY LINE BEFORE DECIDING GENDER AND MODE\nVIDEO FRAMES are attached after the audio. Each image group is labelled with the subtitle id and the clip time of every frame; the frames are spread across that line's duration so you can see whether a mouth moves.\nSTEP V1 - LOOK: read the line's text, then look at THAT line's frames and find the person who says or thinks these words. Record lip = 'moving' (a visible character's lips open/close in step with the line), 'still' (the speaker's face is clearly visible and the lips are closed/motionless while a voice plays), 'none' (no readable mouth: back turned, face covered, far shot, camera on another person, speaker off-screen, phone call, voice-over) or 'unknown' (cannot tell).\nSTEP V2 - LISTEN AGAIN: re-listen to the exact timestamps of that line and check the voice against what you saw. Gender is decided by the SOUND; a person's appearance never decides gender by itself (dubbing, off-screen speakers and voice-overs exist). If the picture and the voice disagree, listen once more and trust the voice for gender.\nSTEP V3 - MODE: mode = 'thought' ONLY when lip = 'still' (face clearly visible, lips closed and motionless in every frame) AND a clear, fully audible mind-voice plays (echo / reverb / inside-the-head sound). If lip = 'moving' the mode is ALWAYS 'spoken' (a faint or quiet voice with moving lips is plain speech). If lip = 'none' or 'unknown', or you hesitate, the mode is 'spoken'. A closed mouth alone is not enough: off-screen speakers, listener shots and phone calls are still 'spoken'.\nSTEP V4 - never conclude from subtitle wording or copy a neighbouring line's gender just because it is nearby. If the actual voice identity is unclear, use conf='low'.":""),
+      (hasFrames?"### 2B. LIP-SYNC VERIFICATION (VIDEO FRAMES) - DO THIS FOR EVERY LINE BEFORE DECIDING GENDER AND MODE\nVIDEO FRAMES are attached after the audio. Each image group is labelled with the subtitle id and the clip time of every frame; the frames are spread across that line's duration so you can see whether a mouth moves.\nSTEP V1 - LOOK: read the line's text, then look at THAT line's frames and find the person who says or thinks these words. Record lip = 'moving' (a visible character's lips open/close in step with the line), 'still' (the speaker's face is clearly visible and the lips are closed/motionless while a voice plays), 'none' (no readable mouth: back turned, face covered, far shot, camera on another person, speaker off-screen, phone call, voice-over) or 'unknown' (cannot tell).\nSTEP V2 - LISTEN AGAIN: re-listen to the exact timestamps of that line and check the voice against what you saw. Gender is decided by the SOUND; a person's appearance never decides gender by itself (dubbing, off-screen speakers and voice-overs exist). If the picture and the voice disagree, listen once more and trust the voice for gender.\nSTEP V3 - MODE: decide 'spoken' (the voice is physically spoken in the room) or 'thought' (an inner thought / mind-voice: lips closed or an inside-the-head, echo or detached sound, matching the story). A closed mouth alone is not enough: off-screen speakers and phone calls are still 'spoken'.\nSTEP V4 - never conclude from subtitle wording or copy a neighbouring line's gender just because it is nearby. If the actual voice identity is unclear, use conf='low'.":""),
       "### 3. STRICT SRT PRESERVATION RULES (CRITICAL GUARDRAILS)",
       "Treat the subtitle lines as a read-only structural template. Do not change ids or timestamps. Do not translate, summarize, correct spelling/grammar or alter the original wording. Do NOT merge or split entries or lines: one entry = one classification. If a line already contains a bracketed tag, judge it from the audio; if it is wrong your classification replaces it (never duplicate tags). Every input id must appear exactly once in the output.",
       "",
@@ -5221,10 +5220,10 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var map={},low={},inc={};
     arr.forEach(function(o){if(!o)return;var id=String(o.id);if(!ids.has(id))return;if(/^l/i.test(String(o.conf||"")))low[id]=1;
       if(Array.isArray(o.parts)&&o.parts.length>=1){
-        var ps=o.parts.map(function(p){p=p||{};return {tag:(function(x){return x>=3?x-2:x})(tagOf(p)),text:String(p.text||"")}}).filter(function(p){return p.tag>=1&&p.tag<=4&&p.text.trim()});
+        var ps=o.parts.map(function(p){p=p||{};return {tag:tagOf(p),text:String(p.text||"")}}).filter(function(p){return p.tag>=1&&p.tag<=4&&p.text.trim()});
         if(ps.length>=1){var __w={};ps.forEach(function(p){__w[p.tag]=(__w[p.tag]||0)+p.text.replace(/\s+/g,"").length});var __b=ps[0].tag;Object.keys(__w).forEach(function(k){if(__w[k]>__w[__b])__b=+k});map[id]=__b;return}
       }
-      var tg=tagOf(o);if(tg>=1&&tg<=4){var lp=String(o.lip||"").toLowerCase();if(tg>=3&&lp!=="still")tg-=2;/* V28.5.38: thought needs lip=still */map[id]=tg;}
+      var tg=tagOf(o);if(tg>=1&&tg<=4){map[id]=tg;var lp=String(o.lip||"").toLowerCase();if(tg>=3&&lp==="moving")inc[id]=2;}
     });
     return {map:map,voices:voices,low:low,inc:inc};
   }
@@ -5546,7 +5545,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   /* Gemini: short clips for uncertain lines only. items=[{id,ms:{s,e},s,e,text}] (s,e = seconds in the WAV) ; refs = reference voices ; ctxSec = clip length incl. context */
   function gxParts(A,items,refs,ctxSec){
     var f=A.info.fmt,dur=A.info.data.len/(f.ba||2*(f.ch||1))/f.sr,cs=ctxSec||3;
-    var parts=[{text:"You are a careful voice classifier for a Chinese short drama (voice gender AND speaking mode: male / female, spoken aloud / inner thought). Below are short audio clips cut from the same video. You may first hear a few REFERENCE clips (voices already verified by acoustic measurement; they can be other characters than the targets, so use them only to calibrate your ear). Then come the TARGET clips. Each target clip is introduced by a label with its LINE NUMBER, the video time, the Chinese subtitle text, and the seconds INSIDE the clip where the target line is spoken; the clip also contains context before and after that may belong to other people. Listen ONLY to the voice that speaks the target subtitle text between those seconds. Speech inside the clip but outside the target seconds usually belongs to the OTHER person of the dialogue: ignore it completely, and ignore background music and sound effects. Decide ONE tag per line: tag 1 = male voice speaking aloud; tag 2 = female voice speaking aloud; tag 3 = a MALE character's INNER THOUGHT (mind-voice, not spoken aloud); tag 4 = a FEMALE character's INNER THOUGHT. A normal voice in the room (even whispered, shouted, off-screen, on the phone, or a narrator) is tag 1 or 2. Use tag 3 or 4 ONLY when ALL of these are true: (a) the voice is CLEARLY and FULLY audible at normal speaking loudness - a faint, weak, quiet, distant, muffled, whispered, breathy, noisy or off-microphone voice is NEVER a thought, it is ordinary speech (tag 1 or 2); (b) it sounds like a produced mind-voice: a close dry inside-the-head voice with an added echo / reverb or filter, detached from the room, with no room ambience; (c) the subtitle meaning and the story fit a private thought of a character. You can NOT see any lips in this audio-only request, and a quiet voice is NEVER proof of a thought: whenever you are not 100% sure that it is a produced mind-voice, answer tag 1 or 2 (and conf low if you hesitate). A separate video check of the lips confirms every thought afterwards. If it is a normal voice, answer 1 or 2. The gender of tag 3 / 4 is the gender of the thinking voice you hear. Decide the speaker gender (male or female) from the physical sound of the voice. Judge the gender only from the physical sound of the voice: pitch together with timbre, resonance and formants. Boyish voices and deep female voices exist, so never decide from pitch alone, and never from the subtitle wording, names or titles. For an inner thought, the gender is the gender of the thinking voice you hear (answer tag 3 for a male voice, tag 4 for a female voice). For each line also give conf: \"high\" only when you are certain; use \"low\" whenever the clip is very short, noisy, whispered, shouted, covered by music or overlapped by another voice, or you hesitate for any reason (then still give your best tag). Never claim \"high\" when you are unsure. Never mix up line numbers."}];
+    var parts=[{text:"You are a careful voice classifier for a Chinese short drama (voice gender AND speaking mode: male / female, spoken aloud / inner thought). Below are short audio clips cut from the same video. You may first hear a few REFERENCE clips (voices already verified by acoustic measurement; they can be other characters than the targets, so use them only to calibrate your ear). Then come the TARGET clips. Each target clip is introduced by a label with its LINE NUMBER, the video time, the Chinese subtitle text, and the seconds INSIDE the clip where the target line is spoken; the clip also contains context before and after that may belong to other people. Listen ONLY to the voice that speaks the target subtitle text between those seconds. Speech inside the clip but outside the target seconds usually belongs to the OTHER person of the dialogue: ignore it completely, and ignore background music and sound effects. Decide ONE tag per line: tag 1 = male voice speaking aloud; tag 2 = female voice speaking aloud; tag 3 = a MALE character's INNER THOUGHT (mind-voice, not spoken aloud); tag 4 = a FEMALE character's INNER THOUGHT. A normal voice in the room (even whispered, shouted, off-screen, on the phone, or a narrator) is tag 1 or 2. Use tag 3 or 4 ONLY when the voice is a private thought / mind-voice: it usually sounds inside-the-head, with echo or reverb, filtered or detached from the room, the character's lips are closed, and the subtitle meaning and the story fit a private thought. If it is a normal voice, answer 1 or 2. The gender of tag 3 / 4 is the gender of the thinking voice you hear. Decide the speaker gender (male or female) from the physical sound of the voice. Judge the gender only from the physical sound of the voice: pitch together with timbre, resonance and formants. Boyish voices and deep female voices exist, so never decide from pitch alone, and never from the subtitle wording, names or titles. For an inner thought, the gender is the gender of the thinking voice you hear (answer tag 3 for a male voice, tag 4 for a female voice). For each line also give conf: \"high\" only when you are certain; use \"low\" whenever the clip is very short, noisy, whispered, shouted, covered by music or overlapped by another voice, or you hesitate for any reason (then still give your best tag). Never claim \"high\" when you are unsure. Never mix up line numbers."}];
     try{var __sb=String(window.zsfStoryBlock?window.zsfStoryBlock():"").replace(/\s+/g," ").trim().slice(0,1800);if(__sb)parts[0].text+=" STORY CONTEXT (use it only to judge whether a line is a character's private inner thought and which character is speaking): "+__sb}catch(_){}
     (refs||[]).forEach(function(q){
       var a=Math.max(0,q.s),b=Math.min(dur,q.s+Math.min(3.5,q.e-q.s));
@@ -5556,7 +5555,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     });
     items.forEach(function(q){
       var len=q.e-q.s,pad=Math.max(0.4,Math.min(1.2,(cs-len)/2)),a=Math.max(0,q.s-pad),b=Math.min(dur,q.e+pad);
-      parts.push({text:"TARGET - LINE NUMBER "+q.id+" | video time "+gxMmss(q.ms.s)+" to "+gxMmss(q.ms.e)+" | subtitle: "+q.text+(q.th?" (the wording could be a thought, but it is a thought ONLY if the voice is a clearly audible produced mind-voice; a quiet or faint voice is still ordinary speech)":"")+" | target voice is from "+(q.s-a).toFixed(1)+"s to "+(q.e-a).toFixed(1)+"s of this "+(b-a).toFixed(1)+"s clip:"});
+      parts.push({text:"TARGET - LINE NUMBER "+q.id+" | video time "+gxMmss(q.ms.s)+" to "+gxMmss(q.ms.e)+" | subtitle: "+q.text+(q.th?" (maybe an inner thought: listen for an echo / inside-the-head sound)":"")+" | target voice is from "+(q.s-a).toFixed(1)+"s to "+(q.e-a).toFixed(1)+"s of this "+(b-a).toFixed(1)+"s clip:"});
       parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,a,b))}});
     });
     parts.push({text:"Answer ONLY with a JSON array, one object per target line number given, like [{\"line\":14,\"tag\":1,\"conf\":\"high\"},{\"line\":27,\"tag\":2,\"conf\":\"low\"}]. tag must be 1 (male spoken), 2 (female spoken), 3 (male inner thought) or 4 (female inner thought). conf must be \"high\" or \"low\". Include every line number given."});
@@ -6026,181 +6025,6 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var M=fit(S.map(function(_,k){return k}));
     return {cv:cv,seeds:S.length,p:function(r){return pr(M,nz(gxZ(r.v)))}};
   }
-  /* ===== V28.5.39 : សំឡេងគិតក្នុងចិត្ត — កាត់ក្លីបវីដេអូ+សំឡេង "ឃ្លាដែលសង្ស័យ" ផ្ញើ Gemini ពិនិត្យមាត់ ===== 
-   គិតក្នុងចិត្តពិត = មុខតួអង្គឃើញច្បាស់ + មាត់បិទមិនកម្រើក + មានសំឡេងឮច្បាស់ (mind-voice)
-   មាត់កម្រើក / សំឡេងខ្សោយ / មើលមិនឃើញមាត់ / មិនប្រាកដ = សំឡេងនិយាយធម្មតា ([3]→[1] , [4]→[2])
-   លឿន: កាត់តែឃ្លា [3]/[4] (ក្លីបតូច ~២៥០p) · កាត់ម្តងមួយ ហើយផ្ញើ Gemini ស្របគ្នាភ្លាម · បើកាត់យឺត/បរាជ័យ → ប្តូរទៅរូបភាព ៣–៦ សន្លឹក+សំឡេង
-   zsf_th_clip=0 : បិទការកាត់ក្លីប (ប្រើរូបភាពតែប៉ុណ្ណោះ) · zsf_th_strict=0 : អនុញ្ញាតឃ្លាមើលមិនឃើញមាត់ តែសំឡេង mind-voice ច្បាស់ */
-  function gxStripMeta(parts){return parts.map(function(p){if(p&&p.video_metadata){var q={};Object.keys(p).forEach(function(k){if(k!=="video_metadata")q[k]=p[k]});return q}return p})}
-  function gxLipIntro(clip){
-    return [
-      "You verify ONE subtitle line of a Chinese short drama that an earlier step labelled as a character's INNER THOUGHT (mind-voice). Decide whether that is really true. "+(clip?"You get a SHORT VIDEO CLIP WITH ITS OWN SOUND (watch the mouth and listen to the voice at the same time) and the subtitle text.":"You get (1) an audio clip of the line with a little context, (2) video frames spread over the time of the line, (3) the subtitle text."),
-      "DEFINITION - a true inner thought is ONLY a voice that is clearly audible while the thinking character does NOT speak: that character's face is visible and the lips stay CLOSED and MOTIONLESS the whole time, yet a clear voice plays with a produced mind-voice sound (echo / reverb or a filtered inside-the-head tone, no room ambience).",
-      "NOT a thought: any voice that comes with lips that open / close or a moving jaw in step with the words, even when the voice is faint, quiet, muffled, distant, whispered or breathy; a voice of ANOTHER person (an off-screen speaker, a phone, a narrator, the person talking to a listener who is shown with a closed mouth); any line where the lips cannot be read.",
-      "STEP 1 - LOOK and find the character who says or thinks these words. lip = 'moving' if the lips open / close or the jaw moves; lip = 'still' ONLY if that character's face is clearly visible and the lips stay closed and motionless the whole time the target line plays; lip = 'none' if there is no readable mouth (back turned, face covered, far shot, camera on someone else, nobody visible); lip = 'unknown' if you cannot tell.",
-      "STEP 2 - LISTEN: voice = 'clear' if the voice is fully audible at normal loudness; voice = 'faint' if it is weak, quiet, muffled, distant, whispered, noisy or partly buried. sound = 'mind' if it sounds like a produced inside-the-head voice (echo / reverb / filter, no room ambience); sound = 'room' if it sounds like an ordinary voice in the scene (any room acoustics, phone, off-screen speaker); sound = 'unsure' otherwise.",
-      "Be strict and never guess. conf = 'high' only when you are certain about lip, voice and sound; otherwise 'low'."
-    ].join("\n");
-  }
-  var GX_LIP_TAIL="\nAnswer ONLY with one JSON object like {\"lip\":\"still\",\"voice\":\"clear\",\"sound\":\"mind\",\"conf\":\"high\"}. lip is moving, still, none or unknown; voice is clear or faint; sound is mind, room or unsure; conf is high or low.";
-  function gxLipParts(A,job){
-    var r=job.r,parts;
-    if(job.kind==="clip"){
-      parts=[{text:gxLipIntro(true)}];
-      parts.push({text:"VIDEO CLIP WITH SOUND - the target line is from "+job.a.toFixed(1)+"s to "+job.b.toFixed(1)+"s of this "+job.d.toFixed(1)+"s clip (the rest is context):"});
-      parts.push({inline_data:{mime_type:"video/mp4",data:job.b64},video_metadata:{fps:6}});
-      parts.push({text:"SUBTITLE of the target line: "+r.text+GX_LIP_TAIL});
-      return parts;
-    }
-    var fm=A.info.fmt,dur=A.info.data.len/(fm.ba||2*(fm.ch||1))/fm.sr,a=Math.max(0,r.s-0.5),b=Math.min(dur,r.e+0.5);
-    parts=[{text:gxLipIntro(false)}];
-    parts.push({text:"AUDIO CLIP - the target line is from "+(r.s-a).toFixed(1)+"s to "+(r.e-a).toFixed(1)+"s of this "+(b-a).toFixed(1)+"s clip (the rest is context):"});
-    parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,a,b))}});
-    for(var k=0;k<job.jp.length;k++){
-      parts.push({text:"VIDEO FRAME "+(k+1)+"/"+job.jp.length+" at video time "+job.lb[k]+" (inside the target line):"});
-      parts.push({inline_data:{mime_type:"image/jpeg",data:job.jp[k]}});
-    }
-    parts.push({text:"SUBTITLE of the target line: "+r.text+GX_LIP_TAIL});
-    return parts;
-  }
-  async function gxLipCall(key,model,parts){
-    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},60000);
-    try{
-      var send=function(th,pp){var gc={temperature:0,responseMimeType:"application/json"};if(th)gc.thinkingConfig={thinkingBudget:0};
-        return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts:pp}],generationConfig:gc}),signal:ctl.signal})};
-      var pp=window.__gxNoFps?gxStripMeta(parts):parts;
-      var r=await send(!window.__gxNoThink,pp);
-      var d=await r.json().catch(function(){return null});
-      var em=function(){return String(d&&d.error&&d.error.message||"")};
-      if(!r.ok&&r.status===400&&!window.__gxNoThink&&/think|budget/i.test(em())){window.__gxNoThink=1;r=await send(false,pp);d=await r.json().catch(function(){return null})}
-      if(!r.ok&&r.status===400&&!window.__gxNoFps&&/metadata|fps|video/i.test(em())){window.__gxNoFps=1;pp=gxStripMeta(parts);r=await send(!window.__gxNoThink,pp);d=await r.json().catch(function(){return null})}
-      if(!r.ok){var e=new Error((d&&d.error&&d.error.message)||("HTTP "+r.status));e.status=r.status;throw e}
-      var txt="";try{d.candidates[0].content.parts.forEach(function(p){if(p.text)txt+=p.text})}catch(_){}
-      txt=txt.replace(/```json|```/g,"").trim();var o=null;
-      try{o=JSON.parse(txt)}catch(_){var mm=txt.match(/\{[\s\S]*\}/);if(mm){try{o=JSON.parse(mm[0])}catch(__){}}}
-      if(Array.isArray(o))o=o[0];
-      if(!o||typeof o!=="object")throw new Error("Gemini ឆ្លើយមិនត្រឹមត្រូវ");
-      var lc=function(x){return String(x==null?"":x).toLowerCase().trim()};
-      return {lip:lc(o.lip),voice:lc(o.voice),sound:lc(o.sound),conf:lc(o.conf)};
-    }catch(e){if(e&&e.name==="AbortError"){var e2=new Error("Gemini យឺតពេក");e2.status=0;throw e2}throw e}
-    finally{clearTimeout(tm)}
-  }
-  /* កាត់ក្លីបខ្លី (វីដេអូតូច + សំឡេង) ពីវីដេអូដើម ដោយ FFmpeg — mount ម្តង កាត់ច្រើនដង (មិនចម្លងវីដេអូទាំងមូលចូល RAM) */
-  async function gxCutClip(st,r){
-    var cs=Math.max(0,r.ms.s/1000-0.4),ce=r.ms.e/1000+0.4,d=Math.max(0.8,Math.min(12,ce-cs)),out="tc"+(++st.n)+".mp4";
-    var args=["-ss",cs.toFixed(3),"-i",st.inName,"-t",d.toFixed(3),"-vf","scale=w='if(gt(iw,ih),-2,256)':h='if(gt(iw,ih),256,-2)',fps=10","-c:v","libx264","-preset","ultrafast","-crf","34","-pix_fmt","yuv420p","-c:a","aac","-ar","16000","-ac","1","-b:a","32k","-movflags","+faststart","-y",out];
-    var code=await Promise.race([st.ffm.exec(args),new Promise(function(res){setTimeout(function(){res(-999)},30000)})]);
-    if(code!==0){if(code===-999)st.on=false;throw new Error("ffmpeg cut "+code)}
-    var data=await st.ffm.readFile(out);try{await st.ffm.deleteFile(out)}catch(_){}
-    if(!data||data.length<1500)throw new Error("clip too small");
-    return {b64:b64(data),cs:cs,d:d};
-  }
-  async function gxThoughtVerify(A,f,rows){
-    var t0=Date.now(),cand=rows.filter(function(r){return r.tag>=3});
-    var info={chk:cand.length,keep:0,down:0,novideo:false,clip:0,frm:0,sec:0};
-    window.__gxThInfo=info;
-    if(!cand.length)return info;
-    var strict=gxNum("zsf_th_strict",1)===1,ks=keys(),N=rows.length;
-    var down=function(r,why){r.tag=((r.tag-1)%2)+1;r.src=String(r.src||"")+"+lip:"+why;r.thDown=why;r.thChecked=true;info.down++};
-    var saveCache=function(){try{var CK="zsf_gx3:"+(f.name||"")+":"+f.size+":"+N,oc=JSON.parse(localStorage.getItem(CK)||"{}"),ch=0;
-      cand.forEach(function(r){var k=r.ms.s+"_"+r.ms.e;if(r.thDown&&oc[k]>=3){oc[k]=r.tag;ch++}});
-      if(ch)localStorage.setItem(CK,JSON.stringify(oc))}catch(_){}};
-    if(!ks.length){
-      cand.forEach(function(r){if(strict)down(r,"nokey");else{r.thChecked=true;info.keep++}});
-      saveCache();info.sec=Math.round((Date.now()-t0)/1000);return info;
-    }
-    /* FFmpeg clip mode (auto-off when slow or failing) */
-    var st={ffm:null,inName:"",n:0,mounted:false,on:false,fail:0,ms:0,k:0};
-    try{
-      if(gxNum("zsf_th_clip",1)===1&&typeof ff==="function"){
-        prog("🎭 រៀបចំកាត់ក្លីបវីដេអូ សម្រាប់ពិនិត្យ \"គិតក្នុងចិត្ត\" "+cand.length+" ឃ្លា...",93);
-        var ffm=await Promise.race([ff(),new Promise(function(res){setTimeout(function(){res(null)},20000)})]);
-        if(ffm&&ffm.loaded){
-          var srcF=new File([f],"src."+ext(f),{type:f.type});
-          st.inName="/gt/"+srcF.name;
-          try{await ffm.createDir("/gt")}catch(_){}
-          await ffm.mount("WORKERFS",{files:[srcF]},"/gt");
-          st.ffm=ffm;st.mounted=true;st.on=true;
-        }
-      }
-    }catch(e){st.on=false;console.warn("clip mode unavailable",e)}
-    var V,getV=async function(){if(V!==undefined)return V;try{V=await openVideo(f)}catch(_){V=null}return V};
-    var model=(typeof selections!=="undefined"&&selections.geminiModel)||"gemini-3.8-flash";
-    var models=[(/high/i.test(model))?"gemini-3.8-flash":model,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i});
-    var pairs=[];models.forEach(function(m){ks.forEach(function(k,ki){pairs.push({m:m,k:k,ki:ki})})});
-    var deadM={},deadK={},rr=0;
-    var ask=async function(job){
-      var parts=gxLipParts(A,job),maxAt=Math.min(10,pairs.length*2+2);
-      for(var at=0;at<maxAt;at++){
-        if(window.__zsfTagAbort)return null;
-        var P=null;
-        for(var q=0;q<pairs.length;q++){var c2=pairs[(rr+q)%pairs.length];if(!deadM[c2.m]&&!deadK[c2.ki]){P=c2;rr=rr+q+1;break}}
-        if(!P)break;
-        try{return await gxLipCall(P.k,P.m,parts)}
-        catch(e){var s2=e&&e.status,msg=String(e&&e.message||"");
-          if(s2===404)deadM[P.m]=true;
-          else if((s2===400||s2===401||s2===403)&&/api key|permission|unauthenticated|denied|invalid/i.test(msg))deadK[P.ki]=true;
-          else if(s2===429)await new Promise(function(q2){setTimeout(q2,2500+Math.random()*2000)});
-          else await new Promise(function(q2){setTimeout(q2,600)});}
-      }
-      return null;
-    };
-    var makeJob=async function(r){
-      if(st.on){
-        var tc=Date.now();
-        try{
-          var c=await gxCutClip(st,r);
-          st.ms+=Date.now()-tc;st.k++;
-          if(st.k>=2&&st.ms/st.k>5000)st.on=false;      /* យឺតពេកលើឧបករណ៍នេះ → ប្តូរទៅរូបភាព */
-          if(Date.now()-t0>90000)st.on=false;
-          info.clip++;
-          return {kind:"clip",r:r,b64:c.b64,a:r.ms.s/1000-c.cs,b:r.ms.e/1000-c.cs,d:c.d};
-        }catch(e){console.warn("clip cut failed",e);if(++st.fail>=2)st.on=false}
-      }
-      var v=await getV();
-      if(!v)return {kind:"none",r:r};
-      var dMs=Math.max(0,r.ms.e-r.ms.s),n=Math.max(3,Math.min(6,Math.round(dMs/400))),jp=[],lb=[];
-      for(var k=0;k<n;k++){
-        var tt=(r.ms.s+dMs*((k+1)/(n+1)))/1000,jpg=null;
-        try{jpg=await grabFrame(v,tt,640)}catch(_){jpg=null}
-        if(jpg){jp.push(jpg);lb.push(tt.toFixed(2)+"s")}
-      }
-      if(!jp.length)return {kind:"none",r:r};
-      info.frm++;
-      return {kind:"frames",r:r,jp:jp,lb:lb};
-    };
-    var conc=Math.max(1,Math.min(6,ks.length*2)),active=0,waiters=[],done=0,tasks=[];
-    var acquire=async function(){while(active>=conc){await new Promise(function(res){waiters.push(res)})}active++};
-    var release=function(){active--;var w=waiters.shift();if(w)w()};
-    var judge=function(r,v){
-      var mind=(v.sound==="mind"&&v.voice==="clear"&&v.conf==="high");
-      var ok=mind&&(v.lip==="still"||(!strict&&(v.lip==="none"||v.lip==="unknown")));
-      if(ok){r.thChecked=true;r.src=String(r.src||"")+"+lip-ok";info.keep++}
-      else down(r,v.lip==="moving"?"lip-moving":(v.voice==="faint"?"faint":(v.lip==="still"?"not-mind":"lip-"+(v.lip||"?"))));
-    };
-    try{
-      for(var ci=0;ci<cand.length&&!window.__zsfTagAbort;ci++){
-        var r=cand[ci],job=await makeJob(r);
-        if(job.kind==="none"){info.novideo=true;if(strict)down(r,"novideo");else{r.thChecked=true;info.keep++}done++;continue}
-        await acquire();
-        tasks.push((function(job){return (async function(){
-          try{var v=await ask(job);done++;
-            prog("🎭 ពិនិត្យមាត់ \"គិតក្នុងចិត្ត\" "+done+"/"+cand.length+" ឃ្លា",93+Math.round(5*done/Math.max(1,cand.length)));
-            if(!v){if(strict)down(job.r,"noanswer");else{job.r.thChecked=true;info.keep++}}else judge(job.r,v);
-          }catch(e){console.warn("lip ask failed",e)}finally{release()}
-        })()})(job));
-      }
-      await Promise.all(tasks);
-    }catch(e){console.warn("thought lip-verify error",e)}
-    finally{
-      try{closeVideo()}catch(_){}
-      if(st.mounted){try{await st.ffm.unmount("/gt");await st.ffm.deleteDir("/gt")}catch(_){}}
-    }
-    cand.forEach(function(r){if(!r.thChecked){if(strict)down(r,"error");else{r.thChecked=true;info.keep++}}});
-    saveCache();
-    info.sec=Math.round((Date.now()-t0)/1000);
-    return info;
-  }
   async function gxHybrid(A,f){
     var fm=A&&A.info&&A.info.fmt;
     if(!fm||fm.bits!==16||!(fm.sr>=8000))return null;
@@ -6357,7 +6181,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
                 var part=__groups[__nx++],pct=42+Math.round(50*(total-pend().length)/Math.max(1,total));
                 prog("🎭 ជុំទី "+round+"/"+RD.length+": Gemini ស្តាប់ឃ្លាមិនច្បាស់ "+(__dn+1)+"/"+__groups.length+" ក្រុម (ស្របគ្នា "+__conc+")",pct);
                 var res=await gxAsk(pairs,ctx,A,part,pct,refs,cx,slot);
-                part.forEach(function(r){var g=res[r.id];if(!g)return;if(g.conf==="high"||RD[round-1].force){r.tag=(g.conf==="high")?g.tag:(((g.tag-1)%2)+1);r.src=(g.conf==="high")?"gemini":"gemini-final";gem++}else{r.votes.push(((g.tag-1)%2)+1);if(g.tag>=3)r.thV=(r.thV||0)+1}});
+                part.forEach(function(r){var g=res[r.id];if(!g)return;if(g.conf==="high"||RD[round-1].force){r.tag=g.tag;r.src=(g.conf==="high")?"gemini":"gemini-final";gem++}else{r.votes.push(((g.tag-1)%2)+1);if(g.tag>=3)r.thV=(r.thV||0)+1}});
                 __dn++;save();
               }
             };
@@ -6375,7 +6199,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       pend().forEach(function(r){
         var c1=0,c2=0;r.votes.forEach(function(v){if(v===1)c1++;else if(v===2)c2++});
         if(r.sc!==null){if(r.sc<0)c1++;else c2++}if(r.cn===1)c1++;else if(r.cn===2)c2++;if(window.__gxTb&&r.v){var __pp=window.__gxTb(r);if(__pp>=0.65)c2++;else if(__pp<=0.35)c1++}
-        var __g1=0,__g2=0;r.votes.forEach(function(v){if(v===1)__g1++;else if(v===2)__g2++});if(Math.abs(c1-c2)>=2&&(!gxNoGuess()||Math.max(__g1,__g2)>=2)&&!r.th){r.tag=(c1>c2?1:2);r.src="vote";voted++}
+        var __g1=0,__g2=0;r.votes.forEach(function(v){if(v===1)__g1++;else if(v===2)__g2++});if(Math.abs(c1-c2)>=2&&(!gxNoGuess()||Math.max(__g1,__g2)>=2)&&!r.th){r.tag=(c1>c2?1:2)+(((r.thV||0)*2>r.votes.length)?2:0);r.src="vote";voted++}
       });
     }
     save();
@@ -6390,7 +6214,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         var mM=med(sM),mF=med(sF),thr=(mM!==null&&mF!==null&&mF>mM)?(mM+mF)/2:0;
         pend().forEach(function(r){
           var a=0,b=0;r.votes.forEach(function(v){if(v===1)a++;else if(v===2)b++});
-          if(a!==b){r.tag=(a>b?1:2);r.src="gem-low"}
+          if(a!==b){r.tag=(a>b?1:2)+(((r.thV||0)*2>r.votes.length)?2:0);r.src="gem-low"}
           else if(r.sc!==null){var kg=0;try{kg=gxKnnGuess(rows,r,minN)}catch(_){kg=0}var __pp2=(window.__gxTb&&r.v)?window.__gxTb(r):0.5;r.tag=(__pp2>=0.65||__pp2<=0.35)?(__pp2>=0.5?2:1):(kg||(r.sc<thr?1:2));r.src="calib"}
         });
         rows.forEach(function(r,ix){
@@ -6401,8 +6225,6 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         rows.forEach(function(r){if(r.src==="gem-low"||r.src==="calib"||r.src==="near"){r.guess=true;guess++;guessIds.push(String(srtBlocks[r.i].id))}});
       }catch(_){}
     }
-    /* V28.5.38: every [3]/[4] must be confirmed by the lips on video (still lips + clear mind-voice), else it becomes [1]/[2] */
-    try{if(!window.__zsfTagAbort)await gxThoughtVerify(A,f,rows)}catch(e){console.warn("thought lip-check failed",e)}
     var left=pend().length;
     return {rows:rows,local:local,gem:gem,voted:voted,left:left,total:total,err:err,aborted:!!window.__zsfTagAbort,guess:guess,guessIds:guessIds,vt:vt,mixN:__mixN};
   }
@@ -6449,7 +6271,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         try{renderEditor();saveData();}catch(_){}
         if(!__unres.length)lastKey=(__sp?((f.name||"")+"|"+f.size+"|"+srtBlocks.length):key);
         try{if(__H.err)showToast("Gemini: "+String(__H.err.message||__H.err).slice(0,140),false)}catch(_){}
-        toastS("🎭 ចែកតួរួច • ប្រុស "+__cm+" • ស្រី "+__cf+(__ct?(" • គិតក្នុងចិត្ត "+__ct):"")+((window.__gxThInfo&&window.__gxThInfo.chk)?(" (ពិនិត្យមាត់ "+window.__gxThInfo.chk+" ឃ្លា: ពិតជាគិតក្នុងចិត្ត "+window.__gxThInfo.keep+" · កែជាសំឡេងនិយាយធម្មតា "+window.__gxThInfo.down+" · ក្លីប "+window.__gxThInfo.clip+" · រូបភាព "+window.__gxThInfo.frm+(window.__gxThInfo.novideo?" · មិនមានរូបភាពមាត់":"")+" · "+window.__gxThInfo.sec+"វិ)"):"")+" • សម្រេចក្នុងកុំព្យូទ័រ (≥"+gxConfPct()+"%) "+__H.local+" • Gemini ប្រាកដ "+__H.gem+(__H.voted?(" • បោះឆ្នោត "+__H.voted):"")+(__sp?(" • កាត់ឃ្លាលាយប្រុស+ស្រី "+__sp.n+" ឃ្លា"):"")+(__H.guess?(" • ប៉ាន់ស្មានតាមសំឡេង/បរិបទ "+__H.guess+" ឃ្លា"):"")+(__unres.length?(" • នៅមិនទាន់ច្បាស់ "+__unres.length+" (ចុចម្តងទៀតដើម្បីបន្ត)"):"")+" ("+Math.round((Date.now()-__tTag0)/1000)+" វិនាទី)",!__unres.length);
+        toastS("🎭 ចែកតួរួច • ប្រុស "+__cm+" • ស្រី "+__cf+(__ct?(" • គិតក្នុងចិត្ត "+__ct):"")+" • សម្រេចក្នុងកុំព្យូទ័រ (≥"+gxConfPct()+"%) "+__H.local+" • Gemini ប្រាកដ "+__H.gem+(__H.voted?(" • បោះឆ្នោត "+__H.voted):"")+(__sp?(" • កាត់ឃ្លាលាយប្រុស+ស្រី "+__sp.n+" ឃ្លា"):"")+(__H.guess?(" • ប៉ាន់ស្មានតាមសំឡេង/បរិបទ "+__H.guess+" ឃ្លា"):"")+(__unres.length?(" • នៅមិនទាន់ច្បាស់ "+__unres.length+" (ចុចម្តងទៀតដើម្បីបន្ត)"):"")+" ("+Math.round((Date.now()-__tTag0)/1000)+" វិនាទី)",!__unres.length);
         return;
       }
     }
@@ -9708,7 +9530,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.41";
+  var EMB="28.5.42";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
