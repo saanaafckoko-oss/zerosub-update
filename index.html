@@ -2668,6 +2668,7 @@ function zsfPlaceItems(items){
  let cursor=0,delayed=0;const st=[],PL=[];
  items.forEach((it,i)=>{
   const b0=it.buf0||(it.buf0=it.buf);let buf=b0,on=fxOn(it.q);const ao=+it.q._on;if(ao-on>.1&&.45>=ao-on&&it.q.e-ao+.1>=b0.duration)on=ao; /* V28.5.56: ចាំតួបើកមាត់ */
+   else if(on-ao>.1&&.4>=on-ao&&ao>=cursor&&(+it.q._off-ao)>=.25)on=ao; /* V28.5.57: តួបើកមាត់មុនម៉ោង SRT → សំឡេងចាប់ផ្តើមតាមមាត់ពិត (មិនជាន់ឃ្លាមុន ហើយមិនលើស 0.4វិ) */
   let o0=Math.max(0,on+DLY);const want=o0,prevEnd=i?cursor-GAP:0;
   if(PUSH>0&&cursor>o0+.02){o0=Math.max(Math.min(cursor,o0+PUSH),cursor-GAP);delayed++} /* V28.5.53: យឺតតិចបំផុត ហើយមិនជាន់ឃ្លាមុន */
   const nx=items[i+1];
@@ -9606,7 +9607,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.56";
+  var EMB="28.5.57";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
