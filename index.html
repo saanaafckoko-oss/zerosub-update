@@ -2367,7 +2367,7 @@ function tempoPlan(p,dur,slotD){
    Auto Speed  = បើវែងជាងពេលដែលមាន → បង្កើត TTS ម្តងទៀតលឿនជាងមុន (រហូត ៣ដង) ត្រឹម cap = min(base×(1+Auto%), 2.0)
    បន្ទាប់មក force-fit (WSOLA) រហូតដល់ ×1.8 សរុប ។ ពេលដាក់ចូលវីដេអូ ៖ រុញបានអតិបរមា 0.5s ហើយបន្តឹងមិនឱ្យជាន់ឃ្លាបន្ទាប់ */
 /* V28.5.49: ល្បឿនអតិបរមាទន់ជាងមុន (ពីមុន 1.8 / 2.0) — ឃ្លាវែងមិនត្រូវបង្ហាប់លើសពី ~1.4× ទេ ដើម្បីកុំឱ្យលឿន និងឮរ៉ែរ៉ែ · ឃ្លាដែលនៅតែវែង អាចចាប់ផ្តើមយឺតបន្តិច (push) ជំនួស */
-const ZSF_FITDEF={maxspeed:1.4,fmax:1.4,hardmax:1.55,push:1.5};
+const ZSF_FITDEF={maxspeed:1.4,fmax:1.4,hardmax:1.4,push:.35,early:0,breath:.1};
 function zsfFit(k,d){try{const v=parseFloat(localStorage.getItem("zsf_tts_"+k));if(isFinite(v))return v}catch(e){}return (k in ZSF_FITDEF)?ZSF_FITDEF[k]:d}
 function zsfApk(){try{return localStorage.getItem("zsf_tts_apk")!=="0"}catch(e){return true}} /* V28.5.3: APK-style fit = generate once at base rate, measure, stretch only as needed (max zsf_tts_maxspeed), steal the silent gap */
 function zsfTdSet(btn,lab,done,total,eta){var s=window.__zsfTD;if(!s||s.total!==total||s.real>=s.total){if(s&&s.id)clearInterval(s.id);s=window.__zsfTD={shown:0,real:0,creep:0,total:total,id:0}}
@@ -2422,8 +2422,27 @@ async function dubAudioLocal(text,slot,p,slotD){
   try{buf=wsolaStretch(buf,pl.tempo)}
   catch(e){try{buf=trimSilence(await ttsFetch(text,slot,Math.round(pl.tempo*100-100),pitch))}catch(e2){throw e2}}}
  return{buf,boost:pl.boost,tt:pl.tempo}}
-async function dubAudio(text,slot,p,slotD){
+/* V28.5.53: ឃ្លាល្មម = ល្បឿនធម្មតា · ឃ្លាវែង = បន្ថែមល្បឿនតាមត្រូវការពិត ដោយ TTS Server (អតិបរមា ×1.45, សរុប ×1.5) */
+async function zsfDubFitV53(text,slot,p,slotD,room){
+ const pitch=Math.round(p.pitch),base=clampTempo(Math.min(1,1+p.speed/100)),MAX=zsfFit("srvmax",1.4),ALL=zsfFit("allmax",1.4),SOFT=zsfFit("soft",1.25);
+ const mouth=slotD;
+ const ch=(text.match(/[\u1780-\u17FF]/g)||[]).length,SP=(window.__zsfSpc=window.__zsfSpc||{}),st=(SP[voiceOfSlot(slot)]=SP[voiceOfSlot(slot)]||{n:0,u:0});
+ const get=t=>ttsBuf(text,slot,pitch,Math.round((t-1)*100));
+ let cur=base;
+ if(ch>=4&&st.n>=8){const pd=ch*st.u/base;if(pd>slotD*1.12)cur=Math.min(MAX,base*pd/(slotD*.98))}
+ let buf=await get(cur);
+ if(cur===base&&ch>=4&&buf.duration>.2){const u=buf.duration*cur/ch;if(!(st.n>=8)||(u>st.u*.5&&st.u*2>u)){st.u=8>st.n?(st.u*st.n+u)/(st.n+1):st.u*.85+u*.15;st.n++}}
+ /* V28.5.54: ឃ្លាវែង — បើត្រូវលឿនលើស ×1.25 ប្រើចន្លោះស្ងាត់មុនឃ្លាបន្ទាប់សិន ទើបបន្ថែមល្បឿន (អតិបរមា ×1.4) */
+ {const nat=buf.duration*cur/base;if(room>mouth&&nat/mouth>SOFT)slotD=Math.min(room,Math.max(mouth,nat/SOFT))}
+ /* ទាយលឿនលើសត្រូវការ → ថយវិញ */
+ if(cur>base*1.03&&slotD*.88>buf.duration){const t=Math.max(base,cur*buf.duration/(slotD*.98));try{buf=await get(t);cur=t}catch(e){}}
+ if(buf.duration>slotD*1.03){const t=Math.min(MAX,cur*buf.duration/(slotD*.98));if(t>cur*1.03){try{buf=await get(t);cur=t}catch(e){}}}
+ const pre=buf;let forced=1;
+ if(zsfFitOn()&&buf.duration>slotD*1.02){const need=Math.min(buf.duration/(slotD*.98),Math.max(1,ALL/Math.max(cur,1)));if(need>1.01){try{buf=wsolaStretch(buf,need);forced=need}catch(e){}}}
+ return{buf,boost:cur*forced>base+.01,tt:cur*forced,pre,fx:forced}}
+async function dubAudio(text,slot,p,slotD,room){
  if(window.__zsfRateOK===false)return dubAudioLocal(text,slot,p,slotD);
+ if(zsfApk()&&slotD>0&&+p.auto>0){try{return await zsfDubFitV53(text,slot,p,slotD,room)}catch(e){return dubAudioLocal(text,slot,p,slotD)}}
  const pitch=Math.round(p.pitch),auto=+p.auto||0,base=clampTempo(Math.max(1+p.speed/100,auto>0?zsfFit("mintempo",0):0));
  let cur=base,buf;
  const __ch=(text.match(/[\u1780-\u17FF]/g)||[]).length,__vk=voiceOfSlot(slot),__SP=(window.__zsfSpc=window.__zsfSpc||{}),__st=(__SP[__vk]=__SP[__vk]||{n:0,u:0});
@@ -2504,7 +2523,7 @@ async function buildDub(btn){
   const j=J2[ji],p=presetOf(j.slot);
   try{
    const D0=j.eff.e-j.eff.s;
-   const r=await (loc?dubAudioLocal:dubAudio)(j.text,j.slot,p,zsfAvail(j.eff,Math.max(.2,D0),j.nx));
+   const r=await (loc?dubAudioLocal:dubAudio)(j.text,j.slot,p,zsfAvail(j.eff,Math.max(.2,D0),j.nx),j.nx?j.nx.s-j.eff.s-.1:D0+.8);
    /* V27.8.19: សំឡេងស្ងាត់ទាំងស្រុង = បរាជ័យ → ព្យាយាមម្តងទៀត (កុំឱ្យឃ្លាបាត់ស្ងាត់ៗ) */
    let pk=0;try{const d0=r.buf.getChannelData(0),st=Math.max(1,r.buf.length>>12);for(let i=0;i<d0.length;i+=st){const v=Math.abs(d0[i]);if(v>pk)pk=v}}catch(_){pk=1}
    if(pk<.003)throw new Error("សំឡេងស្ងាត់");
@@ -2649,7 +2668,7 @@ function zsfPlaceItems(items){
  let cursor=0,delayed=0;const st=[],PL=[];
  items.forEach((it,i)=>{
   const b0=it.buf0||(it.buf0=it.buf);let buf=b0,o0=Math.max(0,fxOn(it.q)+DLY);const want=o0,prevEnd=i?cursor-GAP:0;
-  if(PUSH>0&&cursor>o0+.02){o0=Math.min(cursor,o0+PUSH);delayed++}
+  if(PUSH>0&&cursor>o0+.02){o0=Math.max(Math.min(cursor,o0+PUSH),cursor-GAP);delayed++} /* V28.5.53: យឺតតិចបំផុត ហើយមិនជាន់ឃ្លាមុន */
   const nx=items[i+1];
   if(ON&&nx){let lim=Math.max(.3,fxOn(nx.q)+DLY-GAP-o0);const dl=b0.duration;
    if(dl>lim*1.02){const tt=it.tt||1,al=Math.max(1,HM/Math.max(tt,1));if(dl/lim>al&&EARLY>0){const e=Math.min(EARLY,Math.max(0,o0-cursor));if(e>.03){o0-=e;lim=Math.max(.3,fxOn(nx.q)+DLY-GAP-o0)}}const nd=Math.min(dl/(dl/lim>al?Math.max(lim,fxOn(nx.q)+DLY-.05-o0):lim),al);
@@ -6443,14 +6462,16 @@ var prep=function(g){return (async function(){try{
       }
       srtBlocks.forEach(function(b,i){var m=TAG_RE.exec(b.text||"");if(m&&+m[1]>=3)mark(i,4,"T");});
       /* Pitch is deliberately excluded from gender arbitration; it is not reliable enough to flip a speaker label. */
-      var sl=Object.keys(sus).map(Number).sort(function(a,b){return (sus[b]-sus[a])||(a-b)}).slice(0,48).sort(function(a,b){return a-b}),wins=[];
+      /* V28.5.55: ភេទផ្ទុយពីកម្ពស់សំឡេងច្បាស់ៗ → ត្រូវស្តាប់ឡើងវិញ (មិនប្តូរដោយ pitch ទេ) */
+      srtBlocks.forEach(function(b,i){var m=TAG_RE.exec(b.text||"");if(!m)return;var t=times(b),h=f0Of(A,t.s,t.e)||0,g=(+m[1])%2;if((g===1&&h>=210&&450>=h)||(g===0&&h>=70&&130>=h))mark(i,5,"P")});
+      var sl=Object.keys(sus).map(Number).sort(function(a,b){return (sus[b]-sus[a])||(a-b)}).slice(0,64).sort(function(a,b){return a-b}),wins=[];
       sl.forEach(function(i){var a0=Math.max(0,i-2),b0=Math.min(srtBlocks.length-1,i+2),L=wins[wins.length-1];
         if(L&&a0<=L.b+1){L.b=Math.max(L.b,b0);L.t.push(i);}else wins.push({a:a0,b:b0,t:[i]});});
-      var rcIn=[],RC=6,__rcT=Date.now(),__rcEnd=false;if(!V&&wins.length){try{V=await openVideo(f)}catch(_){V=null}}
+      var rcIn=[],RC=4,__rcT=Date.now(),__rcEnd=false;if(!V&&wins.length){try{V=await openVideo(f)}catch(_){V=null}}
       for(var w=0;w<(__fastMode?0:wins.length);w++){
         var W=wins[w],widx=[];for(var z=W.a;z<=W.b;z++)widx.push(z);
         if(widx.length>40)continue;
-        if(window.__zsfTagAbort||Date.now()-__rcT>75000){prog("🎭 រំលងការពិនិត្យឡើងវិញ (យូរពេក)",97);break}prog("🎭 ពិនិត្យឡើងវិញបន្ទាត់មិនច្បាស់ "+(w+1)+"/"+wins.length,86+Math.round(11*w/Math.max(1,wins.length)));
+        if(window.__zsfTagAbort||Date.now()-__rcT>100000){prog("🎭 រំលងការពិនិត្យឡើងវិញ (យូរពេក)",97);break}prog("🎭 ពិនិត្យឡើងវិញបន្ទាត់មិនច្បាស់ "+(w+1)+"/"+wins.length,86+Math.round(11*w/Math.max(1,wins.length)));
         var c0=Math.max(0,times(srtBlocks[widx[0]]).s-PAD*1000),c1=times(srtBlocks[widx[widx.length-1]]).e;
         var wv=b64(sliceWav(A.ab,A.info,Math.max(0,c0/1000-A.offset),(c1/1000+PAD)-A.offset));
         var wl=widx.map(function(i){var b=srtBlocks[i],t=times(b);return {id:String(b.id),t:fmtT(t.s-c0)+" --> "+fmtT(t.e-c0),text:String(b.text||"").replace(/\[[1-4]\]\s*/g,""),f0:f0Of(A,t.s,t.e)};});
@@ -6459,9 +6480,19 @@ var prep=function(g){return (async function(){try{
           var rec={done:false,p:null};
           rec.p=(async function(){
             try{
-              var r2=await classifyChunk(wl,"RE-CHECK PASS: some lines in this clip were unclear in a first pass. Listen very carefully to every line. Known voices: "+profText(profile),wv,wf);
-              if(__rcEnd)return;W.t.forEach(function(i){var id=String(srtBlocks[i].id),tg=r2.map[id];rechecked++;
-                if(typeof tg==="number"&&!(r2.low&&r2.low[id])){var old=TAG_RE.exec(srtBlocks[i].text||"");if(!old||+old[1]!==tg){srtBlocks[i].text=applyTag(srtBlocks[i].text,tg);changed++;why[i]=(why[i]||"")+">"+tg;}__zsfResolvedLow[id]=1;}
+              var cx="RE-CHECK PASS: some lines in this clip may have the WRONG GENDER. Listen very carefully to every line, judge only from the voice you hear, and compare with the reference voice samples. Known voices: "+profText(profile),ids=new Set(wl.map(function(l){return l.id})),ks=keys(),pr=buildPrompt(wl,cx,!!wf.length),wi=W.a;
+              var ask=function(m,k){var tm;return Promise.race([callGemini(pr,wv,ks[k%ks.length],m,wf,false),new Promise(function(_,rj){tm=setTimeout(function(){rj(new Error("timeout"))},70000)})]).then(function(x){clearTimeout(tm);return parseTags(x,ids)}).catch(function(){clearTimeout(tm);return null})};
+              var R=(await Promise.all([ask("gemini-3.8-flash",wi),ask("gemini-3.7-flash",wi+1)])).filter(Boolean);
+              if(!R.length)R=[await classifyChunk(wl,cx,wv,wf)];
+              if(__rcEnd)return;
+              W.t.forEach(function(i){var id=String(srtBlocks[i].id),m0=TAG_RE.exec(srtBlocks[i].text||""),old=m0?+m0[1]:0;rechecked++;
+                var v=R.map(function(r){return {t:r.map[id],hi:!(r.low&&r.low[id])}}).filter(function(x){return typeof x.t==="number"});
+                var pick=0;
+                if(v.length>=2&&v[0].t===v[1].t)pick=v[0].t;
+                else if(v.length>=2){if(v.some(function(x){return x.hi&&x.t===old}))pick=old}
+                else if(v.length===1&&v[0].hi)pick=v[0].t;
+                if(pick){if(old!==pick){srtBlocks[i].text=applyTag(srtBlocks[i].text,pick);changed++;why[i]=(why[i]||"")+">"+pick}__zsfResolvedLow[id]=1}
+                else if(lowIds.indexOf(id)<0)lowIds.push(id);
               });
             }catch(e){console.warn("recheck failed",e);}
             rec.done=true;
@@ -6470,7 +6501,7 @@ var prep=function(g){return (async function(){try{
         })(W,wl,wv,wf);
         while(rcIn.filter(function(r){return !r.done}).length>=RC){await Promise.race(rcIn.filter(function(r){return !r.done}).map(function(r){return r.p}));}
       }
-      var __rcTm;await Promise.race([Promise.all(rcIn.map(function(r){return r.p})),new Promise(function(r){__rcTm=setTimeout(r,Math.max(1000,110000-(Date.now()-__rcT)))})]);clearTimeout(__rcTm);__rcEnd=true;
+      var __rcTm;await Promise.race([Promise.all(rcIn.map(function(r){return r.p})),new Promise(function(r){__rcTm=setTimeout(r,Math.max(1000,150000-(Date.now()-__rcT)))})]);clearTimeout(__rcTm);__rcEnd=true;
     }catch(e){console.warn("recheck pass",e);}
     window.__zsfRefParts=null;
     /* Fail closed: unresolved/low-confidence lines stay UNTAGGED; never guess a gender from pitch or a previous line. */
@@ -9574,7 +9605,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.52";
+  var EMB="28.5.55";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
