@@ -2367,7 +2367,7 @@ function tempoPlan(p,dur,slotD){
    Auto Speed  = បើវែងជាងពេលដែលមាន → បង្កើត TTS ម្តងទៀតលឿនជាងមុន (រហូត ៣ដង) ត្រឹម cap = min(base×(1+Auto%), 2.0)
    បន្ទាប់មក force-fit (WSOLA) រហូតដល់ ×1.8 សរុប ។ ពេលដាក់ចូលវីដេអូ ៖ រុញបានអតិបរមា 0.5s ហើយបន្តឹងមិនឱ្យជាន់ឃ្លាបន្ទាប់ */
 /* V28.5.49: ល្បឿនអតិបរមាទន់ជាងមុន (ពីមុន 1.8 / 2.0) — ឃ្លាវែងមិនត្រូវបង្ហាប់លើសពី ~1.4× ទេ ដើម្បីកុំឱ្យលឿន និងឮរ៉ែរ៉ែ · ឃ្លាដែលនៅតែវែង អាចចាប់ផ្តើមយឺតបន្តិច (push) ជំនួស */
-const ZSF_FITDEF={maxspeed:1.4,fmax:1.4,hardmax:1.4,push:.35,early:0,breath:.1};
+const ZSF_FITDEF={maxspeed:1.5,fmax:1.5,hardmax:1.5,push:.35,early:0,breath:.1};
 function zsfFit(k,d){try{const v=parseFloat(localStorage.getItem("zsf_tts_"+k));if(isFinite(v))return v}catch(e){}return (k in ZSF_FITDEF)?ZSF_FITDEF[k]:d}
 function zsfApk(){try{return localStorage.getItem("zsf_tts_apk")!=="0"}catch(e){return true}} /* V28.5.3: APK-style fit = generate once at base rate, measure, stretch only as needed (max zsf_tts_maxspeed), steal the silent gap */
 function zsfTdSet(btn,lab,done,total,eta){var s=window.__zsfTD;if(!s||s.total!==total||s.real>=s.total){if(s&&s.id)clearInterval(s.id);s=window.__zsfTD={shown:0,real:0,creep:0,total:total,id:0}}
@@ -2424,7 +2424,7 @@ async function dubAudioLocal(text,slot,p,slotD){
  return{buf,boost:pl.boost,tt:pl.tempo}}
 /* V28.5.53: ឃ្លាល្មម = ល្បឿនធម្មតា · ឃ្លាវែង = បន្ថែមល្បឿនតាមត្រូវការពិត ដោយ TTS Server (អតិបរមា ×1.45, សរុប ×1.5) */
 async function zsfDubFitV53(text,slot,p,slotD,room){
- const pitch=Math.round(p.pitch),base=clampTempo(Math.min(1,1+p.speed/100)),MAX=zsfFit("srvmax",1.4),ALL=zsfFit("allmax",1.4),SOFT=zsfFit("soft",1.25);
+ const pitch=Math.round(p.pitch),base=clampTempo(Math.min(1,1+p.speed/100)),MAX=zsfFit("srvmax",1.5),ALL=zsfFit("allmax",1.5),SOFT=zsfFit("soft",1.2);
  const mouth=slotD;
  const ch=(text.match(/[\u1780-\u17FF]/g)||[]).length,SP=(window.__zsfSpc=window.__zsfSpc||{}),st=(SP[voiceOfSlot(slot)]=SP[voiceOfSlot(slot)]||{n:0,u:0});
  const get=t=>ttsBuf(text,slot,pitch,Math.round((t-1)*100));
@@ -9607,7 +9607,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.57";
+  var EMB="28.5.58";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
