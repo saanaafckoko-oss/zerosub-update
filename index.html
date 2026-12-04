@@ -988,6 +988,7 @@ html body #pbot .pst span,html body #pbot .pst span.on,html body #pbot .pst span
  <button class="b blue big" id="srtBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7.5A2.5 2.5 0 0 0 5 4.5V13"/><path d="M14 2l6 6v11.5a2.5 2.5 0 0 1-2.5 2.5H10"/><path d="M14 2v6h6"/><path d="M3 18h9M9 14.5L12.5 18 9 21.5"/></svg> 📥 ទាញចូលឯកសារ SRT</button>
  <div class="row"><button class="b ind" id="gemBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6.5 6.5 0 0 0-6.5 6.5c0 2 .9 3.2 1.8 4.3.7.9 1.2 1.7 1.2 2.7V18h7v-1.5c0-1 .5-1.8 1.2-2.7.9-1.1 1.8-2.3 1.8-4.3A6.5 6.5 0 0 0 12 3z"/><path d="M9.5 21h5"/><circle cx="12" cy="9.5" r="1.8"/></svg> Gemini</button><button class="b sky" id="gooBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="12" height="12" rx="2.5"/><path d="M5.5 6.5h6M8.5 5v1.5M6 12c1.8-.8 3.2-2.2 3.8-4.5M7 9.5c.8 1.2 2 2.2 3.3 2.7"/><path d="M12.5 21l4.5-10 4.5 10M14.2 17.5h5.6"/></svg> Google</button><button class="b" id="keyT"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> Key Gemini</button></div>
  <button class="b vio big" id="tagBtn" style="margin-top:10px;padding:14px;font-size:16px">🎭 ចាប់ប្រុស/ស្រី [1]-[4] (f0 + CNN + Gemini)</button>
+ <button class="b" id="tagModeBtn" style="width:100%;margin-top:8px;padding:12px;font-size:15px">🔁 ម៉ូដចែកតួ: ...</button>
  <div id="gbox" class="card in hide">
 <div id="laiCard" style="margin:0 6px 12px;padding:12px;border-radius:10px;background:#1e293b;border:1px solid #2b3549">
 <style>
@@ -1049,7 +1050,7 @@ html body #pbot .pst span,html body #pbot .pst span.on,html body #pbot .pst span
  <div class="row"><button class="b" id="dlSrt">ទាញយក SRT</button><button class="b" id="clr">សម្អាត</button></div></div>
  <div class="lbl" style="margin-top:10px">🌐 ទាញយក SRT បកប្រែដោយ Google (ពី SRT ចិនដើម — មិនប៉ះពាល់ SRT សម្រាប់សំឡេងខ្មែរ)</div><div class="row"><select class="sel2" id="cuLang" style="flex:1.2"><option value="en">អង់គ្លេស</option><option value="km">ខ្មែរ</option><option value="zh-CN">ចិន</option><option value="zh-TW">ចិនបុរាណ (ត្រាឌីស្យុង)</option><option value="th">ថៃ</option><option value="vi">វៀតណាម</option><option value="id">ឥណ្ឌូនេស៊ី</option><option value="ms">ម៉ាឡេ</option><option value="ja">ជប៉ុន</option><option value="ko">កូរ៉េ</option><option value="fr">បារាំង</option><option value="es">អេស្ប៉ាញ</option><option value="de">អាល្លឺម៉ង់</option><option value="ru">រុស្ស៊ី</option><option value="pt">ព័រទុយហ្គាល់</option><option value="it">អ៊ីតាលី</option><option value="ar">អារ៉ាប់</option><option value="hi">ហិណ្ឌី</option><option value="lo">ឡាវ</option><option value="my">ភូមា</option><option value="tl">ហ្វីលីពីន</option><option value="tr">ទួរគី</option></select><button class="b" id="cuEn" style="flex:1">⬇ ទាញយក SRT</button></div>
  <button class="b big" id="aiGen">⚡ 🚀 ចាប់ផ្ដើម បង្កើតសំឡេង AI</button>
- <div class="cuh0"><b id="cueN">⁝ 0 បន្ទាត់</b><button class="b" id="cuDiv"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.6 2.8-6 6.5-6s6.5 2.4 6.5 6z"/><path d="M16.8 6.2a4.2 4.2 0 0 1 0 5.6M19.4 3.8a7.6 7.6 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> ចែកតួ</button><button class="b" id="cuExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/></svg> នាំចេញ .srt</button><button class="b" id="cuClr"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="2.5" y="6" width="12" height="2" rx=".7"/><rect x="6" y="3.6" width="5" height="2.6" rx=".9"/><path d="M3.8 9.2h9.4l-.8 10.2a1.6 1.6 0 0 1-1.6 1.4H6.2a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M17 9h4.5M17 13h4.5M17 17h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> លុប SRT</button><button class="b" id="cuRep" hidden style="display:none!important" title="ចម្លងរបាយការណ៍ចាប់ប្រុស/ស្រី">📋</button></div>
+ <div class="cuh0"><b id="cueN">⁝ 0 បន្ទាត់</b><button class="b" id="cuDiv"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-3.6 2.8-6 6.5-6s6.5 2.4 6.5 6z"/><path d="M16.8 6.2a4.2 4.2 0 0 1 0 5.6M19.4 3.8a7.6 7.6 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> ចែកតួ</button><button class="b" id="cuExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/></svg> នាំចេញ .srt</button><button class="b" id="cuClr"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="2.5" y="6" width="12" height="2" rx=".7"/><rect x="6" y="3.6" width="5" height="2.6" rx=".9"/><path d="M3.8 9.2h9.4l-.8 10.2a1.6 1.6 0 0 1-1.6 1.4H6.2a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M17 9h4.5M17 13h4.5M17 17h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> លុប SRT</button><button class="b" id="cuRep" title="ចម្លងរបាយការណ៍ចាប់ប្រុស/ស្រី">📋</button></div>
  <button class="b" id="cuAlign" style="width:100%;margin:0 0 14px" title="តម្រឹមម៉ោង Subtitle ឱ្យចំសំឡេងពិត">🎯 តម្រឹមម៉ោង Subtitle ឱ្យចំសំឡេងពិត</button><div id="cueList"></div>
  </div>
 </section>
@@ -5192,7 +5193,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     p.push({text:prompt});return p;
   }
   async function callGemini1(prompt,wavB64,key,model,frames,noThink){
-    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},noThink?90000:120000);
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},noThink?60000:120000);
     try{
       var res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
         body:JSON.stringify({contents:[{role:"user",parts:buildParts(prompt,wavB64,frames)}],generationConfig:(noThink?{temperature:0,responseMimeType:"application/json",thinkingConfig:{thinkingBudget:0}}:{temperature:0,responseMimeType:"application/json"})}),signal:ctl.signal});
@@ -5236,6 +5237,8 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var __KH=(window.__zsfKH=window.__zsfKH||{}),__t0=Date.now(),ids=new Set(lines.map(function(l){return l.id})),prompt=buildPrompt(lines,ctx,!!(frames&&frames.length)),last=null,best={map:{},voices:[]};
     var start=(window.__zsfRR=(window.__zsfRR||0)+1);
     var TMODELS=[(fast&&/high|pro/i.test(model))?"gemini-3.8-flash":model,model,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"].filter(function(m,i,a){return m&&a.indexOf(m)===i});
+    /* V28.5.47: ម៉ូដែលណាជាប់រវល់/កូតាអស់ ត្រូវដាក់ក្រោយ ហើយប្រើម៉ូដែលផ្សេងមុន */
+    var __MH=(window.__zsfMH=window.__zsfMH||{});TMODELS=TMODELS.map(function(m,k){return {m:m,k:k,b:(__MH[m]>Date.now())?1:0}}).sort(function(x,y){return x.b-y.b||x.k-y.k}).map(function(o){return o.m});
     for(var round=0;round<2;round++){
       for(var tm2=0;tm2<TMODELS.length;tm2++){
         var wall=0;
@@ -5246,13 +5249,19 @@ function zsfFitDur(L,R,F,ks,ke,tk){
             if(c>=Object.keys(best.map).length)best=pr;
             if(c===ids.size)return pr;
             last=new Error("AI ឆ្លើយមិនគ្រប់បន្ទាត់");
-          }catch(e){last=e;if(e&&(e.status===404||e.status===429))wall++;try{var __s=e&&e.status,__m=String((e&&e.message)||""),__cd=0;if(__s===429)__cd=40000;else if(__s===404)__cd=1800000;else if(__s===401||__s===403||(__s===400&&/api key|invalid|expired/i.test(__m)))__cd=600000;else if(!__s||__s>=500)__cd=20000;if(__cd)__KH[__hk]=Date.now()+__cd}catch(_){}if(e&&e.status===429&&ks.length===1)await new Promise(function(r){setTimeout(r,2000+Math.random()*2000)});}
+          }catch(e){last=e;if(e&&(e.status===404||e.status===429))wall++;try{var __ms=e&&e.status;if(!__ms||__ms===429||__ms>=500){var __mf=(window.__zsfMF=window.__zsfMF||{}),__mm=TMODELS[tm2],__nw=Date.now();__mf[__mm]=(__mf[__mm]||[]).filter(function(t){return __nw-t<45000});__mf[__mm].push(__nw);if(__mf[__mm].length>=2)__MH[__mm]=__nw+60000}}catch(_){}try{var __s=e&&e.status,__m=String((e&&e.message)||""),__cd=0;if(__s===429)__cd=40000;else if(__s===404)__cd=1800000;else if(__s===401||__s===403||(__s===400&&/api key|invalid|expired/i.test(__m)))__cd=600000;else if(!__s||__s>=500)__cd=20000;if(__cd)__KH[__hk]=Date.now()+__cd}catch(_){}if(e&&e.status===429&&ks.length===1)await new Promise(function(r){setTimeout(r,2000+Math.random()*2000)});}
         }
         if(wall<ks.length)break;
       }
       await new Promise(function(r){setTimeout(r,1500)});
     }
     if(Object.keys(best.map).length===ids.size)return best;throw last||new Error("Gemini មិនបានចាត់ថ្នាក់គ្រប់បន្ទាត់ — សូមសាកល្បងម្ដងទៀត");
+  }
+  /* V28.5.48: ហៅ Gemini ម្តងតែមួយ ជាមួយ Key + ម៉ូដែលជាក់លាក់ (សម្រាប់ lane) */
+  async function zsfTagOnce(lines,ctx,wavB64,frames,key,model){
+    var ids=new Set(lines.map(function(l){return l.id})),prompt=buildPrompt(lines,ctx,!!(frames&&frames.length));
+    var txt=await callGemini(prompt,wavB64,key,model,frames,true);
+    return parseTags(txt,ids);
   }
   function mergeProf(prof,voices){
     var out=prof.slice();
@@ -6330,41 +6339,57 @@ var prep=function(g){return (async function(){try{
         if(V){try{fr=await grabFramesFor(V,idxs,clipMs);}catch(_){fr=[];}if(!fr.length){V=null;closeVideo();}}
         return {idxs:idxs,wav:wav,lines:lines,fr:fr};
       }catch(e){console.warn("prep failed",e);return null;}})();};
-    var prepP=groups.length?prep(0):null;
-    /* V27.6.0: run exactly up to 3 independent Gemini groups in parallel.
-       Video frames are still prepared sequentially (one shared video element) to avoid seek races. */
-    var tagConc=3;
-    var inflight=[];
-    var runGroup=async function(g,P0,ctx0){
-      var idxs=groups[g];
-      prog("🎭 AI កំពុងស្តាប់សំឡេង ប្រុស/ស្រី • ក្រុម "+(g+1)+"/"+groups.length,10+Math.round(75*cgDone/Math.max(1,groups.length)));
-      try{
-        if(!P0)throw new Error("prep");
-        var rs=null,lastGroupErr=null;
-        /* Retry this group only; successful groups are never sent again. */
-        for(var groupTry=0;groupTry<3&&!rs&&!window.__zsfTagAbort;groupTry++){
-          try{rs=await classifyChunk(P0.lines,ctx0,P0.wav,P0.fr,true);}
-          catch(ge){lastGroupErr=ge;console.warn("tag group attempt "+(groupTry+1)+" failed",ge);
-            if(groupTry<2)await new Promise(function(r){setTimeout(r,900*(groupTry+1))});}
+    /* V28.5.48: ម៉ូដែល Gemini ទាំងអស់ធ្វើការស្របគ្នា (lane = ម៉ូដែល + Key ផ្ទាល់ខ្លួន) · កង់ទាញពីជួរតែមួយ · lane ណាចប់មុនទៅយកកង់បន្ទាប់ ឬកង់ដែល lane ផ្សេងបរាជ័យ រហូតចប់ 100% */
+    var inflight=[],prepChain=Promise.resolve();
+    var __sl=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+    var __LM=["gemini-3.8-flash","gemini-3.7-flash","gemini-3.6-flash","gemini-3.5-flash","gemini-3-flash-preview","gemini-2.5-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-2.5-flash-lite"];
+    try{var __sel=(typeof selections!=="undefined"&&selections.geminiModel)||"";if(__sel&&!/pro/i.test(__sel)&&__LM.indexOf(__sel)<0)__LM.unshift(__sel)}catch(e){}
+    var __ks=keys(),lanes=[];
+    if(__ks.length){var __nL=Math.min(12,Math.max(__LM.length,Math.min(__ks.length,10)));for(var __li=0;__li<__nL;__li++)lanes.push({id:__li,model:__LM[__li%__LM.length],key:__ks[__li%__ks.length],dead:false,n:0})}
+    var __chunks=groups.map(function(_,g){return {g:g,att:0,tried:{},busy:false,done:false,got:{},pp:null}});
+    var __getP=function(c){if(!c.pp){c.pp=(prepChain=prepChain.then(function(){return prep(c.g)}))}return c.pp};
+    var __alive=function(){return lanes.filter(function(l){return !l.dead}).length};
+    var __pick=function(L){var maxAtt=Math.max(6,lanes.length*2);
+      for(var i=0;i<__chunks.length;i++){var c=__chunks[i];if(c.done||c.busy)continue;
+        if(c.att>=maxAtt){c.done=true;failed+=groups[c.g].length;continue}
+        if(!c.tried[L.id]||lanes.every(function(l){return l.dead||c.tried[l.id]}))return c}
+      return null};
+    var laneRun=async function(L){
+      while(!window.__zsfTagAbort&&!L.dead){
+        var c=__pick(L);
+        if(!c){if(__chunks.every(function(x){return x.done}))return;if(!__alive())return;await __sl(300);continue}
+        c.busy=true;
+        prog("🎭 AI កំពុងស្តាប់សំឡេង ប្រុស/ស្រី • ក្រុម "+(c.g+1)+"/"+groups.length+" • "+L.model,10+Math.round(75*cgDone/Math.max(1,groups.length)));
+        try{
+          var P0=await __getP(c);if(!P0)throw new Error("prep");
+          var rs=await zsfTagOnce(P0.lines,ctx,P0.wav,P0.fr,L.key,L.model);
+          var map=rs.map;profile=mergeProf(profile,rs.voices);
+          Object.keys(rs.low||{}).forEach(function(id){lowIds.push(id)});Object.keys(rs.inc||{}).forEach(function(id){incMap[id]=rs.inc[id]});
+          groups[c.g].forEach(function(i){var b=srtBlocks[i],id=String(b.id),tg=map[id];
+            if(tg&&!c.got[id]){c.got[id]=1;if(__sample[i]!==undefined&&typeof tg==="number"&&!(rs.low&&rs.low[id])){__smpN++;if((tg-1)%2!==__sample[i])__smpBad++}b.text=applyTag(b.text,tg);done++}});
+          var miss=groups[c.g].filter(function(i){return !c.got[String(srtBlocks[i].id)]}).length;
+          c.busy=false;c.att++;c.tried[L.id]=1;L.n++;
+          if(!miss||(c.att>=3&&miss<=Math.ceil(groups[c.g].length*0.1))){
+            c.done=true;if(miss)failed+=miss;cgDone++;
+            var tail=groups[c.g].slice(-3).map(function(i){var m=TAG_RE.exec(srtBlocks[i].text||"");return m?("#"+srtBlocks[i].id+"="+m[1]):""}).filter(Boolean).join(", ");
+            ctx=profText(profile)+(tail?((profile.length?". ":"")+"Tags of the last lines before this clip (id=tag): "+tail):"");
+            prog("🎭 AI ស្តាប់រួច "+cgDone+"/"+groups.length+" ក្រុម",10+Math.round(75*cgDone/Math.max(1,groups.length)));
+          }
+          window.__zsfTagLast=Date.now();
+        }catch(e){
+          c.busy=false;c.att++;c.tried[L.id]=1;
+          var st=e&&e.status,msg=String((e&&e.message)||e);window.__zsfTagErr=msg.slice(0,140);
+          console.warn("lane "+L.model+" failed",e);
+          if(st===404||st===401||st===403||(st===400&&/api key|invalid|expired/i.test(msg))){L.dead=true}
+          else if(st===429){await __sl(25000)}
+          else{await __sl(2500)}
         }
-        if(!rs)throw lastGroupErr||new Error("Gemini group failed after retries");
-        var map=rs.map;profile=mergeProf(profile,rs.voices);Object.keys(rs.low||{}).forEach(function(id){lowIds.push(id);});Object.keys(rs.inc||{}).forEach(function(id){incMap[id]=rs.inc[id];});
-        idxs.forEach(function(i){var b=srtBlocks[i],tg=map[String(b.id)];if(tg){if(__sample[i]!==undefined&&typeof tg==="number"&&!(rs.low&&rs.low[String(b.id)])){__smpN++;if((tg-1)%2!==__sample[i])__smpBad++}b.text=applyTag(b.text,tg);done++;}else failed++;});
-      }catch(e){console.warn("tag chunk failed",e);window.__zsfTagErr=String((e&&e.message)||e).slice(0,140);failed+=idxs.length;}
-      var tail=idxs.slice(-3).map(function(i){var m=TAG_RE.exec(srtBlocks[i].text||"");return m?("#"+srtBlocks[i].id+"="+m[1]):""}).filter(Boolean).join(", ");cgDone++;prog("🎭 AI ស្តាប់រួច "+cgDone+"/"+groups.length+" ក្រុម",10+Math.round(75*cgDone/Math.max(1,groups.length)));window.__zsfTagLast=Date.now();ctx=profText(profile)+(tail?((profile.length?". ":"")+"Tags of the last lines before this clip (id=tag): "+tail):"");
-    };
-    for(var g=0;g<groups.length;g++){
-      if(window.__zsfTagAbort)break;
-      var P0=await prepP;
-      prepP=(g+1<groups.length)?prep(g+1):null;
-      var rec={done:false,p:null};
-      rec.p=runGroup(g,P0,ctx).then(function(){this.done=true}.bind(rec));
-      inflight.push(rec);
-      /* Do not wait for group 1: fill the 3-worker pool immediately. */
-      while(inflight.filter(function(r){return !r.done}).length>=tagConc){
-        await Promise.race(inflight.filter(function(r){return !r.done}).map(function(r){return r.p}));
       }
-    }
+    };
+    lanes.forEach(function(L){var rec={done:false,p:null};rec.p=laneRun(L).then(function(){rec.done=true});inflight.push(rec)});
+    await Promise.all(inflight.map(function(r){return r.p}));
+    __chunks.forEach(function(c){if(!c.done){c.done=true;failed+=groups[c.g].filter(function(i){return !c.got[String(srtBlocks[i].id)]}).length}});
+    try{window.__zsfLanes=lanes.map(function(l){return l.model+":"+l.n+(l.dead?"(off)":"")}).join(", ")}catch(e){}
     await Promise.all(inflight.map(function(r){return r.p}));
     /* V27.6.1: rescue pass - retry ONLY lines still untagged, small audio-only groups. */
     try{
@@ -6565,6 +6590,12 @@ async function zsfAutoRun(force){
 })();
 
 
+/* V28.5.45: ប៊ូតុងប្តូរម៉ូដចែកតួ — ផ្សំ (f0+CNN+Gemini) ឬ Gemini ទាំងអស់ (ស្តាប់ + មើលវីដេអូ) */
+(function(){var b=document.getElementById("tagModeBtn");if(!b)return;
+function cur(){try{return localStorage.getItem("zsf_tag_mode")==="gemini"?"gemini":"hybrid"}catch(e){return "hybrid"}}
+function show(){b.textContent=cur()==="gemini"?"🔁 ម៉ូដចែកតួ: Gemini ទាំងអស់ (ចុចដើម្បីប្តូរ)":"🔁 ម៉ូដចែកតួ: ផ្សំ f0+Gemini (ចុចដើម្បីប្តូរ)"}
+b.onclick=function(){var n=cur()==="gemini"?"hybrid":"gemini";try{localStorage.setItem("zsf_tag_mode",n)}catch(e){}show();try{showToast(n==="gemini"?"✅ ឥឡូវ Gemini សម្រេចគ្រប់ឃ្លា (ស្តាប់ + មើលវីដេអូ)":"✅ ត្រឡប់ទៅម៉ូដផ្សំ f0 + Gemini",true)}catch(e){}};
+show()})();
 /* E2. ចាប់ប្រុស/ស្រី [1]-[4] */
 $("#cuRep").onclick=async function(){
  var t=window.__zsfTagReport||"";
@@ -9533,7 +9564,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.44";
+  var EMB="28.5.48";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
