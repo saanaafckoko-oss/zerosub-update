@@ -2460,7 +2460,10 @@ function zsfTtsText(t){var r=(/[\u1780-\u17FF]/.test(t)?zsfLatinToKhmer:function
  if(/[\u1780-\u17FF]/.test(r)){try{var c=zsfCleanTTS(r).replace(/([,.!?])[\s,.!?]*\1+/g,"$1");r=/[\u1780-\u17B3]/.test(c)?c:""}catch(e){}}return r}
 async function buildDub(btn){
  /* V27.5.5 safety gate: never let an untagged line silently fall back to the male TTS voice. */
- const __missingVoice=cues.filter(function(q){return String(q.t||"").trim()&&!/^\s*\[[1-4]\]/.test(String(q.t||""))});
+ /* V28.5.5: ចែកតួ OFF → មិនទាមទារស្លាក [1]-[4] · ប្រើសំឡេងតែមួយតាម Preset ដែលបានជ្រើស */
+ let __splitOn=true;try{__splitOn=!$$("#opts .b")[2].classList.contains("off")}catch(e){}
+ window.__zsfSingleVoice=!__splitOn;
+ const __missingVoice=!__splitOn?[]:cues.filter(function(q){return String(q.t||"").trim()&&!/^\s*\[[1-4]\]/.test(String(q.t||""))});
  if(__missingVoice.length)throw new Error("មិនអាចបង្កើតសំឡេងបានទេ៖ មាន "+__missingVoice.length+" ឃ្លាមិនទាន់មានស្លាក [1]-[4]។ សូមចាត់ថ្នាក់ ឬកំណត់ស្លាកដោយដៃសិន ដើម្បីកុំឱ្យប្រើសំឡេងខុសភេទ។");
  const __t0all=Date.now();let __warm=null; /* V27.9.50: មិនពិនិត្យ Server ស្របគ្នាមុនអាន (no parallel probing) */
  await fxEnsureSpeech();try{fxSpeechZones()}catch(e){}
