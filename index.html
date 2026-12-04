@@ -2429,13 +2429,13 @@ async function zsfDubFitV53(text,slot,p,slotD,room){
  const ch=(text.match(/[\u1780-\u17FF]/g)||[]).length,SP=(window.__zsfSpc=window.__zsfSpc||{}),st=(SP[voiceOfSlot(slot)]=SP[voiceOfSlot(slot)]||{n:0,u:0});
  const get=t=>ttsBuf(text,slot,pitch,Math.round((t-1)*100));
  let cur=base;
- if(ch>=4&&st.n>=8){const pd=ch*st.u/base;if(pd>slotD*1.12)cur=Math.min(MAX,base*pd/(slotD*.98))}
+ if(ch>=4&&st.n>=8){const pd=ch*st.u/base;if(pd>slotD*1.12)cur=Math.min(MAX,base*pd/(slotD*.98));else if(mouth*.8>pd)cur=base*.93}
  let buf=await get(cur);
  if(cur===base&&ch>=4&&buf.duration>.2){const u=buf.duration*cur/ch;if(!(st.n>=8)||(u>st.u*.5&&st.u*2>u)){st.u=8>st.n?(st.u*st.n+u)/(st.n+1):st.u*.85+u*.15;st.n++}}
  /* V28.5.54: ឃ្លាវែង — បើត្រូវលឿនលើស ×1.25 ប្រើចន្លោះស្ងាត់មុនឃ្លាបន្ទាប់សិន ទើបបន្ថែមល្បឿន (អតិបរមា ×1.4) */
  {const nat=buf.duration*cur/base;if(room>mouth&&nat/mouth>SOFT)slotD=Math.min(room,Math.max(mouth,nat/SOFT))}
  /* ទាយលឿនលើសត្រូវការ → ថយវិញ */
- if(cur>base*1.03&&slotD*.88>buf.duration){const t=Math.max(base,cur*buf.duration/(slotD*.98));try{buf=await get(t);cur=t}catch(e){}}
+ if(cur>base*1.03&&slotD*.88>buf.duration){ /* លឿនលើស */const t=Math.max(base,cur*buf.duration/(slotD*.98));try{buf=await get(t);cur=t}catch(e){}}
  if(buf.duration>slotD*1.03){const t=Math.min(MAX,cur*buf.duration/(slotD*.98));if(t>cur*1.03){try{buf=await get(t);cur=t}catch(e){}}}
  const pre=buf;let forced=1;
  if(zsfFitOn()&&buf.duration>slotD*1.02){const need=Math.min(buf.duration/(slotD*.98),Math.max(1,ALL/Math.max(cur,1)));if(need>1.01){try{buf=wsolaStretch(buf,need);forced=need}catch(e){}}}
@@ -2667,7 +2667,8 @@ function zsfPlaceItems(items){
  const FM=zsfFit("fmax",1.8),ON=zsfFitOn(),DLY=zsfFit("delay",0),GAP=zsfFit("breath",.22),PUSH=zsfFit("push",1.2),HM=zsfFit("hardmax",2.0),EARLY=zsfFit("early",.3);
  let cursor=0,delayed=0;const st=[],PL=[];
  items.forEach((it,i)=>{
-  const b0=it.buf0||(it.buf0=it.buf);let buf=b0,o0=Math.max(0,fxOn(it.q)+DLY);const want=o0,prevEnd=i?cursor-GAP:0;
+  const b0=it.buf0||(it.buf0=it.buf);let buf=b0,on=fxOn(it.q);const ao=+it.q._on;if(ao-on>.1&&.45>=ao-on&&it.q.e-ao+.1>=b0.duration)on=ao; /* V28.5.56: ចាំតួបើកមាត់ */
+  let o0=Math.max(0,on+DLY);const want=o0,prevEnd=i?cursor-GAP:0;
   if(PUSH>0&&cursor>o0+.02){o0=Math.max(Math.min(cursor,o0+PUSH),cursor-GAP);delayed++} /* V28.5.53: យឺតតិចបំផុត ហើយមិនជាន់ឃ្លាមុន */
   const nx=items[i+1];
   if(ON&&nx){let lim=Math.max(.3,fxOn(nx.q)+DLY-GAP-o0);const dl=b0.duration;
@@ -7529,17 +7530,17 @@ async function translateAll(){
    /* V28.3.10 : ពិនិត្យប្រវែងឃ្លា — ឃ្លាវែងលើសពេលមាត់ច្រើន → សុំ Gemini កាត់ខ្លីដោយរក្សាអត្ថន័យ (បិទ៖ localStorage zsf_shorten=0) */
   try{if(!abort&&!isLocal&&/^km/i.test(tv)&&(function(){try{return localStorage.getItem("zsf_shorten")!=="0"}catch(_){return true}})()){
    var kl=function(t){return (String(t).match(/[\u1780-\u17D3]/g)||[]).length};
-   var bad=[];for(var jb=0;jb<N;jb++){if(out[jb]){var db=Math.max(0.3,(+src[jb].e-+src[jb].s)||0.3),bd=Math.round(db*(typeof zsfFit==="function"?zsfFit("hint",18):18)),nb2=kl(out[jb]);if(nb2>bd*1.5&&nb2-bd>=12)bad.push({j:jb,bd:bd})}}
+   var bad=[];for(var jb=0;jb<N;jb++){if(out[jb]){var db=Math.max(0.3,(+src[jb].e-+src[jb].s)||0.3),bd=Math.round(db*(typeof zsfFit==="function"?zsfFit("hint",18):18)),nb2=kl(out[jb]);if(nb2>bd*1.25&&nb2-bd>=8)bad.push({j:jb,bd:bd})}}
    if(bad.length){
     try{setProgress(93,"✂️ កំពុងកាត់ឃ្លាវែងពេក "+bad.length+" ឃ្លា ឱ្យសមនឹងមាត់តួ...")}catch(_){}
     /* V28.5.21: ពីមុនកាត់ម្តង ២៥ ឃ្លា តាម Key តែមួយ បន្តបន្ទាប់គ្នា (គាំង 95% យូរ) → ឥឡូវកាត់ស្របគ្នាតាម Key ទាំងអស់ · អតិបរមា ~៧០ វិនាទី · ឃ្លាដែលមិនទាន់ទុកដដែល */
     var alive=keys.filter(function(k){return !dead[k]}),mods=zsfTrModels(),shT0=Date.now(),groups=[],gi=0,gDone=0;
     for(var c2=0;c2<bad.length;c2+=15)groups.push(bad.slice(c2,c2+15));
     var shW=async function(wk){var key2=alive[wk%alive.length];if(wk>0)await sleep(wk*200);
-     while(!abort&&gi<groups.length&&Date.now()-shT0<30000){
+     while(!abort&&gi<groups.length&&Date.now()-shT0<45000){
      var grp=groups[gi++],spr="ROLE: expert Khmer subtitle editor for a dubbed Chinese short drama.\nEach numbered item gives the ORIGINAL Chinese line, the CURRENT Khmer translation and MAX (the maximum number of Khmer letters that fits the speaker's mouth time).\nTASK: rewrite the CURRENT Khmer so it is at most MAX letters (a little over is allowed ONLY if the meaning needs it) WITHOUT losing meaning. KEEP: every name, number (as Khmer words), negation (មិន កុំ គ្មាន), question, the key fact, the emotion, the speaker's register and the fitting ending word and end mark. DELETE only: filler words, repeated words, empty connectors and subject pronouns that the verb already makes clear; use short spoken words (បើ not ប្រសិនបើ, ព្រោះ not ដោយសារតែ, ពេល not នៅពេលដែល). The result must be a complete natural sentence that a listener understands without the Chinese. Check it against the ORIGINAL once more: nothing important may be missing and nothing may be added. If the line cannot be shortened without losing meaning, output the CURRENT line unchanged.\nNumbers as Khmer words; no Latin letters; never the repeat sign ៗ.\nOUTPUT: only the numbered lines, same order, one line per item, no notes.\n"+grp.map(function(g,x){return (x+1)+". ORIGINAL: "+plain(g.j).replace(/\n/g," ")+" | CURRENT: "+out[g.j]+" | MAX: "+g.bd}).join("\n");
      var done2=false;
-     for(var mi2=0;mi2<mods.length&&!done2;mi2++){if(zsfTrCooled(key2,mods[mi2]))continue;if(Date.now()-shT0>30000)break;
+     for(var mi2=0;mi2<mods.length&&!done2;mi2++){if(zsfTrCooled(key2,mods[mi2]))continue;if(Date.now()-shT0>45000)break;
       try{var tx2=await Promise.race([requestGeminiOnce(spr,key2,mods[mi2],false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},20000)})]);
        var ar2=zsfParseNumbered(tx2,grp.length),pp=[];
        ar2.forEach(function(v,x){if(v===null)return;var g=grp[x],t=String(v).replace(ZSF_TAGANY,"").replace(/\s*\(\d+(?:\.\d+)?\s*s\)\s*$/i,"");t=zsfStripDur(t).trim();var nn=kl(t),on=kl(out[g.j]);if(t&&zsfTrOk(tv,plain(g.j),t)&&nn<on&&nn>=Math.min(on,g.bd)*0.5){out[g.j]=t;pp.push([zk(g.j),t]);live(g.j)}});
@@ -9605,7 +9606,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.55";
+  var EMB="28.5.56";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
