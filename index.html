@@ -1229,6 +1229,9 @@ window.zsfStripDur=zsfStripDur;
 function zsfTtsClean(t){
  var DG="[0-9\\uFF10-\\uFF19\\u17E0-\\u17E9]";
  t=zsfStripDur(t);
+ /* V28.5.67: ឃ្លាដែលស្អិតជាមួយប្លុកបន្ទាប់ (លេខរៀង + ម៉ោង --> + អត្ថបទបន្ទាប់) → កាត់ចោលពីចំណុចនោះ កុំឱ្យអានលេខ/អានឃ្លាបន្ទាប់ជាន់ */
+ t=String(t).replace(/^\s*(?:\d{1,6}[ \t]*[\r\n]+[ \t]*)?\d\d:\d\d:\d\d[,.]\d{1,3}[ \t]*-->[ \t]*\d\d:\d\d:\d\d[,.]\d{1,3}/,"");
+ t=t.replace(/\s+(?:\d{1,6}\s+)?\d\d:\d\d:\d\d[,.]\d{1,3}\s*-->[\s\S]*$/," ");
  t=t.replace(/(?:^|[\r\n]+)[ \t]*\d{1,6}[ \t]*[\r\n]+[ \t]*\d\d:\d\d:\d\d[,.]\d{1,3}[ \t]*-->[ \t]*\d\d:\d\d:\d\d[,.]\d{1,3}/g," ");
  t=t.replace(/\d\d:\d\d:\d\d[,.]\d{1,3}\s*-->\s*\d\d:\d\d:\d\d[,.]\d{1,3}/g," ");
  t=t.replace(/[\[\uFF3B\u3010\u3014<\{\u300C]\s*[\u200B-\u200D\uFEFF\u00A0]*[1-4\uFF11-\uFF14\u17E1-\u17E4][\u200B-\u200D\uFEFF\u00A0]*\s*[\]\uFF3D\u3011\u3015>\}\u300D]/g," ");
@@ -1241,6 +1244,18 @@ function zsfTtsClean(t){
  t=t.replace(/[!！]{2,}/g,"!").replace(/[?？]{2,}/g,"?").replace(/[?？][!！]+|[!！][?？]+/g,"?");try{if(localStorage.getItem("zsf_tts_nopunct")==="1")t=t.replace(/[!！?？]+/g," ")}catch(_){}
  return t.replace(/\s*[\r\n]+\s*/g," ").replace(/\s{2,}/g," ").trim()}
 window.zsfTtsClean=zsfTtsClean;
+/* V28.5.67: ផ្គុំចម្លើយ SRT ពី Gemini តាមបន្ទាត់ម៉ោង (-->) មិនមែនតាមបន្ទាត់ទទេទេ។
+   មុន​នេះ បើ Gemini ភ្លេចទុកបន្ទាត់ទទេរវាងប្លុក → ប្លុក ២ ស្អិតគ្នា → លេខរៀង + ម៉ោង + អត្ថបទរបស់ប្លុកបន្ទាប់ ចូលក្នុងឃ្លានេះ → សំឡេងអានលេខ។ */
+window.zsfSplitSrtBlocks=function(txt){
+ var L=String(txt==null?"":txt).replace(/\r\n?/g,"\n").split("\n"),ts=[],out=[],q,k;
+ for(q=0;q<L.length;q++)if(L[q].indexOf("-->")>=0&&/\d:\d\d/.test(L[q]))ts.push(q);
+ for(k=0;k<ts.length;k++){
+  var ti=ts[k],e=(k+1<ts.length)?ts[k+1]:L.length;
+  if(k+1<ts.length){var p=e-1;while(p>ti&&!L[p].trim())p--;if(p>ti&&/^\s*\d{1,6}\s*$/.test(L[p]))e=p}
+  var body=[];for(q=ti+1;q<e;q++){if(!L[q].trim())break;body.push(L[q])}
+  var num=(ti>0&&/^\s*\d{1,6}\s*$/.test(L[ti-1]))?parseInt(L[ti-1],10):NaN;
+  out.push({num:num,time:L[ti],body:body.join("\n").trim()})}
+ return out};
 const slotOfText=t=>{const m=ZSF_TAGRE.exec(String(t));return m?Math.max(0,Math.min(3,zsfTagDig(m[1])-1)):(window.__zsfSingleVoice?Math.max(0,Math.min(3,slot|0)):0)};
 const voiceOfSlot=i=>(i%2===0)?"km-KH-PisethNeural":"km-KH-SreymomNeural";
 genView();slots();steps();
@@ -4633,12 +4648,9 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var fm=txt.match(/```(?:srt)?\s*([\s\S]*?)```/);if(fm)txt=fm[1];
     txt=txt.trim().replace(/\r\n?/g,"\n");
     var out=[],seen={};
-    txt.split(/\n\s*\n+/).forEach(function(bl,k){
-      var L=bl.split("\n"),ti=-1;
-      for(var q=0;L.length>q;q++){if(L[q].indexOf("-->")>=0){ti=q;break;}}
-      if(0>ti)return;
-      var body=L.slice(ti+1).join("\n").trim();if(!body)return;
-      var num=parseInt(L.slice(0,ti).join(" ").replace(/\D/g,""),10);
+    window.zsfSplitSrtBlocks(txt).forEach(function(bl,k){
+      var body=bl.body;if(!body)return;
+      var num=bl.num;
       var li=(num>=1&&lines.length>=num&&!seen[num])?num-1:((lines.length>k&&!seen[k+1])?k:-1);
       if(0>li)return;seen[li+1]=1;out.push({li:li,text:body});
     });
@@ -5423,12 +5435,9 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var fm=txt.match(/```(?:srt)?\s*([\s\S]*?)```/);if(fm)txt=fm[1];
     txt=txt.trim().replace(/\r\n?/g,"\n");
     var out=[],seen={};
-    txt.split(/\n\s*\n+/).forEach(function(bl,k){
-      var L=bl.split("\n"),ti=-1;
-      for(var q=0;L.length>q;q++){if(L[q].indexOf("-->")>=0){ti=q;break;}}
-      if(0>ti)return;
-      var body=L.slice(ti+1).join("\n").trim();if(!body)return;
-      var num=parseInt(L.slice(0,ti).join(" ").replace(/\D/g,""),10);
+    window.zsfSplitSrtBlocks(txt).forEach(function(bl,k){
+      var body=bl.body;if(!body)return;
+      var num=bl.num;
       var li=(num>=1&&lines.length>=num&&!seen[num])?num-1:((lines.length>k&&!seen[k+1])?k:-1);
       if(0>li)return;seen[li+1]=1;out.push({li:li,text:body});
     });
@@ -8443,14 +8452,11 @@ function gNormT(t){return String(t||"").replace(/\s+/g,"").replace(/\./g,",")}
 function gParseSrtOut(srt,lines){
  var used={},res=new Array(lines.length).fill(null),tidx={};
  lines.forEach(function(l,i){var k=gNormT(l.time);(tidx[k]=tidx[k]||[]).push(i)});
- String(srt||"").replace(/\r\n?/g,"\n").trim().split(/\n\s*\n+/).forEach(function(bl,k){
-  var L=bl.split("\n"),ti=-1;
-  for(var q=0;q<L.length;q++){if(L[q].indexOf("-->")>=0){ti=q;break}}
-  if(ti<0)return;
-  var body=L.slice(ti+1).join(" ").trim();if(!body)return;
-  var cand=tidx[gNormT(L[ti])]||[],li=-1;
+ window.zsfSplitSrtBlocks(srt).forEach(function(bl,k){
+  var body=bl.body.replace(/\s*\n+\s*/g," ").trim();if(!body)return;
+  var cand=tidx[gNormT(bl.time)]||[],li=-1;
   for(var z=0;z<cand.length;z++){if(!used[cand[z]]){li=cand[z];break}}
-  if(li<0){var num=parseInt(L.slice(0,ti).join(" ").replace(/\D/g,""),10);if(num>=1&&num<=lines.length&&!used[num-1])li=num-1}
+  if(li<0){var num=bl.num;if(num>=1&&num<=lines.length&&!used[num-1])li=num-1}
   if(li<0)return;
   used[li]=1;res[li]=body});
  return res}
@@ -9621,7 +9627,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.66";
+  var EMB="28.5.67";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
