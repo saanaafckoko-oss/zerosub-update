@@ -1,7 +1,5 @@
 ><!DOCTYPE html>
 <!-- V28.5.31 : សំឡេងឌុប — retry 429/502/503/504 = សំណើដដែល Server ដដែល អតិបរមា 3ដង រង់ចាំ 3–5វិ · អានស្របគ្នាដូចកំណែចាស់ (PAR 28) · ជុំព្យាយាមឃ្លាបរាជ័យ 3ជុំ ម្តងមួយឃ្លា · LOG បន្ថែមបន្ទាត់ពិនិត្យ (យឺត/វែង/ជាន់/Sample rate/បរាជ័យ) -->
-<!-- V28.5.65 : ម៉ូដផ្សំ f0+CNN+Gemini — ឃ្លាដែលម៉ាស៊ីនប្រាកដ ≥98% សម្រេចខ្លួនឯង · ឃ្លាមិនច្បាស់ផ្ញើ Gemini ជាមួយ សំឡេង + SRT + រូបភាពវីដេអូ ២ សន្លឹក · បបូរមាត់បិទ = គិតក្នុងចិត្ត · បបូរមាត់ហើប + គិតក្នុងចិត្ត = មិនទុកចិត្ត -->
-<!-- V28.5.64 : ម៉ូដចែកតួ Gemini ទាំងអស់ពង្រឹង — បើករូបភាពវីដេអូជាលំនាំដើម · Gemini ឆ្លើយភេទរៀងរាល់ឃ្លា (មិនពឹងតែតារាងសំឡេង) · thinking បើកលើការស្តាប់ជុំដំបូង · ពិនិត្យឡើងវិញឃ្លាខ្លី/ភេទប្តូរភ្លាមៗ · ឃ្លាសង្ស័យគិតក្នុងចិត្តមាន hint -->
 <!-- V28.5.16 : Gemini ចាត់ថ្នាក់តែ ប្រុស [1] / ស្រី [2] ប៉ុណ្ណោះ — សំឡេងគិតក្នុងចិត្តអានជាសំឡេងប្រុស/ស្រីធម្មតាតាមភេទ (លែងមាន [3]/[4]) -->
 <!-- V28.5.12 : អានសំឡេងស្របគ្នាច្រើនជាងមុន (PAR 20, ×4 ក្នុង Server, ឡើងវិញលឿន 3s) · បន្ថែមម៉ូឌែល Gemini 3.8/3.7/3.5 Flash, 3.1 Pro, 2.5 Pro/Flash/Flash-Lite -->
 <!-- V28.4.10 : សាក KEEP មុន Native (តេស្តល្បឿន) · V28.4.9 : សារ Export ចប់ (បង្ហាញពេល prep/voice/render/ffmpeg/save) នៅជាប់ ៣ នាទី — ចុចលើសារដើម្បីបិទ · គ្មានអ្វីផ្សេងប្តូរ -->
@@ -5177,7 +5175,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   }
   async function grabFramesFor(v,idxs,clipMs,maxPer){
     /* Up to 80 compact frames per request: normally 2 time-separated frames per subtitle. */
-    var per=Math.max(1,Math.min(maxPer||2,Math.floor(48/Math.max(1,idxs.length)))),out=[],bad=0;
+    var per=Math.max(1,Math.min(maxPer||2,Math.floor(80/Math.max(1,idxs.length)))),out=[],bad=0;
     for(var q=0;q<idxs.length;q++){
       var b=srtBlocks[idxs[q]],t=times(b),d=Math.max(0,t.e-t.s),n=d<450?1:per,jp=[],lb=[];
       for(var k=0;k<n;k++){
@@ -5226,13 +5224,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       "@@CTX@@",
       "SUBTITLE LINES (JSON):",
       "@@LINES@@",
-      "### 4B. MALE/FEMALE ACCURACY RULES (HIGHEST PRIORITY - avoid these common mistakes)",
-      "- Decide the gender of EVERY line from the sound of THAT line's own voice and write it in the line's gender field. spk only links lines that have the same voice. If the line's own voice and the voice table disagree, trust the line's own voice, set conf low, and correct the table.",
-      "- Labelling a MAN's voice as female (or the reverse) is the worst possible error. Young men, soft or whispering men and men in emotional scenes can sound higher; mature women can sound lower. Judge timbre, resonance and formants together, never softness or height alone.",
-      "- The subtitle wording must never decide who speaks: pronouns, names, titles or what the words say (for example a woman talking about her husband) are not the voice. Never assume speakers alternate male, female, male, female.",
-      "- When VIDEO FRAMES are attached: find the person whose lips move with the line and check that the voice you hear fits that person. If the picture and the voice disagree (a man on screen but a female-sounding voice, or the reverse), listen again, set conf low, and report the gender you really hear.",
-      "- An inner thought keeps the gender of the character who is thinking: a man's thought is a male voice (tag 3), a woman's thought is a female voice (tag 4). Never change the gender because the voice is echoing, soft or filtered. Use mode thought only with real evidence (closed lips plus a detached or echo sound, or a clear story fit); an ordinary voice in the room stays mode spoken. A line with maybe_thought=1 only has wording that hints at a thought: verify it by listening.",
-      "### 5. FINAL OUTPUT (technical, mandatory - this overrides any instruction to print an SRT or a code block): Return ONLY one JSON object, no markdown, no code block, no SRT text, no extra text: {\"voices\":[{\"id\":\"A\",\"gender\":\"male\",\"desc\":\"...\"}],\"lines\":[{\"id\":\"<id>\","+(hasFrames?"\"lip\":\"moving\",":"")+"\"spk\":\"A\",\"gender\":\"male\",\"mode\":\"spoken\",\"conf\":\"high\"}, ...]}. gender (for the voice and for every line) is exactly \"male\" or \"female\" - every line MUST have its own gender field; mode is exactly \"spoken\" or \"thought\"; conf is exactly \"high\" or \"low\": use \"low\" whenever the speaker, the gender or spoken-vs-thought is not clear to you (the program re-checks every low line, so never guess silently)."+(hasFrames?" lip is exactly \"moving\", \"still\", \"none\" or \"unknown\": write your lip-sync observation for each line FIRST, then decide spk and mode from it and from the sound.":"")+" Never split a line into parts. The program inserts the [1]-[4] tags into the original SRT itself, so the original text stays untouched."];
+      "### 5. FINAL OUTPUT (technical, mandatory - this overrides any instruction to print an SRT or a code block): Return ONLY one JSON object, no markdown, no code block, no SRT text, no extra text: {\"voices\":[{\"id\":\"A\",\"gender\":\"male\",\"desc\":\"...\"}],\"lines\":[{\"id\":\"<id>\","+(hasFrames?"\"lip\":\"moving\",":"")+"\"spk\":\"A\",\"mode\":\"spoken\",\"conf\":\"high\"}, ...]}. gender is exactly \"male\" or \"female\"; mode is exactly \"spoken\" or \"thought\"; conf is exactly \"high\" or \"low\": use \"low\" whenever the speaker, the gender or spoken-vs-thought is not clear to you (the program re-checks every low line, so never guess silently)."+(hasFrames?" lip is exactly \"moving\", \"still\", \"none\" or \"unknown\": write your lip-sync observation for each line FIRST, then decide spk and mode from it and from the sound.":"")+" Never split a line into parts. The program inserts the [1]-[4] tags into the original SRT itself, so the original text stays untouched."];
     return P.join("\n").split("@@CTX@@").join(ctx?("KNOWN VOICES from earlier clips of the same video (reuse the same id and gender when it is the same voice): "+ctx+"\n"):"").split("@@LINES@@").join(JSON.stringify(lines));
   }
   function buildParts(prompt,wavB64,frames){
@@ -5263,11 +5255,9 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var arr=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.lines)?obj.lines:[]);
     var voices=(obj&&!Array.isArray(obj)&&Array.isArray(obj.voices))?obj.voices.filter(function(v){return v&&v.id}):[];
     var G={};voices.forEach(function(v){var g=String(v.gender||"").toLowerCase();G[String(v.id)]=/^f/.test(g)?"f":(/^m/.test(g)?"m":"")});
-    function tagOf(o,lid){
-      var th=/^t/i.test(String(o.mode||"")),gt=G[String(o.spk)],gl="",g;
-      if(o.gender){var gg=String(o.gender).toLowerCase();gl=/^f/.test(gg)?"f":(/^m/.test(gg)?"m":"")}
-      g=gl||gt; /* V28.6: ភេទរបស់ឃ្លានីមួយៗ (ស្តាប់ផ្ទាល់) មុនតារាងសំឡេង · បើខ្វែងគ្នា → low ដើម្បីស្តាប់ឡើងវិញ */
-      if(gl&&gt&&gl!==gt&&lid)low[lid]=1;
+    function tagOf(o){
+      var th=/^t/i.test(String(o.mode||"")),g=G[String(o.spk)];
+      if(!g&&o.gender){var gg=String(o.gender).toLowerCase();g=/^f/.test(gg)?"f":(/^m/.test(gg)?"m":"")}
       if(g)return (g==="f"?2:1)+(th?2:0);
       var tg=parseInt(o.tag,10);return (tg>=1&&tg<=4)?tg:0;
     }
@@ -5277,7 +5267,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         var ps=o.parts.map(function(p){p=p||{};return {tag:tagOf(p),text:String(p.text||"")}}).filter(function(p){return p.tag>=1&&p.tag<=4&&p.text.trim()});
         if(ps.length>=1){var __w={};ps.forEach(function(p){__w[p.tag]=(__w[p.tag]||0)+p.text.replace(/\s+/g,"").length});var __b=ps[0].tag;Object.keys(__w).forEach(function(k){if(__w[k]>__w[__b])__b=+k});map[id]=__b;return}
       }
-      var tg=tagOf(o,id);if(tg>=1&&tg<=4){map[id]=tg;var lp=String(o.lip||"").toLowerCase();if(tg>=3&&lp==="moving")inc[id]=2;}
+      var tg=tagOf(o);if(tg>=1&&tg<=4){map[id]=tg;var lp=String(o.lip||"").toLowerCase();if(tg>=3&&lp==="moving")inc[id]=2;}
     });
     return {map:map,voices:voices,low:low,inc:inc};
   }
@@ -5310,8 +5300,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   /* V28.5.48: ហៅ Gemini ម្តងតែមួយ ជាមួយ Key + ម៉ូដែលជាក់លាក់ (សម្រាប់ lane) */
   async function zsfTagOnce(lines,ctx,wavB64,frames,key,model){
     var ids=new Set(lines.map(function(l){return l.id})),prompt=buildPrompt(lines,ctx,!!(frames&&frames.length));
-    var __nt=false;try{if(localStorage.getItem("zsf_tag_think")==="0")__nt=true}catch(_){}
-    var txt=await callGemini(prompt,wavB64,key,model,frames,__nt);
+    var txt=await callGemini(prompt,wavB64,key,model,frames,true);
     return parseTags(txt,ids);
   }
   function mergeProf(prof,voices){
@@ -5610,7 +5599,6 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var f=A.info.fmt,dur=A.info.data.len/(f.ba||2*(f.ch||1))/f.sr,cs=ctxSec||3;
     var parts=[{text:"You are a careful voice classifier for a Chinese short drama (voice gender AND speaking mode: male / female, spoken aloud / inner thought). Below are short audio clips cut from the same video. You may first hear a few REFERENCE clips (voices already verified by acoustic measurement; they can be other characters than the targets, so use them only to calibrate your ear). Then come the TARGET clips. Each target clip is introduced by a label with its LINE NUMBER, the video time, the Chinese subtitle text, and the seconds INSIDE the clip where the target line is spoken; the clip also contains context before and after that may belong to other people. Listen ONLY to the voice that speaks the target subtitle text between those seconds. Speech inside the clip but outside the target seconds usually belongs to the OTHER person of the dialogue: ignore it completely, and ignore background music and sound effects. Decide ONE tag per line: tag 1 = male voice speaking aloud; tag 2 = female voice speaking aloud; tag 3 = a MALE character's INNER THOUGHT (mind-voice, not spoken aloud); tag 4 = a FEMALE character's INNER THOUGHT. A normal voice in the room (even whispered, shouted, off-screen, on the phone, or a narrator) is tag 1 or 2. Use tag 3 or 4 ONLY when the voice is a private thought / mind-voice: it usually sounds inside-the-head, with echo or reverb, filtered or detached from the room, the character's lips are closed, and the subtitle meaning and the story fit a private thought. If it is a normal voice, answer 1 or 2. The gender of tag 3 / 4 is the gender of the thinking voice you hear. Decide the speaker gender (male or female) from the physical sound of the voice. Judge the gender only from the physical sound of the voice: pitch together with timbre, resonance and formants. Boyish voices and deep female voices exist, so never decide from pitch alone, and never from the subtitle wording, names or titles. For an inner thought, the gender is the gender of the thinking voice you hear (answer tag 3 for a male voice, tag 4 for a female voice). For each line also give conf: \"high\" only when you are certain; use \"low\" whenever the clip is very short, noisy, whispered, shouted, covered by music or overlapped by another voice, or you hesitate for any reason (then still give your best tag). Never claim \"high\" when you are unsure. Never mix up line numbers."}];
     try{var __sb=String(window.zsfStoryBlock?window.zsfStoryBlock():"").replace(/\s+/g," ").trim().slice(0,1800);if(__sb)parts[0].text+=" STORY CONTEXT (use it only to judge whether a line is a character's private inner thought and which character is speaking): "+__sb}catch(_){}
-    if(items.some(function(q){return q.fr&&q.fr.length})){parts[0].text+=" VIDEO FRAMES: after some target clips you also get 1-2 video frames taken inside the target line (their seconds inside the clip are given). Use them to find the person this line belongs to and to read the mouth. LIP RULE: if that person's face is clearly visible and the lips stay CLOSED and still while the voice plays, the line is an INNER THOUGHT of that person: answer tag 3 (male voice) or tag 4 (female voice). If the lips are open and moving with the words, it is spoken aloud: tag 1 or 2. If no mouth can be read (back turned, face covered, far shot, camera on someone else, off-screen speaker, phone call) give no lip judgement (lip none or unknown) and decide from the sound and the story; a clear normal voice there is spoken. Never answer thought only because the speaker is off-screen. Gender ALWAYS comes from the SOUND of the voice, never from the face: if the picture and the voice disagree, listen again and set conf low."}
     (refs||[]).forEach(function(q){
       var a=Math.max(0,q.s),b=Math.min(dur,q.s+Math.min(3.5,q.e-q.s));
       if(b-a<0.8)return;
@@ -5621,9 +5609,8 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       var len=q.e-q.s,pad=Math.max(0.4,Math.min(1.2,(cs-len)/2)),a=Math.max(0,q.s-pad),b=Math.min(dur,q.e+pad);
       parts.push({text:"TARGET - LINE NUMBER "+q.id+" | video time "+gxMmss(q.ms.s)+" to "+gxMmss(q.ms.e)+" | subtitle: "+q.text+(q.th?" (maybe an inner thought: listen for an echo / inside-the-head sound)":"")+" | target voice is from "+(q.s-a).toFixed(1)+"s to "+(q.e-a).toFixed(1)+"s of this "+(b-a).toFixed(1)+"s clip:"});
       parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,a,b))}});
-      if(q.fr&&q.fr.length){parts.push({text:"VIDEO FRAMES of line "+q.id+" (taken at "+q.frs.map(function(x){return (x-a).toFixed(1)}).join("s, ")+"s inside the clip above, in this order):"});q.fr.forEach(function(d){parts.push({inline_data:{mime_type:"image/jpeg",data:d}})})}
     });
-    parts.push({text:"Answer ONLY with a JSON array, one object per target line number given, like [{\"line\":14,\"tag\":1,\"conf\":\"high\"},{\"line\":27,\"tag\":2,\"conf\":\"low\"}]. tag must be 1 (male spoken), 2 (female spoken), 3 (male inner thought) or 4 (female inner thought). conf must be \"high\" or \"low\". If video frames were given, add \"lip\":\"moving\", \"still\", \"none\" or \"unknown\" to each object (your lip observation for that line) and decide the tag from it and from the sound. Include every line number given."});
+    parts.push({text:"Answer ONLY with a JSON array, one object per target line number given, like [{\"line\":14,\"tag\":1,\"conf\":\"high\"},{\"line\":27,\"tag\":2,\"conf\":\"low\"}]. tag must be 1 (male spoken), 2 (female spoken), 3 (male inner thought) or 4 (female inner thought). conf must be \"high\" or \"low\". Include every line number given."});
     return parts;
   }
   function gxParse(txt,ids){
@@ -5631,7 +5618,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     if(a<0||b<a)return out;
     var arr;try{arr=JSON.parse(t.slice(a,b+1))}catch(_){return out}
     if(!Array.isArray(arr))return out;
-    arr.forEach(function(o){if(!o)return;var id=+o.line,tg=+o.tag;if(ids.indexOf(id)>=0&&(tg>=1&&tg<=4)){var cf=(String(o.conf||"").toLowerCase()==="high")?"high":"low",lp=String(o.lip||"").toLowerCase();if(tg>=3&&lp==="moving")cf="low"; /* V28.5.65: បបូរមាត់កំពុងហើប តែថាគិតក្នុងចិត្ត = ផ្ទុយគ្នា → មិនទុកចិត្ត */out[id]={tag:tg,conf:cf,lip:lp}}});
+    arr.forEach(function(o){if(!o)return;var id=+o.line,tg=+o.tag;if(ids.indexOf(id)>=0&&(tg>=1&&tg<=4)){var cf=(String(o.conf||"").toLowerCase()==="high")?"high":"low";out[id]={tag:tg,conf:cf}}});
     return out;
   }
   /* ===== V28.0.2 : lines where a MAN and a WOMAN both speak inside ONE subtitle line =====
@@ -5780,7 +5767,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     return {n:n,mapId:function(id){var k=oldIds.indexOf(String(id));return k<0?String(id):String(map[k]+1)}};
   }
   async function gxCall(key,model,A,items,refs,ctxSec){
-    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},(items.some(function(q){return q.fr&&q.fr.length})?80000:50000));
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},50000);
     try{
       /* V28.3.6: faster - request timeout 50s (was 120s) and Gemini "thinking" switched off (auto fallback if the model refuses it) */
       var __ct=[{role:"user",parts:((items.length&&items[0].mixed)?gxPartsMix(A,items,refs):gxParts(A,items,refs,ctxSec))}];
@@ -6161,7 +6148,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     /* V28.5.19 STRICT CNN GATE: CNN decides alone ONLY when it is >= zsf_cnn_gate % (default 99.9) sure, calibrated, line >= 1 s and f0 does not strongly oppose. EVERY other line goes to Gemini (zsf_strict_cnn=0 = old rules) */
     try{
       if(gxNum("zsf_strict_cnn",1)===1){
-        var __gt=gxNum("zsf_cnn_gate",98)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0;
+        var __gt=gxNum("zsf_cnn_gate",99.9)/100,__ok=(window.__gxCnnMode==="full"||window.__gxCnnMode==="flip"),__sN=0,__gN=0;
         rows.forEach(function(r){
           if(r.why==="mixed"||r.th)return;
           var sure=__ok&&(r.cn===1||r.cn===2)&&r.cc>=__gt&&(r.e-r.s)>=1.0&&!(r.sc!==null&&r.n>=minN&&Math.abs(r.sc)>=strong&&r.cn!==(r.sc<0?1:2));
@@ -6212,25 +6199,6 @@ function zsfFitDur(L,R,F,ks,ke,tk){
         var pairs=[];models.forEach(function(m){ks.forEach(function(k,ki){pairs.push({m:m,k:k,ki:ki})})});
         var ctx={mi:0,deadK:{},deadM:{}},refs=[];
         try{refs=gxAnchors(rows)}catch(_){refs=[]}
-        /* V28.5.65: ឃ្លាដែលផ្ញើ Gemini ត្រូវមានរូបភាពវីដេអូ ២ សន្លឹកក្នុងឃ្លានោះ (មើលបបូរមាត់: ហើប = និយាយ · បិទ = គិតក្នុងចិត្ត) · បិទបាន: localStorage zsf_tag_frames=0 */
-        try{
-          var __uf=true;try{if(localStorage.getItem("zsf_tag_frames")==="0")__uf=false}catch(_){}
-          var __pl=pend();
-          if(__uf&&__pl.length&&!window.__zsfTagAbort){
-            var __vv=null;try{__vv=await openVideo(f)}catch(_){__vv=null}
-            if(__vv){
-              var __ft0=Date.now(),__nfr=0;
-              for(var __pi=0;__pi<__pl.length&&Date.now()-__ft0<120000&&!window.__zsfTagAbort;__pi++){
-                var __rr=__pl[__pi],__dd=Math.max(0,__rr.ms.e-__rr.ms.s),__nn=__dd<450?1:2,__jp=[],__fs=[];
-                for(var __kk=0;__kk<__nn;__kk++){var __tt=(__rr.ms.s+__dd*((__kk+1)/(__nn+1)))/1000,__jj=null;try{__jj=await grabFrame(__vv,__tt,480)}catch(_){__jj=null}if(__jj){__jp.push(__jj);__fs.push(__tt-off)}}
-                if(__jp.length){__rr.fr=__jp;__rr.frs=__fs;__nfr++}
-                if(__pi%5===4)prog("🎭 កំពុងទាញរូបភាពវីដេអូសម្រាប់ឃ្លាមិនច្បាស់ "+(__pi+1)+"/"+__pl.length,41);
-              }
-              try{closeVideo()}catch(_){}
-              window.__zsfHybFrames=__nfr+"/"+__pl.length;
-            }
-          }
-        }catch(e){console.warn("hybrid frames failed",e);try{closeVideo()}catch(_){}}
         /* V28.0.2: lines with a man AND a woman inside one subtitle line - Gemini splits them first (2 lines per request, in parallel) */
         try{
           var __mx=rows.filter(function(r){return r.why==="mixed"&&!r.tag});
@@ -6391,7 +6359,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var __pitchTagged=0,__pitchSet={},__fastMode=false;
     /* V27.5.5: Gemini must hear every subtitle. No pitch pre-tags and no fast-mode line skipping. */
     prog("🎭 ចាប់ផ្តើមវិភាគសំឡេង និងរូបភាពដោយ Gemini...",8);var __sample={},__smpN=0,__smpBad=0;
-    var V=null,__useFr=true;try{if(localStorage.getItem("zsf_tag_frames")==="0")__useFr=false}catch(_){}try{V=__useFr?await openVideo(f):null;}catch(_){V=null;}
+    var V=null,__useFr=false;try{if(localStorage.getItem("zsf_tag_frames")==="1")__useFr=true}catch(_){}try{V=__useFr?await openVideo(f):null;}catch(_){V=null;}
     /* V27.6.0: 40 subtitle entries per Gemini batch; up to 2 time-separated compact frames per subtitle for lip-motion comparison. */
     var maxLines=40;
     var __chm=0;try{__chm=parseInt(localStorage.getItem("zsf_gem_chunks"),10)||0}catch(_){}
@@ -6406,7 +6374,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
 var prep=function(g){return (async function(){try{
         var idxs=groups[g],t0s=times(srtBlocks[idxs[0]]).s,t1e=times(srtBlocks[idxs[idxs.length-1]]).e,clipMs=Math.max(0,t0s-PAD*1000);
         var wav=b64(sliceWav(A.ab,A.info,Math.max(0,clipMs/1000-A.offset),(t1e/1000+PAD)-A.offset));
-        var lines=idxs.map(function(i){var b=srtBlocks[i],t=times(b);return {id:String(b.id),t:fmtT(t.s-clipMs)+" --> "+fmtT(t.e-clipMs),text:String(b.text||"").replace(/\[[1-4]\]\s*/g,""),f0:f0Of(A,t.s,t.e),maybe_thought:(function(){try{return gxThHint(String(b.text||""))?1:undefined}catch(_){return undefined}})()};});
+        var lines=idxs.map(function(i){var b=srtBlocks[i],t=times(b);return {id:String(b.id),t:fmtT(t.s-clipMs)+" --> "+fmtT(t.e-clipMs),text:String(b.text||"").replace(/\[[1-4]\]\s*/g,""),f0:f0Of(A,t.s,t.e)};});
         var fr=[];
         if(V){try{fr=await grabFramesFor(V,idxs,clipMs);}catch(_){fr=[];}if(!fr.length){V=null;closeVideo();}}
         return {idxs:idxs,wav:wav,lines:lines,fr:fr};
@@ -6427,7 +6395,7 @@ var prep=function(g){return (async function(){try{
         if(/lite/i.test(L.model)&&lanes.some(function(l){return !l.dead&&!/lite/i.test(l.model)&&!c.tried[l.id]}))continue; /* V28.5.50: ម៉ូដែល lite ជាបម្រុងប៉ុណ្ណោះ */
         if(!c.tried[L.id]||lanes.every(function(l){return l.dead||c.tried[l.id]}))return c}
       /* V28.5.52: ក្រុមណាជាប់លើស ៣០ វិនាទី ម៉ូដែលទំនេរជួយធ្វើស្ទួន អ្នកណារួចមុនយកមុន */
-      if(!/lite/i.test(L.model))for(var j=0;j<__chunks.length;j++){var h=__chunks[j];if(!h.done&&h.busy&&!h.hedge&&!h.tried[L.id]&&Date.now()-h.t0>90000){h.hedge=1;return h}}
+      if(!/lite/i.test(L.model))for(var j=0;j<__chunks.length;j++){var h=__chunks[j];if(!h.done&&h.busy&&!h.hedge&&!h.tried[L.id]&&Date.now()-h.t0>30000){h.hedge=1;return h}}
       return null};
     var laneRun=async function(L){
       while(!window.__zsfTagAbort&&!L.dead){
@@ -6509,19 +6477,17 @@ var prep=function(g){return (async function(){try{
         }
       }
       srtBlocks.forEach(function(b,i){var m=TAG_RE.exec(b.text||"");if(m&&+m[1]>=3)mark(i,4,"T");});
-      /* V28.6: ឃ្លាខ្លីខ្លាំង (<1.1s) និងភេទប្តូរភ្លាមៗ (គម្លាត <0.6s) ងាយខុសបំផុត → ស្តាប់ឡើងវិញ */
-      for(var q2=0;q2<srtBlocks.length;q2++){var g2=gOf(q2);if(g2<0)continue;var t2=times(srtBlocks[q2]);if(t2.e-t2.s<1100)mark(q2,2,"s");if(q2>0){var gp2=gOf(q2-1);if(gp2>=0&&gp2!==g2){var tp2=times(srtBlocks[q2-1]);if(t2.s-tp2.e<600){mark(q2,3,"G");mark(q2-1,3,"G")}}}}
       /* Pitch is deliberately excluded from gender arbitration; it is not reliable enough to flip a speaker label. */
       /* V28.5.55: ភេទផ្ទុយពីកម្ពស់សំឡេងច្បាស់ៗ → ត្រូវស្តាប់ឡើងវិញ (មិនប្តូរដោយ pitch ទេ) */
       srtBlocks.forEach(function(b,i){var m=TAG_RE.exec(b.text||"");if(!m)return;var t=times(b),h=f0Of(A,t.s,t.e)||0,g=(+m[1])%2;if((g===1&&h>=210&&450>=h)||(g===0&&h>=70&&130>=h))mark(i,5,"P")});
-      var sl=Object.keys(sus).map(Number).sort(function(a,b){return (sus[b]-sus[a])||(a-b)}).slice(0,96).sort(function(a,b){return a-b}),wins=[];
+      var sl=Object.keys(sus).map(Number).sort(function(a,b){return (sus[b]-sus[a])||(a-b)}).slice(0,64).sort(function(a,b){return a-b}),wins=[];
       sl.forEach(function(i){var a0=Math.max(0,i-2),b0=Math.min(srtBlocks.length-1,i+2),L=wins[wins.length-1];
         if(L&&a0<=L.b+1){L.b=Math.max(L.b,b0);L.t.push(i);}else wins.push({a:a0,b:b0,t:[i]});});
       var rcIn=[],RC=4,__rcT=Date.now(),__rcEnd=false;if(!V&&wins.length){try{V=await openVideo(f)}catch(_){V=null}}
       for(var w=0;w<(__fastMode?0:wins.length);w++){
         var W=wins[w],widx=[];for(var z=W.a;z<=W.b;z++)widx.push(z);
         if(widx.length>40)continue;
-        if(window.__zsfTagAbort||Date.now()-__rcT>150000){prog("🎭 រំលងការពិនិត្យឡើងវិញ (យូរពេក)",97);break}prog("🎭 ពិនិត្យឡើងវិញបន្ទាត់មិនច្បាស់ "+(w+1)+"/"+wins.length,86+Math.round(11*w/Math.max(1,wins.length)));
+        if(window.__zsfTagAbort||Date.now()-__rcT>100000){prog("🎭 រំលងការពិនិត្យឡើងវិញ (យូរពេក)",97);break}prog("🎭 ពិនិត្យឡើងវិញបន្ទាត់មិនច្បាស់ "+(w+1)+"/"+wins.length,86+Math.round(11*w/Math.max(1,wins.length)));
         var c0=Math.max(0,times(srtBlocks[widx[0]]).s-PAD*1000),c1=times(srtBlocks[widx[widx.length-1]]).e;
         var wv=b64(sliceWav(A.ab,A.info,Math.max(0,c0/1000-A.offset),(c1/1000+PAD)-A.offset));
         var wl=widx.map(function(i){var b=srtBlocks[i],t=times(b);return {id:String(b.id),t:fmtT(t.s-c0)+" --> "+fmtT(t.e-c0),text:String(b.text||"").replace(/\[[1-4]\]\s*/g,""),f0:f0Of(A,t.s,t.e)};});
@@ -6551,7 +6517,7 @@ var prep=function(g){return (async function(){try{
         })(W,wl,wv,wf);
         while(rcIn.filter(function(r){return !r.done}).length>=RC){await Promise.race(rcIn.filter(function(r){return !r.done}).map(function(r){return r.p}));}
       }
-      var __rcTm;await Promise.race([Promise.all(rcIn.map(function(r){return r.p})),new Promise(function(r){__rcTm=setTimeout(r,Math.max(1000,220000-(Date.now()-__rcT)))})]);clearTimeout(__rcTm);__rcEnd=true;
+      var __rcTm;await Promise.race([Promise.all(rcIn.map(function(r){return r.p})),new Promise(function(r){__rcTm=setTimeout(r,Math.max(1000,150000-(Date.now()-__rcT)))})]);clearTimeout(__rcTm);__rcEnd=true;
     }catch(e){console.warn("recheck pass",e);}
     window.__zsfRefParts=null;
     /* Fail closed: unresolved/low-confidence lines stay UNTAGGED; never guess a gender from pitch or a previous line. */
@@ -9655,7 +9621,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.65";
+  var EMB="28.5.66";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
