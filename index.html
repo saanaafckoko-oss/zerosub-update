@@ -1,4 +1,5 @@
 ><!DOCTYPE html>
+<!-- V28.5.68 : ជម្រើសទី 2 «Isolate BGM» (UVR AI .tflite) ក្នុងផ្ទាំង BGM — ជម្រើសទី 1 = វិធីបច្ចុប្បន្នមិនប្តូរ · ម៉ូឌែលរក្សាទុកម្តងតែម្តង · កាត់តែចន្លោះតួអង្គនិយាយ · យឺតពេក/មានបញ្ហា → ត្រឡប់ទៅវិធីទី 1 ស្វ័យប្រវត្តិ -->
 <!-- V28.5.31 : សំឡេងឌុប — retry 429/502/503/504 = សំណើដដែល Server ដដែល អតិបរមា 3ដង រង់ចាំ 3–5វិ · អានស្របគ្នាដូចកំណែចាស់ (PAR 28) · ជុំព្យាយាមឃ្លាបរាជ័យ 3ជុំ ម្តងមួយឃ្លា · LOG បន្ថែមបន្ទាត់ពិនិត្យ (យឺត/វែង/ជាន់/Sample rate/បរាជ័យ) -->
 <!-- V28.5.16 : Gemini ចាត់ថ្នាក់តែ ប្រុស [1] / ស្រី [2] ប៉ុណ្ណោះ — សំឡេងគិតក្នុងចិត្តអានជាសំឡេងប្រុស/ស្រីធម្មតាតាមភេទ (លែងមាន [3]/[4]) -->
 <!-- V28.5.12 : អានសំឡេងស្របគ្នាច្រើនជាងមុន (PAR 20, ×4 ក្នុង Server, ឡើងវិញលឿន 3s) · បន្ថែមម៉ូឌែល Gemini 3.8/3.7/3.5 Flash, 3.1 Pro, 2.5 Pro/Flash/Flash-Lite -->
@@ -1097,6 +1098,7 @@ html body #pbot .pst span,html body #pbot .pst span.on,html body #pbot .pst span
  <div class="pane" id="p-bgm">
   <button class="b vio big" id="voc"><span class="vl"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 6.5v11M12 3v18M16 7v10M20 10v4"/></svg></span>🚀 បង្កើត / លុបសំឡេងច្រៀង (Generate Remove Vocal)</button>
   <div class="card in" style="border-color:#5b2a6e;background:rgba(70,20,80,.25)"><div class="row" style="align-items:center"><b style="flex:none;color:#e879f9"><span class="ip2"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg></span> BGM:</b><input type="range" id="bgm" min="0" max="100" value="30" style="accent-color:#d946ef"><span class="badge" style="flex:none;color:#e879f9;border-color:#7a2b8e" id="bgmv">30%</span></div></div>
+  <div id="uvrBox" style="margin:12px 0 0;padding:14px;border:1px solid #5b2a6e;border-radius:22px;background:rgba(70,20,80,.25)"><div style="font:700 15px 'Noto Sans Khmer',sans-serif;color:#e879f9;margin-bottom:8px">🧠 វិធីកាត់សំឡេងតួអង្គ (ភ្លេងអម)</div><select id="bgmEngine" style="width:100%;min-height:46px;border-radius:14px;padding:0 12px;background:rgba(255,255,255,.08);color:inherit;border:1px solid #7a2b8e;font:inherit"><option value="std">1 · វិធីបច្ចុប្បន្ន (លឿន)</option><option value="uvr">2 · Isolate BGM (UVR AI — ស្អាតជាង)</option></select><div id="uvrSub" style="display:none;margin-top:10px"><label class="b" for="uvrFile" style="display:block;text-align:center;width:100%;min-height:46px;line-height:46px;cursor:pointer">📁 ជ្រើសម៉ូឌែល UVR (.tflite)</label><input type="file" id="uvrFile" accept=".tflite,application/octet-stream" style="display:none"><div id="uvrSt" style="font-size:12.5px;line-height:1.6;margin-top:8px"></div></div></div>
   <div id="bgmModeCard" style="margin:12px 0 0;padding:14px;border:1px solid #5b2a6e;border-radius:22px;background:rgba(70,20,80,.25)"><div style="font:700 15px 'Noto Sans Khmer',sans-serif;color:#e879f9;margin-bottom:8px">🎚 របៀបភ្លេងអម</div><button class="b" id="bgmMode" style="width:100%;min-height:46px"></button><div id="bgmModeH" style="font-size:12px;line-height:1.6;opacity:.85;margin-top:8px"></div></div>
   
  </div>
@@ -2952,7 +2954,9 @@ function fxSpeechZones(){
    if(!on&&st>=0){out.push([st*fs,i*fs]);if((i-st)*fs>=.2){if(q._on===null)q._on=st*fs;q._off=i*fs}st=-1;found=true}}
   if(!found)out.push([q.s,q.e])}
  return out.map(z=>[Math.max(0,z[0]-.12),z[1]+.25])}
-function zsfBgmGate(){try{return localStorage.getItem("zsf_bgm_mode")!=="cut"}catch(e){return true}}
+function zsfBgmGateBase(){try{return localStorage.getItem("zsf_bgm_mode")!=="cut"}catch(e){return true}}
+function zsUvrSel(){try{return !window.__uvrFail&&localStorage.getItem("zsf_bgm_engine")==="uvr"}catch(e){return false}}
+function zsfBgmGate(){if(zsUvrSel())return false;return zsfBgmGateBase()}
 function zsfGateSR(){try{var v=parseInt(localStorage.getItem("zsf_bgm_sr"));if(v>=16000&&v<=48000)return v}catch(e){}return 32000}
 function zsDk(){try{if(zsfBgmGate())return 0;if(localStorage.getItem("zsf_duck_v")!=="209"){localStorage.setItem("zsf_duck","0.03");localStorage.setItem("zsf_duck_v","209")}var x=parseFloat(localStorage.getItem("zsf_duck"));return isFinite(x)?Math.max(0,Math.min(1,x)):.03}catch(e){return .03}}
 function zsMergeZ(a){var s=a.slice().sort(function(x,y){return x[0]-y[0]}),z=[];for(var i=0;i<s.length;i++){var l=z[z.length-1];if(l&&s[i][0]<=l[1]+.15)l[1]=Math.max(l[1],s[i][1]);else z.push([s[i][0],s[i][1]])}return z}
@@ -7316,11 +7320,11 @@ window.zsfTranscribeGroqMain=zsfTranscribeGroqMain;
 $("#asr").onclick=zsfTranscribeGroqMain;
 
 (function(){var b=document.getElementById("bgmMode");if(!b)return;
- var sh=function(){var g=zsfBgmGate();b.textContent=g?"✅ ពេញ · បិទតែពេលតួអង្គនិយាយ":"កាត់សំឡេងកណ្ដាល (វិធីចាស់)";var h=document.getElementById("bgmModeH");
+ var sh=function(){var g=zsfBgmGateBase();b.textContent=g?"✅ ពេញ · បិទតែពេលតួអង្គនិយាយ":"កាត់សំឡេងកណ្ដាល (វិធីចាស់)";var h=document.getElementById("bgmModeH");
   if(h)h.textContent=g?"ពេលតួអង្គនិយាយ = ស្ងាត់ 100% · ពេលផ្សេង (ភ្លេង សំឡេងអម សំឡេងផ្សេងៗ) = ឮតាម % BGM ខាងលើ (0–100%)":"កាត់សំឡេងកណ្ដាលចេញពីភ្លេងទាំងមូល រួចបន្ថយតាម Ducking"};
- b.onclick=function(){try{localStorage.setItem("zsf_bgm_mode",zsfBgmGate()?"cut":"gate")}catch(e){}
+ b.onclick=function(){try{localStorage.setItem("zsf_bgm_mode",zsfBgmGateBase()?"cut":"gate")}catch(e){}
   if(bgmBuf&&bgmBuf===window.__bgmAutoBuf){bgmBuf=null;window.__bgmAutoBuf=null;window.__bgmFile=null}
-  sh();try{showToast(zsfBgmGate()?"✅ របៀប៖ ពេញ — បិទតែពេលនិយាយ":"របៀប៖ កាត់សំឡេងកណ្ដាល",true)}catch(e){}};sh()})();
+  sh();try{showToast(zsfBgmGateBase()?"✅ របៀប៖ ពេញ — បិទតែពេលនិយាយ":"របៀប៖ កាត់សំឡេងកណ្ដាល",true)}catch(e){}};sh()})();
 /* ---------- ភ្លេងអម : លុបសំឡេងច្រៀង ដោយ FFmpeg (filter ដូច APK ទាំងស្រុង) ---------- */
 var BGM_MAIN="[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo,asplit=2[a1][a2];[a1]lowpass=f=90[bass];[a2]highpass=f=90,pan=stereo|c0=c0-c1|c1=c1-c0,equalizer=f=1000:width_type=h:w=1800:g=-14,equalizer=f=2800:width_type=h:w=1600:g=-10,treble=g=-9:f=4500,lowpass=f=6000,volume=1.25[midhigh];[bass][midhigh]amix=inputs=2:weights=0.8|1.2,treble=g=-4:f=5000[out]";
 var BGM_FALLBACK="aformat=sample_fmts=fltp:channel_layouts=stereo,pan=stereo|c0=c0-c1|c1=c1-c0,equalizer=f=1000:width_type=h:w=1800:g=-14,equalizer=f=2800:width_type=h:w=1600:g=-10,treble=g=-9:f=4500,lowpass=f=6000,volume=1.25";
@@ -7364,7 +7368,121 @@ async function zsBgmDeVoice(b,prog){try{
  b.__zsDv=true;
 }catch(e){console.warn('deVoice',e)}}
 
-async function makeBgm(prog){var r;window.__bgmNativeErr="";try{r=await makeBgmFF(prog);window.__bgmMethod="APK-Filter"}catch(e){console.warn("makeBgmFF",e);try{prog(3,"🎶 ប្តូរទៅ Filter ធម្មតា...")}catch(_){}r=zsfBgmGate()?await makeBgmGateJS(prog):await makeBgmJS(prog);window.__bgmMethod="Filter"}window.__bgmMode=zsfBgmGate()?"gate":"cut";return r}
+/* ===== V28.5.68 : ជម្រើសទី 2 «Isolate BGM» = UVR-MDX-NET Voc FT (AI .tflite) · ជម្រើសទី 1 = វិធីបច្ចុប្បន្ន មិនប្តូរ ===== */
+var ZSUVR=(function(){
+  var NFFT=6144,HOP=1024,DIMF=3072,DIMT=256,BINS=NFFT/2+1,CHUNK=HOP*(DIMT-1),TRIM=NFFT/2,GEN=CHUNK-2*TRIM,SR=44100,COMP=1.021,M=2048;
+  var rev=new Uint16Array(M);for(var i=0;i<M;i++){var r=0,x=i;for(var b=0;b<11;b++){r=(r<<1)|(x&1);x>>=1}rev[i]=r}
+  var c2=new Float64Array(M/2),s2=new Float64Array(M/2);for(i=0;i<M/2;i++){c2[i]=Math.cos(-2*Math.PI*i/M);s2[i]=Math.sin(-2*Math.PI*i/M)}
+  var cN=new Float64Array(NFFT),sN=new Float64Array(NFFT);for(i=0;i<NFFT;i++){cN[i]=Math.cos(-2*Math.PI*i/NFFT);sN[i]=Math.sin(-2*Math.PI*i/NFFT)}
+  var win=new Float64Array(NFFT);for(i=0;i<NFFT;i++)win[i]=0.5-0.5*Math.cos(2*Math.PI*i/NFFT);
+  var fr=[new Float64Array(M),new Float64Array(M),new Float64Array(M)],fi=[new Float64Array(M),new Float64Array(M),new Float64Array(M)];
+  function fft2048(re,im){
+    for(var i=0;i<M;i++){var j=rev[i];if(j>i){var t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+    for(var len=2;len<=M;len<<=1){var half=len>>1,step=M/len;
+      for(var i2=0;i2<M;i2+=len){for(var k=0;k<half;k++){var wr=c2[k*step],wi=s2[k*step],a=i2+k,b2=a+half,xr=re[b2]*wr-im[b2]*wi,xi=re[b2]*wi+im[b2]*wr;re[b2]=re[a]-xr;im[b2]=im[a]-xi;re[a]+=xr;im[a]+=xi}}}}
+  function fft6144(xr,xi,or_,oi){
+    for(var r=0;r<3;r++){var a=fr[r],b=fi[r];for(var n=0;n<M;n++){a[n]=xr[3*n+r];b[n]=xi[3*n+r]}fft2048(a,b)}
+    for(var k=0;k<NFFT;k++){var m=k&(M-1),sr=fr[0][m],si=fi[0][m],w=k,wr=cN[w],wi=sN[w];
+      sr+=fr[1][m]*wr-fi[1][m]*wi;si+=fr[1][m]*wi+fi[1][m]*wr;w=(2*k)%NFFT;wr=cN[w];wi=sN[w];
+      sr+=fr[2][m]*wr-fi[2][m]*wi;si+=fr[2][m]*wi+fi[2][m]*wr;or_[k]=sr;oi[k]=si}}
+  var tr=new Float64Array(NFFT),ti=new Float64Array(NFFT),orr=new Float64Array(NFFT),oii=new Float64Array(NFFT);
+  function stft(x,re,im){var L=x.length,T=1+Math.floor(L/HOP);
+    for(var t=0;t<T&&t<DIMT;t++){var st=t*HOP-TRIM;
+      for(var n=0;n<NFFT;n++){var idx=st+n;if(idx<0)idx=-idx;if(idx>=L)idx=2*(L-1)-idx;if(idx<0)idx=0;tr[n]=x[idx]*win[n];ti[n]=0}
+      fft6144(tr,ti,orr,oii);for(var f=0;f<DIMF;f++){re[f*DIMT+t]=orr[f];im[f*DIMT+t]=oii[f]}}}
+  var wsum=new Float64Array(CHUNK+2*TRIM),acc=new Float64Array(CHUNK+2*TRIM);
+  function istft(re,im,out){acc.fill(0);wsum.fill(0);
+    for(var t=0;t<DIMT;t++){
+      for(var k=0;k<BINS;k++){var a=0,b=0;if(k<DIMF){a=re[k*DIMT+t];b=im[k*DIMT+t]}tr[k]=a;ti[k]=-b;if(k>0&&k<NFFT/2){tr[NFFT-k]=a;ti[NFFT-k]=b}}
+      fft6144(tr,ti,orr,oii);var st=t*HOP;
+      for(var n=0;n<NFFT;n++){var v=orr[n]/NFFT*win[n],idx=st+n;if(idx<acc.length){acc[idx]+=v;wsum[idx]+=win[n]*win[n]}}}
+    for(var i=0;i<CHUNK;i++){var w=wsum[i+TRIM];out[i]=w>1e-8?acc[i+TRIM]/w:0}}
+  /* L,R = សំឡេងដើម (44100) · oL,oR = លទ្ធផល (ភ្លេងអម = ដើម − សំឡេងមនុស្ស) · need(a,b) = ចង្វាក់នេះត្រូវកាត់ឬទេ */
+  async function run(L,R,n,oL,oR,runModel,need,onProg){
+    var nch=Math.ceil(n/GEN),S=DIMF*DIMT,re0=new Float32Array(S),im0=new Float32Array(S),re1=new Float32Array(S),im1=new Float32Array(S),cl=new Float32Array(CHUNK),cr=new Float32Array(CHUNK),o=new Float32Array(CHUNK),inp=new Float32Array(4*S),done=0;
+    for(var c=0;c<nch;c++){
+      var off=c*GEN,end=Math.min(n,off+GEN),i;
+      if(!need(off,end)){for(i=off;i<end;i++){oL[i]=L[i];oR[i]=R[i]}if(onProg)await onProg(c+1,nch,false,done);continue}
+      var base=off-TRIM;
+      for(i=0;i<CHUNK;i++){var k=base+i;if(k>=0&&k<n){cl[i]=L[k];cr[i]=R[k]}else{cl[i]=0;cr[i]=0}}
+      re0.fill(0);im0.fill(0);re1.fill(0);im1.fill(0);stft(cl,re0,im0);stft(cr,re1,im1);
+      inp.set(re0,0);inp.set(im0,S);inp.set(re1,2*S);inp.set(im1,3*S);
+      var res=await runModel(inp);
+      istft(res.subarray(0,S),res.subarray(S,2*S),o);for(i=0;i<end-off;i++)oL[off+i]=L[off+i]-o[TRIM+i]*COMP;
+      istft(res.subarray(2*S,3*S),res.subarray(3*S,4*S),o);for(i=0;i<end-off;i++)oR[off+i]=R[off+i]-o[TRIM+i]*COMP;
+      done++;if(onProg)await onProg(c+1,nch,true,done)}
+  }
+  return {run:run,SR:SR,GEN:GEN,DIMF:DIMF,DIMT:DIMT};
+})();
+function zsUvrDB(){return new Promise(function(ok,no){var r=indexedDB.open("zsf_uvr",1);r.onupgradeneeded=function(){r.result.createObjectStore("m")};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
+async function zsUvrGet(){try{var d=await zsUvrDB();return await new Promise(function(ok){var q=d.transaction("m").objectStore("m").get("model");q.onsuccess=function(){ok(q.result||null)};q.onerror=function(){ok(null)}})}catch(e){return null}}
+async function zsUvrPut(buf){var d=await zsUvrDB();return new Promise(function(ok,no){var t=d.transaction("m","readwrite");t.objectStore("m").put(buf,"model");t.oncomplete=function(){ok()};t.onerror=function(){no(t.error)}})}
+function zsUvrScript(urls){return new Promise(function(ok,no){var i=0;(function nx(){if(i>=urls.length)return no(new Error("ទាញ TensorFlow Lite មិនបាន (ពិនិត្យអ៊ីនធឺណិត)"));var s=document.createElement("script");s.src=urls[i++];s.onload=function(){ok()};s.onerror=function(){s.remove();nx()};document.head.appendChild(s)})()})}
+var __uvrLibP=null;
+function zsUvrLibs(){if(window.tflite&&window.tf&&window.__uvrLibOk)return Promise.resolve();
+  if(__uvrLibP)return __uvrLibP;
+  __uvrLibP=(async function(){
+    var V="0.0.1-alpha.10";
+    await zsUvrScript(["https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js","https://unpkg.com/@tensorflow/tfjs@4.22.0/dist/tf.min.js"]);
+    await zsUvrScript(["https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite@"+V+"/dist/tf-tflite.min.js","https://unpkg.com/@tensorflow/tfjs-tflite@"+V+"/dist/tf-tflite.min.js"]);
+    window.tflite.setWasmPath("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-tflite@"+V+"/dist/");
+    try{await window.tf.setBackend("cpu")}catch(e){}
+    window.__uvrLibOk=true})();
+  __uvrLibP.catch(function(){__uvrLibP=null});
+  return __uvrLibP}
+var __uvrModel=null;
+async function makeBgmUVR(prog){
+  prog(2,"🧠 កំពុងរៀបចំ UVR AI...");
+  var mb=await zsUvrGet();
+  if(!mb||mb.byteLength<1e7)throw new Error("មិនទាន់មានម៉ូឌែល UVR — សូមជ្រើសឯកសារ .tflite ជាមុន");
+  if(file.size>4e8)throw new Error("ឯកសារធំពេកសម្រាប់ UVR");
+  prog(4,"🧠 កំពុងទាញ TensorFlow Lite (លើកដំបូងតែម្តង)...");
+  await zsUvrLibs();
+  if(!__uvrModel){prog(8,"🧠 កំពុងបើកម៉ូឌែល UVR...");__uvrModel=await window.tflite.loadTFLiteModel(mb)}
+  var model=__uvrModel;
+  prog(10,"🧠 កំពុងអានសំឡេងវីដេអូ...");
+  var ctx=new(window.AudioContext||window.webkitAudioContext)({sampleRate:44100});
+  var ab=await ctx.decodeAudioData(await file.arrayBuffer());
+  if(ab.duration>1500){try{ctx.close()}catch(e){}throw new Error("វីដេអូវែងជាង 25 នាទី — UVR ប្រើ RAM ច្រើនពេក")}
+  var n=ab.length,L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L;
+  var ob=ctx.createBuffer(2,n,ab.sampleRate),oL=ob.getChannelData(0),oR=ob.getChannelData(1);
+  var Z=[];try{(cues||[]).forEach(function(q){if(String(q.t||"").replace(/\[[1-4]\]/g,"").trim())Z.push([q.s-1.0,q.e+1.0])})}catch(e){}
+  var all=false;try{all=localStorage.getItem("zsf_uvr_all")==="1"}catch(e){}
+  var need=(all||!Z.length)?function(){return true}:function(a,b){var sa=a/ab.sampleRate,sb=b/ab.sampleRate;for(var i=0;i<Z.length;i++)if(Z[i][0]<sb&&Z[i][1]>sa)return true;return false};
+  var runModel=async function(inp){
+    var t=window.tf.tensor(inp,[1,4,ZSUVR.DIMF,ZSUVR.DIMT]),out=model.predict(t);
+    if(Array.isArray(out))out=out[0];else if(out&&!out.data&&typeof out==="object")out=Object.values(out)[0];
+    var d=await out.data();try{t.dispose();out.dispose()}catch(e){}return new Float32Array(d)};
+  var t0=performance.now(),firstDone=false;
+  await ZSUVR.run(L,R,n,oL,oR,runModel,need,async function(c,nch,did,done){
+    if(window.__zsfStop)throw window.__zsfStopErr();
+    var dt=(performance.now()-t0)/1000;
+    if(did&&!firstDone){firstDone=true;if(dt>150)throw new Error("ទូរស័ព្ទយឺតពេកសម្រាប់ UVR (បំណែកទី 1 ចំណាយ "+Math.round(dt)+" វិនាទី)")}
+    var rem=done>0?Math.round(dt/done*(nch-c)):0;
+    prog(12+c/nch*84,"🧠 UVR AI កំពុងកាត់សំឡេងតួអង្គ "+c+"/"+nch+(rem?" • នៅសល់ ~"+rem+"វិ":""));
+    await new Promise(function(r){setTimeout(r,0)})});
+  ob.__zsDv=true;bgmBuf=ob;window.__bgmAutoBuf=ob;window.__bgmFile=file;window.__uvrSec=Math.round((performance.now()-t0)/1000);
+  prog(100,"✅ ភ្លេងអមរួចរាល់ (UVR AI • "+window.__uvrSec+" វិនាទី)");
+  return ob}
+async function makeBgm(prog){var r;window.__bgmNativeErr="";window.__uvrFail=false;
+ if(zsUvrSel()){try{r=await makeBgmUVR(prog);window.__bgmMethod="UVR-AI";window.__bgmMode="cut";return r}
+  catch(e){if(window.__zsfStop||(e&&e.fatal))throw e;console.warn("UVR",e);window.__uvrFail=true;window.__bgmNativeErr=String(e&&e.message||e);
+   try{showToast("⚠ UVR មិនបាន ("+String(e&&e.message||e).slice(0,90)+") — ប្រើវិធីទី 1 ជំនួស",false)}catch(_){}
+   try{prog(3,"🎶 ប្តូរទៅវិធីទី 1...")}catch(_){}}}
+ try{r=await makeBgmFF(prog);window.__bgmMethod="APK-Filter"}catch(e){console.warn("makeBgmFF",e);try{prog(3,"🎶 ប្តូរទៅ Filter ធម្មតា...")}catch(_){}r=zsfBgmGate()?await makeBgmGateJS(prog):await makeBgmJS(prog);window.__bgmMethod="Filter"}window.__bgmMode=zsfBgmGate()?"gate":"cut";return r}
+(function(){var sel=document.getElementById("bgmEngine"),sub=document.getElementById("uvrSub"),st=document.getElementById("uvrSt"),fi=document.getElementById("uvrFile");if(!sel)return;
+ function ui(){var u=false;try{u=localStorage.getItem("zsf_bgm_engine")==="uvr"}catch(e){}
+  sel.value=u?"uvr":"std";sub.style.display=u?"block":"none";var mc=document.getElementById("bgmModeCard");if(mc)mc.style.display=u?"none":"";
+  if(u){st.textContent="⏳ កំពុងពិនិត្យម៉ូឌែល...";zsUvrGet().then(function(m){
+   st.innerHTML=(m&&m.byteLength>1e7)?"✅ ម៉ូឌែលរួចរាល់ ("+(m.byteLength/1048576).toFixed(1)+" MB) — នឹងកាត់ពេលចុច «បង្កើត / លុបសំឡេងច្រៀង» ឬ 1-Click<br>ត្រូវការអ៊ីនធឺណិតលើកដំបូង (ទាញ TensorFlow Lite) • កាត់តែចន្លោះតួអង្គនិយាយ":"❌ មិនទាន់មានម៉ូឌែល — ចុចប៊ូតុងខាងលើ រួចជ្រើស UVR-MDX-NET-Voc_FT.fp16acc.tflite<br>បើមិនជ្រើស ប្រព័ន្ធនឹងប្រើវិធីទី 1 ដោយស្វ័យប្រវត្តិ"})}}
+ function reset(){window.__uvrFail=false;if(bgmBuf&&bgmBuf===window.__bgmAutoBuf){bgmBuf=null;window.__bgmAutoBuf=null;window.__bgmFile=null}}
+ sel.onchange=function(){try{localStorage.setItem("zsf_bgm_engine",sel.value)}catch(e){}reset();ui();try{showToast(sel.value==="uvr"?"✅ វិធីទី 2 · Isolate BGM (UVR AI)":"✅ វិធីទី 1 · វិធីបច្ចុប្បន្ន",true)}catch(e){}};
+ fi.onchange=async function(){var f=fi.files&&fi.files[0];if(!f)return;st.textContent="⏳ កំពុងរក្សាទុកម៉ូឌែល...";
+  try{var b=await f.arrayBuffer(),u=new Uint8Array(b,4,4),tag=String.fromCharCode(u[0],u[1],u[2],u[3]);
+   if(tag!=="TFL3"||b.byteLength<1e7){st.textContent="❌ ឯកសារនេះមិនមែនម៉ូឌែល .tflite ត្រឹមត្រូវទេ";return}
+   await zsUvrPut(b);__uvrModel=null;reset();ui();try{showToast("✅ រក្សាទុកម៉ូឌែល UVR រួចរាល់",true)}catch(e){}}
+  catch(e){st.textContent="❌ រក្សាទុកមិនបាន៖ "+(e&&e.message||e)}fi.value=""};
+ ui()})();
 async function makeBgmGateJS(prog){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(file.size>4e8)throw new Error("ឯកសារធំពេក");try{prog(10,"🎶 កំពុងអានសំឡេងដើម...")}catch(_){}
  var ab=await AC.decodeAudioData(await file.arrayBuffer());bgmBuf=ab;window.__bgmAutoBuf=ab;window.__bgmFile=file;try{prog(100,"✅ ភ្លេងអមរួចរាល់")}catch(_){}return ab}
 async function makeBgmFF(prog){
@@ -9627,7 +9745,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.5.67";
+  var EMB="28.5.68";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
