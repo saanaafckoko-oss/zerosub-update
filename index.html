@@ -1451,9 +1451,17 @@ const __ttsH={};const __ttsBusy={};let __ttsRR=0;
 function ttsList(){let a=[];try{a=(localStorage.getItem("zsf_tts_urls")||"").split(/[\s,]+/).filter(u=>/^https:\/\/\S+$/.test(u))}catch(e){}
  a=[TTS_URL].concat(ZSF_TTS_EXTRA,a);return [...new Set(a.map(u=>u.replace(/\/+$/,"")))].slice(0,12)}
 const __ttsLat={};
+/* V28.6.02: Server នីមួយៗមានកំណត់ការងារផ្ទាល់ខ្លួន — Server ណាមមាញឹក បន្ថយតែវា */
+const __ttsCap={},__ttsHit={},ZSF_SRVMAX=8;
+function ttsCapOf(u){return Math.floor(__ttsCap[u]||ZSF_SRVMAX)}
+function ttsFree(u){return !(__ttsH[u]&&__ttsH[u].until>Date.now())&&(__ttsBusy[u]||0)<ttsCapOf(u)}
+async function ttsWaitFree(){for(;;){const L=ttsList(),now=Date.now();if(L.some(ttsFree))return;
+ if(L.every(u=>__ttsH[u]&&__ttsH[u].until>now)&&L.some(u=>(__ttsBusy[u]||0)<1))return;
+ await new Promise(r=>setTimeout(r,80+Math.random()*120))}}
 function ttsPick(){const L=ttsList(),now=Date.now();let ok=L.filter(u=>!(__ttsH[u]&&__ttsH[u].until>now));
  if(!ok.length)ok=[L.slice().sort((a,b)=>((__ttsH[a]||{}).until||0)-((__ttsH[b]||{}).until||0))[0]];
  /* V27.8.25 : ជ្រើស Server តាម (ចំនួនការងារកំពុងធ្វើ+1) × ល្បឿនឆ្លើយពិត → Server លឿនទទួលការងារច្រើនជាង */
+ {const fr=ok.filter(u=>(__ttsBusy[u]||0)<ttsCapOf(u));if(fr.length)ok=fr}
  const kn=ok.map(u=>__ttsLat[u]||0).filter(x=>x>0).sort((a,b)=>a-b),med=kn.length?kn[kn.length>>1]:1500,sc=u=>((__ttsBusy[u]||0)+1)*(__ttsLat[u]||med);
  const mb=Math.min.apply(null,ok.map(sc)),c=ok.filter(u=>sc(u)<=mb*1.0001);return c[(__ttsRR++)%c.length]}
 /* V27.8.25 : ពិនិត្យ TTS Server ទាំងអស់ស្របគ្នា (ពាក្យខ្លី) មុនអាន → Server ស្លាប់/យឺតត្រូវដកចេញពីការអាននេះ */
@@ -1467,8 +1475,8 @@ async function zsfTtsWarm(){
    ttsGood(u);__ttsLat[u]=performance.now()-t0}
   catch(e){ttsBad(u,0)}
   finally{clearTimeout(tm)}}))}
-function ttsBad(u,st){const h=__ttsH[u]=__ttsH[u]||{fail:0,until:0};h.fail++;h.until=Date.now()+(st===429?Math.min(60000,15000*h.fail):Math.min(600000,60000*h.fail*(st===403?2:1)))}
-function ttsGood(u){if(__ttsH[u]){__ttsH[u].fail=0;__ttsH[u].until=0}}
+function ttsBad(u,st){const h=__ttsH[u]=__ttsH[u]||{fail:0,until:0};if(st===429){const n=Date.now();if(n-(__ttsHit[u]||0)<1500)return;__ttsHit[u]=n;__ttsCap[u]=Math.max(1,(__ttsCap[u]||ZSF_SRVMAX)/2)}h.fail++;h.until=Date.now()+(st===429?Math.min(60000,15000*h.fail):Math.min(600000,60000*h.fail*(st===403?2:1)))}
+function ttsGood(u){if(__ttsCap[u])__ttsCap[u]=Math.min(ZSF_SRVMAX,__ttsCap[u]+1/Math.floor(__ttsCap[u]));if(__ttsH[u]){__ttsH[u].fail=0;__ttsH[u].until=0}}
 (function(){const t=document.getElementById("ttsUrls");if(!t)return;try{t.value=localStorage.getItem("zsf_tts_urls")||""}catch(e){}
  const inf=document.getElementById("ttsUrlsInfo"),upd=()=>{if(inf)inf.textContent="TTS Server សរុប ៖ "+ttsList().length};
  t.addEventListener("input",()=>{try{localStorage.setItem("zsf_tts_urls",t.value)}catch(e){}upd()});upd()})();let ttsAudio=null;
@@ -2278,7 +2286,7 @@ function stretchRaw(raw,tempo){
  __stLock=job.catch(()=>{});return job}
 /* ===== v21 : TTS លឿន + ច្បាស់ ៖ retry, cache (មិនបង្កើតឃ្លាដដែលពីរដង), កាត់ស្ងាត់ដើម/ចុង, WSOLA ក្នុង JS (មិនរង់ចាំ FFmpeg) ===== */
 const TTS_CONC=6,TTS_TRIES=3,__ttsCache=new Map(),__sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function __zsfC(k,ms){if(k==="r429"){const __n=Date.now();if(__n-(window.__zsfLast429||0)>1500)window.__zsfParCap=Math.max(1,Math.ceil((window.__zsfParCap||1)*.7));window.__zsfLast429=__n}else if(k==="ok"&&window.__zsfParTgt&&(window.__zsfParCap||1)<window.__zsfParTgt&&Date.now()-(window.__zsfLast429||0)>1500)window.__zsfParCap=Math.min(window.__zsfParTgt,(window.__zsfParCap||1)+2); /* PERF: 429 → បន្ថយពាក់កណ្តាល ហើយស្តារវិញ (មិនជាប់ ១ រហូត) */
+function __zsfC(k,ms){
  const R=window.__zsfReq=window.__zsfReq||{ok:0,r429:0,to:0,err:0,ms:0};R[k]=(R[k]||0)+1;if(ms)R.ms+=ms}
 async function ttsRaw(text,slot,speed,pitch){
  try{if(/[0-9\uFF10-\uFF19\u17E0-\u17E9\[\]\uFF3B\uFF3D\u3010\u3011]/.test(text)){const __c=zsfTtsText(text);if(__c)text=__c}}catch(_){} /* V28.3.10 */
@@ -2286,6 +2294,7 @@ async function ttsRaw(text,slot,speed,pitch){
  const TT=Math.min(10,Math.max(TTS_TRIES,ttsList().length+1)+4); /* V28.1.0: ព្យាយាមច្រើនជាងមុន មុនបោះបង់ឃ្លា */
  let __sameUrl=null; /* 429/502/503/504 -> retry same request on same server */
  for(let n=0;n<TT;n++){
+  await ttsWaitFree();
   const url=__sameUrl||ttsPick(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),n?15000:8000),__t0=performance.now();__ttsBusy[url]=(__ttsBusy[url]||0)+1;
   try{
    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice,rate:speed,pitch}),signal:ac.signal});
@@ -6389,12 +6398,36 @@ var prep=function(g){return (async function(){try{
         return {idxs:idxs,wav:wav,lines:lines,fr:fr};
       }catch(e){console.warn("prep failed",e);return null;}})();};
     /* V28.5.48: ម៉ូដែល Gemini ទាំងអស់ធ្វើការស្របគ្នា (lane = ម៉ូដែល + Key ផ្ទាល់ខ្លួន) · កង់ទាញពីជួរតែមួយ · lane ណាចប់មុនទៅយកកង់បន្ទាប់ ឬកង់ដែល lane ផ្សេងបរាជ័យ រហូតចប់ 100% */
+    /* V28.6.04: Key ភាគច្រើនស្តាប់ · Key ២ (ចុងក្រោយ) ពិនិត្យឃ្លាសង្ស័យស្របពេលគ្នា */
+    var __chk={},why={},rechecked=0,changed=0,__zsfResolvedLow={},__rcEnd=false;
+    var __mkRefs=function(){try{var __rf=[],__rl={};lowIds.forEach(function(id){__rl[id]=1});
+      [1,2].forEach(function(g){srtBlocks.map(function(b){var m=TAG_RE.exec(b.text||""),t=times(b),d=t.e-t.s,h=0;if(!m||+m[1]!==g||__rl[String(b.id)]||d<1200||d>6000)return null;h=f0Of(A,t.s,t.e)||0;if(g===1?!(h>=70&&150>=h):!(h>=190&&450>=h))return null;return {t:t,d:d}}).filter(Boolean).sort(function(x,y){return y.d-x.d}).slice(0,2).forEach(function(x){__rf.push({text:"REFERENCE VOICE SAMPLE of a "+(g===1?"MALE":"FEMALE")+" speaker from the same video. It is only for comparison: do not classify it and do not count its time."});__rf.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,Math.max(0,x.t.s/1000-A.offset),x.t.e/1000-A.offset))}})})});
+      return __rf.length?[{text:"The FIRST audio above is the clip whose subtitle lines you must classify."}].concat(__rf):null;
+    }catch(e){console.warn("refs",e);return null}};
+    var __recheck=async function(W,wl,wv,wf,kl,refs){
+            try{
+              var cx="RE-CHECK PASS: some lines in this clip may have the WRONG GENDER. Listen very carefully to every line, judge only from the voice you hear, and compare with the reference voice samples. Known voices: "+profText(profile),ids=new Set(wl.map(function(l){return l.id})),ks=(kl&&kl.length)?kl:keys(),pr=buildPrompt(wl,cx,!!wf.length),wi=W.a;
+              var ask=function(m,k){var tm,call;window.__zsfRefParts=refs;try{call=callGemini(pr,wv,ks[k%ks.length],m,wf,false)}finally{window.__zsfRefParts=null}return Promise.race([call,new Promise(function(_,rj){tm=setTimeout(function(){rj(new Error("timeout"))},70000)})]).then(function(x){clearTimeout(tm);return parseTags(x,ids)}).catch(function(){clearTimeout(tm);return null})};
+              var R=(await Promise.all([ask("gemini-3.8-flash",wi),ask("gemini-3.7-flash",wi+1)])).filter(Boolean);
+              if(!R.length)R=[await classifyChunk(wl,cx,wv,wf)];
+              if(__rcEnd||!R[0])return;
+              W.t.forEach(function(i){__chk[i]=1;var id=String(srtBlocks[i].id),m0=TAG_RE.exec(srtBlocks[i].text||""),old=m0?+m0[1]:0;rechecked++;
+                var v=R.map(function(r){return {t:r.map[id],hi:!(r.low&&r.low[id])}}).filter(function(x){return typeof x.t==="number"});
+                var pick=0;
+                if(v.length>=2&&v[0].t===v[1].t)pick=v[0].t;
+                else if(v.length>=2){if(v.some(function(x){return x.hi&&x.t===old}))pick=old}
+                else if(v.length===1&&v[0].hi)pick=v[0].t;
+                if(pick){if(old!==pick){srtBlocks[i].text=applyTag(srtBlocks[i].text,pick);changed++;why[i]=(why[i]||"")+">"+pick}__zsfResolvedLow[id]=1}
+                else if(lowIds.indexOf(id)<0)lowIds.push(id);
+              });
+            }catch(e){console.warn("recheck failed",e);}
+    };
     var inflight=[],prepChain=Promise.resolve();
     var __sl=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
     var __LM=["gemini-3.8-flash","gemini-3.7-flash","gemini-3.6-flash","gemini-3.5-flash","gemini-3-flash-preview","gemini-2.5-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-2.5-flash-lite"];
     try{var __sel=(typeof selections!=="undefined"&&selections.geminiModel)||"";if(__sel&&!/pro/i.test(__sel)&&__LM.indexOf(__sel)<0)__LM.unshift(__sel)}catch(e){}
-    var __ks=keys(),lanes=[];
-    if(__ks.length){var __nL=Math.min(12,Math.max(__LM.length,Math.min(__ks.length,10)));for(var __li=0;__li<__nL;__li++)lanes.push({id:__li,model:__LM[__li%__LM.length],key:__ks[__li%__ks.length],dead:false,n:0})}
+    var __all=keys(),__nChk=__all.length>=5?2:(__all.length>=3?1:0),__ks=__all.slice(0,__all.length-__nChk),__ckKeys=__all.slice(__all.length-__nChk),lanes=[];
+    if(__ks.length){var __hv=__LM.filter(function(m){return !/lite/i.test(m)}),__lt=__LM.filter(function(m){return /lite/i.test(m)}),__nH=Math.max(__hv.length,Math.min(__ks.length,10));for(var __li=0;__li<__nH+__lt.length;__li++)lanes.push({id:__li,model:__li<__nH?__hv[__li%__hv.length]:__lt[__li-__nH],key:__ks[__li%__ks.length],dead:false,n:0})}
     var __chunks=groups.map(function(_,g){return {g:g,att:0,tried:{},busy:false,done:false,got:{},pp:null}});
     var __getP=function(c){if(!c.pp){c.pp=(prepChain=prepChain.then(function(){return prep(c.g)}))}return c.pp};
     var __alive=function(){return lanes.filter(function(l){return !l.dead}).length};
@@ -6438,15 +6471,41 @@ var prep=function(g){return (async function(){try{
         }
       }
     };
+    var __susp=function(i){var m=TAG_RE.exec(srtBlocks[i].text||"");if(!m)return false;if(+m[1]>=3||lowIds.indexOf(String(srtBlocks[i].id))>=0||incMap[String(srtBlocks[i].id)])return true;
+      var t=times(srtBlocks[i]),h=f0Of(A,t.s,t.e)||0,g=(+m[1])%2;if((g===1&&h>=210&&450>=h)||(g===0&&h>=70&&130>=h))return true;
+      if(i>0&&i<srtBlocks.length-1){var a=TAG_RE.exec(srtBlocks[i-1].text||""),b=TAG_RE.exec(srtBlocks[i+1].text||"");if(a&&b&&(+a[1])%2===(+b[1])%2&&(+a[1])%2!==g&&t.s-times(srtBlocks[i-1]).e<3000&&times(srtBlocks[i+1]).s-t.e<3000)return true}
+      return false};
+    var __mainDone=false,__live=async function(){
+      if(!__ckKeys.length)return;var seen={},queue=[],run=[],n=0;
+      while(!window.__zsfTagAbort){
+        __chunks.forEach(function(c){if(c.done&&!seen[c.g]){seen[c.g]=1;groups[c.g].forEach(function(i){queue.push(i)})}});
+        var refs=queue.length?__mkRefs():null,both=refs&&/ MALE /.test(JSON.stringify(refs.map(function(r){return r.text||""})))&&/ FEMALE /.test(JSON.stringify(refs.map(function(r){return r.text||""})));
+        if(both){var sus=queue.filter(__susp).sort(function(a,b){return a-b});queue=[];var wins=[];
+          sus.forEach(function(i){var a0=Math.max(0,i-2),b0=Math.min(srtBlocks.length-1,i+2),L=wins[wins.length-1];if(L&&a0<=L.b+1&&b0-L.a<24){L.b=b0;L.t.push(i)}else wins.push({a:a0,b:b0,t:[i]})});
+          for(var w=0;w<wins.length&&!__mainDone&&!window.__zsfTagAbort;w++){
+            while(run.filter(function(r){return !r.done}).length>=__ckKeys.length&&!__mainDone)await __sl(200);
+            if(__mainDone)break;
+            try{var W=wins[w],widx=[];for(var z=W.a;z<=W.b;z++)widx.push(z);
+              var c0=Math.max(0,times(srtBlocks[widx[0]]).s-PAD*1000),c1=times(srtBlocks[widx[widx.length-1]]).e,wv=b64(sliceWav(A.ab,A.info,Math.max(0,c0/1000-A.offset),(c1/1000+PAD)-A.offset));
+              var wl=widx.map(function(i){var b=srtBlocks[i],t=times(b);return {id:String(b.id),t:fmtT(t.s-c0)+" --> "+fmtT(t.e-c0),text:String(b.text||"").replace(/\[[1-4]\]\s*/g,""),f0:f0Of(A,t.s,t.e)}});
+              var wf=await (prepChain=prepChain.then(async function(){try{if(!V)V=await openVideo(f);return V?await grabFramesFor(V,widx,c0,2):[]}catch(_){return []}}));
+              if(__mainDone)break;
+              (function(rec,W,wl,wv,wf){run.push(rec);__recheck(W,wl,wv,wf,[__ckKeys[n%__ckKeys.length],__ckKeys[(n+1)%__ckKeys.length]],refs).then(function(){rec.done=true},function(){rec.done=true})})({done:false},W,wl,wv,wf);n++;
+            }catch(e){console.warn("live check",e)}
+          }
+        }
+        if(__mainDone)break;await __sl(300);
+      }
+      var tm;await Promise.race([(async function(){while(run.some(function(r){return !r.done}))await __sl(200)})(),new Promise(function(r){tm=setTimeout(r,75000)})]);clearTimeout(tm);
+    };
+    var __liveP=__live().catch(function(e){console.warn("live check",e)});
     lanes.forEach(function(L){var rec={done:false,p:null};rec.p=laneRun(L).then(function(){rec.done=true});inflight.push(rec)});
     var __poll;await Promise.race([Promise.all(inflight.map(function(r){return r.p})),new Promise(function(r){__poll=setInterval(function(){if(window.__zsfTagAbort||__chunks.every(function(x){return x.done}))r()},500)})]);clearInterval(__poll);
+    __mainDone=true;await __liveP;
     __chunks.forEach(function(c){if(!c.done){c.done=true;failed+=groups[c.g].filter(function(i){return !c.got[String(srtBlocks[i].id)]}).length}});
     try{window.__zsfLanes=lanes.map(function(l){return l.model+":"+l.n+(l.dead?"(off)":"")}).join(", ")}catch(e){}
     /* V28.5.52: សំឡេងគំរូ ប្រុស/ស្រី ពីវីដេអូដដែល សម្រាប់ជុំស្តាប់ឡើងវិញ */
-    try{var __rf=[],__rl={};lowIds.forEach(function(id){__rl[id]=1});
-      [1,2].forEach(function(g){srtBlocks.map(function(b){var m=TAG_RE.exec(b.text||""),t=times(b),d=t.e-t.s,h=0;if(!m||+m[1]!==g||__rl[String(b.id)]||d<1200||d>6000)return null;h=f0Of(A,t.s,t.e)||0;if(g===1?!(h>=70&&150>=h):!(h>=190&&450>=h))return null;return {t:t,d:d}}).filter(Boolean).sort(function(x,y){return y.d-x.d}).slice(0,2).forEach(function(x){__rf.push({text:"REFERENCE VOICE SAMPLE of a "+(g===1?"MALE":"FEMALE")+" speaker from the same video. It is only for comparison: do not classify it and do not count its time."});__rf.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,Math.max(0,x.t.s/1000-A.offset),x.t.e/1000-A.offset))}})})});
-      window.__zsfRefParts=__rf.length?[{text:"The FIRST audio above is the clip whose subtitle lines you must classify."}].concat(__rf):null;
-    }catch(e){console.warn("refs",e);window.__zsfRefParts=null}
+    window.__zsfRefParts=__mkRefs();
     
     /* V27.6.1: rescue pass - retry ONLY lines still untagged, small audio-only groups. */
     try{
@@ -6474,9 +6533,9 @@ var prep=function(g){return (async function(){try{
     }
     try{toastS("⏱ ចាប់សំឡេង [1]-[4] ចំណាយ "+Math.round((Date.now()-__tTag0)/1000)+" វិនាទី",true)}catch(_){}
 
-    var rechecked=0,changed=0,__zsfResolvedLow={};prog("🎭 កំពុងផ្ទៀងផ្ទាត់បន្ទាត់មិនច្បាស់ដោយស្តាប់ឡើងវិញ...",86);
+    prog("🎭 កំពុងផ្ទៀងផ្ទាត់បន្ទាត់មិនច្បាស់ដោយស្តាប់ឡើងវិញ...",86);
     try{
-      var sus={},why={};var mark=function(i,w,l){if(!(sus[i]>=w))sus[i]=w;why[i]=(why[i]||"")+l};lowIds.forEach(function(id){if(idxById[id]!==undefined)mark(idxById[id],3,"L")});Object.keys(incMap).forEach(function(id){if(idxById[id]!==undefined)mark(idxById[id],incMap[id]===2?4:1,incMap[id]===2?"M":"S")});
+      var sus={};var mark=function(i,w,l){if(!(sus[i]>=w))sus[i]=w;why[i]=(why[i]||"")+l};lowIds.forEach(function(id){if(idxById[id]!==undefined)mark(idxById[id],3,"L")});Object.keys(incMap).forEach(function(id){if(idxById[id]!==undefined)mark(idxById[id],incMap[id]===2?4:1,incMap[id]===2?"M":"S")});
       var gOf=function(i){var m=TAG_RE.exec(srtBlocks[i].text||"");return m?(+m[1])%2:-1;};
       for(var q=1;q<srtBlocks.length-1;q++){
         var gp=gOf(q-1),gc=gOf(q),gn=gOf(q+1);
@@ -6489,10 +6548,10 @@ var prep=function(g){return (async function(){try{
       /* Pitch is deliberately excluded from gender arbitration; it is not reliable enough to flip a speaker label. */
       /* V28.5.55: ភេទផ្ទុយពីកម្ពស់សំឡេងច្បាស់ៗ → ត្រូវស្តាប់ឡើងវិញ (មិនប្តូរដោយ pitch ទេ) */
       srtBlocks.forEach(function(b,i){var m=TAG_RE.exec(b.text||"");if(!m)return;var t=times(b),h=f0Of(A,t.s,t.e)||0,g=(+m[1])%2;if((g===1&&h>=210&&450>=h)||(g===0&&h>=70&&130>=h))mark(i,5,"P")});
-      var sl=Object.keys(sus).map(Number).sort(function(a,b){return (sus[b]-sus[a])||(a-b)}).slice(0,64).sort(function(a,b){return a-b}),wins=[];
+      var sl=Object.keys(sus).map(Number).filter(function(i){return !__chk[i]}).sort(function(a,b){return (sus[b]-sus[a])||(a-b)}).slice(0,64).sort(function(a,b){return a-b}),wins=[];
       sl.forEach(function(i){var a0=Math.max(0,i-2),b0=Math.min(srtBlocks.length-1,i+2),L=wins[wins.length-1];
         if(L&&a0<=L.b+1){L.b=Math.max(L.b,b0);L.t.push(i);}else wins.push({a:a0,b:b0,t:[i]});});
-      var rcIn=[],RC=4,__rcT=Date.now(),__rcEnd=false;if(!V&&wins.length){try{V=await openVideo(f)}catch(_){V=null}}
+      var rcIn=[],RC=Math.max(4,Math.min(8,keys().length*2)),__rcT=Date.now();if(!V&&wins.length){try{V=await openVideo(f)}catch(_){V=null}}
       for(var w=0;w<(__fastMode?0:wins.length);w++){
         var W=wins[w],widx=[];for(var z=W.a;z<=W.b;z++)widx.push(z);
         if(widx.length>40)continue;
@@ -6501,29 +6560,9 @@ var prep=function(g){return (async function(){try{
         var wv=b64(sliceWav(A.ab,A.info,Math.max(0,c0/1000-A.offset),(c1/1000+PAD)-A.offset));
         var wl=widx.map(function(i){var b=srtBlocks[i],t=times(b);return {id:String(b.id),t:fmtT(t.s-c0)+" --> "+fmtT(t.e-c0),text:String(b.text||"").replace(/\[[1-4]\]\s*/g,""),f0:f0Of(A,t.s,t.e)};});
         var wf=[];if(V){try{wf=await grabFramesFor(V,widx,c0,2);}catch(_){wf=[];}}
-        (function(W,wl,wv,wf){
-          var rec={done:false,p:null};
-          rec.p=(async function(){
-            try{
-              var cx="RE-CHECK PASS: some lines in this clip may have the WRONG GENDER. Listen very carefully to every line, judge only from the voice you hear, and compare with the reference voice samples. Known voices: "+profText(profile),ids=new Set(wl.map(function(l){return l.id})),ks=keys(),pr=buildPrompt(wl,cx,!!wf.length),wi=W.a;
-              var ask=function(m,k){var tm;return Promise.race([callGemini(pr,wv,ks[k%ks.length],m,wf,false),new Promise(function(_,rj){tm=setTimeout(function(){rj(new Error("timeout"))},70000)})]).then(function(x){clearTimeout(tm);return parseTags(x,ids)}).catch(function(){clearTimeout(tm);return null})};
-              var R=(await Promise.all([ask("gemini-3.8-flash",wi),ask("gemini-3.7-flash",wi+1)])).filter(Boolean);
-              if(!R.length)R=[await classifyChunk(wl,cx,wv,wf)];
-              if(__rcEnd)return;
-              W.t.forEach(function(i){var id=String(srtBlocks[i].id),m0=TAG_RE.exec(srtBlocks[i].text||""),old=m0?+m0[1]:0;rechecked++;
-                var v=R.map(function(r){return {t:r.map[id],hi:!(r.low&&r.low[id])}}).filter(function(x){return typeof x.t==="number"});
-                var pick=0;
-                if(v.length>=2&&v[0].t===v[1].t)pick=v[0].t;
-                else if(v.length>=2){if(v.some(function(x){return x.hi&&x.t===old}))pick=old}
-                else if(v.length===1&&v[0].hi)pick=v[0].t;
-                if(pick){if(old!==pick){srtBlocks[i].text=applyTag(srtBlocks[i].text,pick);changed++;why[i]=(why[i]||"")+">"+pick}__zsfResolvedLow[id]=1}
-                else if(lowIds.indexOf(id)<0)lowIds.push(id);
-              });
-            }catch(e){console.warn("recheck failed",e);}
-            rec.done=true;
-          })();
+        var rec={done:false,p:null};
+        rec.p=__recheck(W,wl,wv,wf,keys(),window.__zsfRefParts).then((function(r){return function(){r.done=true}})(rec));
           rcIn.push(rec);
-        })(W,wl,wv,wf);
         while(rcIn.filter(function(r){return !r.done}).length>=RC){await Promise.race(rcIn.filter(function(r){return !r.done}).map(function(r){return r.p}));}
       }
       var __rcTm;await Promise.race([Promise.all(rcIn.map(function(r){return r.p})),new Promise(function(r){__rcTm=setTimeout(r,Math.max(1000,150000-(Date.now()-__rcT)))})]);clearTimeout(__rcTm);__rcEnd=true;
@@ -9627,7 +9666,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.6.01";
+  var EMB="28.6.04";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
