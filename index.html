@@ -2286,7 +2286,7 @@ async function ttsRaw(text,slot,speed,pitch){
  const TT=Math.min(10,Math.max(TTS_TRIES,ttsList().length+1)+4); /* V28.1.0: ព្យាយាមច្រើនជាងមុន មុនបោះបង់ឃ្លា */
  let __sameUrl=null; /* 429/502/503/504 -> retry same request on same server */
  for(let n=0;n<TT;n++){
-  const url=__sameUrl||ttsPick(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000),__t0=performance.now();__ttsBusy[url]=(__ttsBusy[url]||0)+1;
+  const url=__sameUrl||ttsPick(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),n?15000:8000),__t0=performance.now();__ttsBusy[url]=(__ttsBusy[url]||0)+1;
   try{
    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice,rate:speed,pitch}),signal:ac.signal});
    if(!r.ok){let m="";try{m=(await r.json()).error}catch(e){}const er=new Error(m||("HTTP "+r.status));er.status=r.status;throw er}
@@ -2452,8 +2452,8 @@ async function zsfDubFitV53(text,slot,p,slotD,room){
  /* V28.5.54: ឃ្លាវែង — បើត្រូវលឿនលើស ×1.25 ប្រើចន្លោះស្ងាត់មុនឃ្លាបន្ទាប់សិន ទើបបន្ថែមល្បឿន (អតិបរមា ×1.4) */
  {const nat=buf.duration*cur/base;if(!zsfExactOn()&&room>mouth&&nat/mouth>SOFT)slotD=Math.min(room,Math.max(mouth,nat/SOFT))}
  /* ទាយលឿនលើសត្រូវការ → ថយវិញ */
- if(cur>base*1.03&&slotD*.88>buf.duration){ /* លឿនលើស */const t=Math.max(base,cur*buf.duration/(slotD*.98));try{buf=await get(t);cur=t}catch(e){}}
- if(buf.duration>slotD*1.03){const t=Math.min(MAX,cur*buf.duration/(slotD*.98));if(t>cur*1.03){try{buf=await get(t);cur=t}catch(e){}}}
+ if(cur>base*1.03&&slotD*.8>buf.duration){ /* លឿនលើស */const t=Math.max(base,cur*buf.duration/(slotD*.98));try{buf=await get(t);cur=t}catch(e){}}
+ if(buf.duration>slotD*(zsfFitOn()?1.08:1.03)){const t=Math.min(MAX,cur*buf.duration/(slotD*.98));if(t>cur*1.03){try{buf=await get(t);cur=t}catch(e){}}}
  const pre=buf;let forced=1;
  if(zsfFitOn()&&buf.duration>slotD*1.02){const need=Math.min(buf.duration/(slotD*.98),Math.max(1,ALL/Math.max(cur,1)));if(need>1.01){try{buf=wsolaStretch(buf,need);forced=need}catch(e){}}}
  return{buf,boost:cur*forced>base+.01,tt:cur*forced,pre,fx:forced}}
@@ -2561,9 +2561,9 @@ async function buildDub(btn){
    done++;{let eta="";if(done>=6){const sc=(Date.now()-T0d)/done*(J2.length-done)/1000;eta=" • នៅសល់ ~"+(sc>=90?Math.round(sc/60)+" នាទី":Math.max(1,Math.round(sc))+" វិនាទី")}zsfTdSet(btn,`🎙 កំពុងបង្កើតសំឡេងខ្មែរ `,done,J2.length,eta)}
   }
  }
- {let PAR=28;try{const v=parseInt(localStorage.getItem("zsf_tts_par"));if(v>=1&&v<=32)PAR=v}catch(_){}
+ {let PAR=40;try{const v=parseInt(localStorage.getItem("zsf_tts_par"));if(v>=1&&v<=48)PAR=v}catch(_){}
   const healthy=ttsList().filter(u=>!(__ttsH[u]&&__ttsH[u].until>Date.now())).length;
-  window.__zsfParCap=Math.max(1,Math.min(PAR,Math.max(1,healthy*6),J2.length));window.__zsfParTgt=window.__zsfParCap;window.__zsfLast429=0;
+  window.__zsfParCap=Math.max(1,Math.min(PAR,Math.max(1,healthy*8),J2.length));window.__zsfParTgt=window.__zsfParCap;window.__zsfLast429=0;
   await Promise.all(Array.from({length:window.__zsfParCap},(_,k)=>wk(k)))}const __m2=Date.now();
  /* V27.8.19: ឃ្លាណាបរាជ័យ → ព្យាយាមម្តងទៀតរហូតដល់ ៥ ជុំ (តិចៗម្តង រង់ចាំរវាងជុំ) មិនរំលងចោលទេ */
  /* V27.8.19: ឃ្លាក្នុង SRT ដែលមិនបានចូលជាការងារអាន (អត្ថបទទទេបន្ទាប់ពីសម្អាត) → អានពីអត្ថបទដើម (ដកតែ tag) */
@@ -9627,7 +9627,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.6.0";
+  var EMB="28.6.01";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
