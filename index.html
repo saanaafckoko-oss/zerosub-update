@@ -1,4 +1,5 @@
 ><!DOCTYPE html>
+<!-- V28.6.05 : ចែកប្រុស/ស្រីលឿនជាងមុន — (១) សំឡេងផ្ញើ Gemini 8kHz (ឯកសារតូចពាក់កណ្តាល) (២) ឃ្លាដែលម៉ាស៊ីនប្រាកដខ្លាំង ដាក់ស្លាកភ្លាម មិនផ្ញើ Gemini · ត្រួតពិនិត្យគំរូ ១/៤ · បើខុស >15% → Gemini ស្តាប់គ្រប់ឃ្លា (៣) hybrid ២ ជុំ (ជំនួស ៣) · បិទ: zsf_fast_tag=0 / zsf_tag_sr8=0 -->
 <!-- V28.5.31 : សំឡេងឌុប — retry 429/502/503/504 = សំណើដដែល Server ដដែល អតិបរមា 3ដង រង់ចាំ 3–5វិ · អានស្របគ្នាដូចកំណែចាស់ (PAR 28) · ជុំព្យាយាមឃ្លាបរាជ័យ 3ជុំ ម្តងមួយឃ្លា · LOG បន្ថែមបន្ទាត់ពិនិត្យ (យឺត/វែង/ជាន់/Sample rate/បរាជ័យ) -->
 <!-- V28.5.16 : Gemini ចាត់ថ្នាក់តែ ប្រុស [1] / ស្រី [2] ប៉ុណ្ណោះ — សំឡេងគិតក្នុងចិត្តអានជាសំឡេងប្រុស/ស្រីធម្មតាតាមភេទ (លែងមាន [3]/[4]) -->
 <!-- V28.5.12 : អានសំឡេងស្របគ្នាច្រើនជាងមុន (PAR 20, ×4 ក្នុង Server, ឡើងវិញលឿន 3s) · បន្ថែមម៉ូឌែល Gemini 3.8/3.7/3.5 Flash, 3.1 Pro, 2.5 Pro/Flash/Flash-Lite -->
@@ -5141,6 +5142,18 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     w(36,"data");dv.setUint32(40,n,true);new Uint8Array(out,44).set(new Uint8Array(ab,info.data.off+a*ba,n));
     return new Uint8Array(out);
   }
+  /* V28.6.05: សំឡេងផ្ញើ Gemini ត្រឹម 8kHz (ឯកសារតូចពាក់កណ្តាល · សំឡេងត្រូវបាន lowpass 4kHz រួចហើយ ដូច្នេះមិនបាត់បង់ព័ត៌មាន) — បិទ: localStorage zsf_tag_sr8=0 */
+  function sliceWavX(ab,info,t0,t1){
+    try{
+      var f=info.fmt;
+      if(localStorage.getItem("zsf_tag_sr8")==="0"||!f||f.bits!==16||(f.ch||1)!==1||f.sr!==16000)return sliceWav(ab,info,t0,t1);
+      var w=sliceWav(ab,info,t0,t1),n=(w.length-44)>>1,m=n>>1,out=new Uint8Array(44+m*2),dv=new DataView(out.buffer),src=new DataView(w.buffer,w.byteOffset,w.byteLength),i;
+      function wr(o,t){for(var k=0;k<t.length;k++)dv.setUint8(o+k,t.charCodeAt(k));}
+      wr(0,"RIFF");dv.setUint32(4,36+m*2,true);wr(8,"WAVE");wr(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,8000,true);dv.setUint32(28,16000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);wr(36,"data");dv.setUint32(40,m*2,true);
+      for(i=0;i<m;i++){var a=src.getInt16(44+i*4,true),b=src.getInt16(46+i*4,true);dv.setInt16(44+i*2,(a+b)>>1,true)}
+      return out;
+    }catch(e){return sliceWav(ab,info,t0,t1)}
+  }
   function b64(u8){var s="",st=0x8000;for(var i=0;i<u8.length;i+=st)s+=String.fromCharCode.apply(null,u8.subarray(i,i+st));return btoa(s);}
   /* v11.7: វាស់កម្រិតសំឡេង (pitch, Hz) ក្នុងកម្មវិធី — ជាភស្តុតាងជំនួយប្រុស/ស្រី (0 = វាស់មិនបាន) */
   function f0Of(A,t0ms,t1ms){
@@ -5621,7 +5634,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       var a=Math.max(0,q.s),b=Math.min(dur,q.s+Math.min(3.5,q.e-q.s));
       if(b-a<0.8)return;
       parts.push({text:"REFERENCE "+q.name+" voice example (verified):"});
-      parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,a,b))}});
+      parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWavX(A.ab,A.info,a,b))}});
     });
     items.forEach(function(q){
       var len=q.e-q.s,pad=Math.max(0.4,Math.min(1.2,(cs-len)/2)),a=Math.max(0,q.s-pad),b=Math.min(dur,q.e+pad);
@@ -5685,7 +5698,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       var a=Math.max(0,q.s),b=Math.min(dur,q.s+Math.min(3.5,q.e-q.s));
       if(b-a<0.8)return;
       parts.push({text:"REFERENCE "+q.name+" voice example (verified):"});
-      parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,a,b))}});
+      parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWavX(A.ab,A.info,a,b))}});
     });
     items.forEach(function(q){
       var a=Math.max(0,q.s-1),b=Math.min(dur,q.e+1);q.a=a;
@@ -6207,7 +6220,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     try{var oc=JSON.parse(localStorage.getItem(CK)||"{}");rows.forEach(function(r){var g=oc[r.ms.s+"_"+r.ms.e];if(r.flag&&(g>=1&&g<=4)){r.tag=g;r.src="cache"}})}catch(_){}
     var save=function(){try{var o={};rows.forEach(function(r){if(r.flag&&r.src==="gemini")o[r.ms.s+"_"+r.ms.e]=r.tag});var old={};try{old=JSON.parse(localStorage.getItem(CK)||"{}")}catch(_){}Object.keys(o).forEach(function(k){old[k]=o[k]});localStorage.setItem(CK,JSON.stringify(old))}catch(_){}};
     var pend=function(){return rows.filter(function(r){return r.flag&&!r.tag})};
-    var gem=0,voted=0,err=null,total=pend().length,RD=[{B:12,ctx:3},{B:6,ctx:6},{B:2,ctx:10,force:true}];
+    var gem=0,voted=0,err=null,total=pend().length,RD=[{B:12,ctx:3},{B:2,ctx:10,force:true}]; /* V28.6.05: ២ ជុំ (ជុំកណ្តាលដកចេញ) */
     if(total){
       var ks=keys();
       if(!ks.length){err=new Error("គ្មាន Gemini API Key")}
@@ -6375,6 +6388,34 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       return;
     }
     var __pitchTagged=0,__pitchSet={},__fastMode=false;
+    /* V28.6.05: ឃ្លាដែលម៉ាស៊ីនប្រាកដខ្លាំងខ្លាំង (ពិន្ទុ + pitch ស្របគ្នា) ដាក់ស្លាកភ្លាម មិនផ្ញើ Gemini · ផ្ញើ Gemini ត្រួតពិនិត្យ ~១/៤ · បើខុស >15% → Gemini ស្តាប់គ្រប់ឃ្លាឡើងវិញ (កូដរួចហើយ) · បិទ: localStorage zsf_fast_tag=0 */
+    try{
+      if(!window.__zsfTagFullOnce&&gxNum("zsf_fast_tag",1)===1&&!gxThAll()&&srtBlocks.length>=24&&A&&A.info&&A.info.fmt&&A.info.fmt.bits===16){
+        var __off=Number(A.offset)||0,__stg=gxStrong()+0.9,__cd=[],__q,__nm=0,__nf=0;
+        prog("🎭 កំពុងវាស់សំឡេងក្នុងម៉ាស៊ីន (ឃ្លាច្បាស់មិនបាច់ផ្ញើ Gemini)...",6);
+        for(__q=0;__q<srtBlocks.length;__q++){
+          var __b=srtBlocks[__q],__t=times(__b);
+          if(__t.e-__t.s>=1200&&!gxThHint(__b.text)){
+            var __R=gxFeat(A,__t.s/1000-__off,__t.e/1000-__off);
+            if(__R.v&&__R.n>=Math.max(18,gxMinN())){
+              var __sc=gxScore(__R.v),__g=__sc<0?1:2;
+              if(Math.abs(__sc)>=__stg&&(__g===1?(__R.f>0&&__R.f<=145):(__R.f>=190))){__cd.push({i:__q,g:__g});if(__g===1)__nm++;else __nf++}
+            }
+          }
+          if(__q%10===9){await new Promise(function(r){setTimeout(r,0)});if(window.__zsfTagAbort)break}
+        }
+        /* ត្រូវមានទាំងប្រុស និងស្រី ហើយគ្រប់គ្រាន់ — បើមិនដូច្នេះ ប្រើ Gemini ទាំងអស់ដូចមុន */
+        if(!window.__zsfTagAbort&&__cd.length>=24&&__nm>=6&&__nf>=6&&__cd.length>=srtBlocks.length*0.25){
+          __cd.forEach(function(c,k){
+            srtBlocks[c.i].text=applyTag(srtBlocks[c.i].text,c.g);
+            __pitchSet[c.i]=1;__pitchTagged++;
+            if(k%4===3)__sample[c.i]=c.g-1;
+          });
+          __fastMode=true;
+          toastS("⚡ ម៉ាស៊ីនប្រាកដ "+__pitchTagged+"/"+srtBlocks.length+" ឃ្លា (ប្រុស "+__nm+" · ស្រី "+__nf+") — Gemini ស្តាប់តែឃ្លាដែលនៅសល់ + ត្រួតពិនិត្យគំរូ",true);
+        }
+      }
+    }catch(e){console.warn("fast pre-tag failed",e);__pitchSet={};__pitchTagged=0;__fastMode=false;__sample={}}
     /* V27.5.5: Gemini must hear every subtitle. No pitch pre-tags and no fast-mode line skipping. */
     prog("🎭 ចាប់ផ្តើមវិភាគសំឡេង និងរូបភាពដោយ Gemini...",8);var __sample={},__smpN=0,__smpBad=0;
     var V=null,__useFr=false;try{if(localStorage.getItem("zsf_tag_frames")==="1")__useFr=true}catch(_){}try{V=__useFr?await openVideo(f):null;}catch(_){V=null;}
@@ -6391,7 +6432,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     srtBlocks.forEach(function(b,i){idxById[String(b.id)]=i;});
 var prep=function(g){return (async function(){try{
         var idxs=groups[g],t0s=times(srtBlocks[idxs[0]]).s,t1e=times(srtBlocks[idxs[idxs.length-1]]).e,clipMs=Math.max(0,t0s-PAD*1000);
-        var wav=b64(sliceWav(A.ab,A.info,Math.max(0,clipMs/1000-A.offset),(t1e/1000+PAD)-A.offset));
+        var wav=b64(sliceWavX(A.ab,A.info,Math.max(0,clipMs/1000-A.offset),(t1e/1000+PAD)-A.offset));
         var lines=idxs.map(function(i){var b=srtBlocks[i],t=times(b);return {id:String(b.id),t:fmtT(t.s-clipMs)+" --> "+fmtT(t.e-clipMs),text:String(b.text||"").replace(/\[[1-4]\]\s*/g,""),f0:f0Of(A,t.s,t.e)};});
         var fr=[];
         if(V){try{fr=await grabFramesFor(V,idxs,clipMs);}catch(_){fr=[];}if(!fr.length){V=null;closeVideo();}}
