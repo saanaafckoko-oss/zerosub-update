@@ -1,4 +1,6 @@
 ><!DOCTYPE html>
+<!-- V28.6.18 : ចែកតួ — lite ចូលជួយតាំងពីបរាជ័យលើកដំបូង · ធ្វើស្ទួនក្រុមជាប់ក្រោយ ១០ វិនាទី (ពី ៣០) -->
+<!-- V28.6.17 : ចែកតួ — បន្ថែមនាឡិកា ⏱ + ភាគរយ + សារ "Gemini ជាប់រវល់" ជាខ្មែរ -->
 <!-- V28.6.16 : សំឡេងអាន — ល្បឿនអតិបរមារក្សា 1.3 ដដែល (មិនបង្កើនទេ) · push .35→.12 តែប៉ុណ្ណោះ · បិទការកាត់ឃ្លាជុំទី២ ដោយ Gemini (zsf_shorten=1 ដើម្បីបើក) -->
 <!-- V28.6.14 : ចែកប្រុស/ស្រី — លំនាំដើមថ្មី: សំឡេង 16kHz (zsf_tag_sr8=1 ដើម្បីត្រឡប់ 8kHz) · បើករូបភាពវីដេអូ (zsf_tag_frames=0 ដើម្បីបិទ) · បិទ fast pre-tag (zsf_fast_tag=1 ដើម្បីបើក) -->
 <!-- V28.6.09 : ជួសជុល ចែកតួ (Step 2) គាំងត្រង់ ~42% — (១) ឆែកតួបន្ថែម (Key ពិនិត្យ) មិនគណនា pitch ដដែលៗរាល់ ០.៣ វិ ហើយមិនបើកវីដេអូរូបភាពទៀត (បង្កើតភាពយឺត/គាំង) (២) ជួរកត់ត្រាការរង់ចាំ: ប្រើពេលជាប់ ៥ នាទីដោយគ្មានវឌ្ឍនភាពពិតប្រាកដ → ឈប់ ហើយបន្តដោយលទ្ធផលដែលមាន (៣) បង្ហាញមូលហេតុពិតនៅលើរបារ (កូតា/យឺត/Key) (៤) រៀបចំសំឡេងមានពេលកំណត់ ៩០ វិ · បិទ ៖ zsf_tag_stall=វិនាទី -->
@@ -5111,7 +5113,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     k=k.filter(Boolean);if(!k.length){try{if(typeof window.zsfKF==="function")k=window.zsfKF([])}catch(_){}}return k;}
   function fmtT(ms){ms=Math.max(0,Math.round(ms));var m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000),x=ms%1000;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+String(x).padStart(3,"0");}
   function times(b){var p=String(b.time||"").split("-->");return {s:srtToMs((p[0]||"").trim()),e:srtToMs((p[1]||p[0]||"").trim())};}
-  function prog(t,p){try{var __np=Math.max(window.__zsfTagPct||0,Math.min(99,Math.round(p||0)));if(__np>(window.__zsfTagPct||0)||!window.__zsfTagLast||/^🎭 (CNN|ម៉ូដែល CNN)/.test(String(t||"")))window.__zsfTagLast=Date.now()}catch(_){}try{p=Math.max(window.__zsfTagPct||0,Math.min(99,Math.round(p||0)));window.__zsfTagPct=p;setProgress(p,t)}catch(_){}}
+  function prog(t,p){try{var __np=Math.max(window.__zsfTagPct||0,Math.min(99,Math.round(p||0)));if(__np>(window.__zsfTagPct||0)||!window.__zsfTagLast||/^🎭 (CNN|ម៉ូដែល CNN)/.test(String(t||"")))window.__zsfTagLast=Date.now()}catch(_){}try{p=Math.max(window.__zsfTagPct||0,Math.min(99,Math.round(p||0)));window.__zsfTagPct=p;window.__zsfTagMsg=String(t||"");setProgress(p,String(t||"")+((window.__zsfTagOn&&window.zsfTagSuffix)?window.zsfTagSuffix(p):""))}catch(_){}}
 
   async function getAudio(f){
     if(cache.has(f))return cache.get(f);
@@ -6521,10 +6523,10 @@ var prep=function(g){return (async function(){try{
     var __pick=function(L){var maxAtt=Math.max(6,lanes.length*2);
       for(var i=0;i<__chunks.length;i++){var c=__chunks[i];if(c.done||c.busy)continue;
         if(c.att>=maxAtt){c.done=true;failed+=groups[c.g].length;continue}
-        if(/lite/i.test(L.model)&&lanes.some(function(l){return !l.dead&&!/lite/i.test(l.model)&&!c.tried[l.id]}))continue; /* V28.5.50: ម៉ូដែល lite ជាបម្រុងប៉ុណ្ណោះ */
+        if(/lite/i.test(L.model)&&c.att<1&&lanes.some(function(l){return !l.dead&&!/lite/i.test(l.model)&&!c.tried[l.id]}))continue; /* V28.5.50: ម៉ូដែល lite ជាបម្រុងប៉ុណ្ណោះ */
         if(!c.tried[L.id]||lanes.every(function(l){return l.dead||c.tried[l.id]}))return c}
       /* V28.5.52: ក្រុមណាជាប់លើស ៣០ វិនាទី ម៉ូដែលទំនេរជួយធ្វើស្ទួន អ្នកណារួចមុនយកមុន */
-      if(!/lite/i.test(L.model))for(var j=0;j<__chunks.length;j++){var h=__chunks[j];if(!h.done&&h.busy&&!h.hedge&&!h.tried[L.id]&&Date.now()-h.t0>30000){h.hedge=1;return h}}
+      if(!/lite/i.test(L.model))for(var j=0;j<__chunks.length;j++){var h=__chunks[j];if(!h.done&&h.busy&&!h.hedge&&!h.tried[L.id]&&Date.now()-h.t0>10000){h.hedge=1;return h}}
       return null};
     var laneRun=async function(L){
       while(!window.__zsfTagAbort&&!L.dead){
@@ -6551,7 +6553,7 @@ var prep=function(g){return (async function(){try{
         }catch(e){
           if(c.done)continue;c.busy=false;c.att++;c.tried[L.id]=1;
           var st=e&&e.status,msg=String((e&&e.message)||e);window.__zsfTagErr=msg.slice(0,140);
-          console.warn("lane "+L.model+" failed",e);try{prog("🎭 ក្រុម "+(c.g+1)+"/"+groups.length+" បរាជ័យ ("+L.model+"): "+msg.slice(0,60)+" → សាកម្តងទៀត",10+Math.round(75*cgDone/Math.max(1,groups.length)))}catch(_){}
+          console.warn("lane "+L.model+" failed",e);try{prog("🎭 ក្រុម "+(c.g+1)+"/"+groups.length+" បរាជ័យ ("+L.model+"): "+((st===503||/high demand|overloaded|unavailable/i.test(msg))?"Gemini ជាប់រវល់ (503)":(st===429?"Gemini កូតាពេញ (429)":msg.slice(0,60)))+" → ប្តូរម៉ូដែល/សាកម្តងទៀត",10+Math.round(75*cgDone/Math.max(1,groups.length)))}catch(_){}
           if(st===404||st===401||st===403||(st===400&&/api key|invalid|expired/i.test(msg))){L.dead=true}
           else if(st===429){await __sl(25000)}
           else{await __sl(2500)}
@@ -6667,6 +6669,13 @@ var prep=function(g){return (async function(){try{
     try{if(failed&&window.__zsfTagErr)showToast("Gemini: "+window.__zsfTagErr,false)}catch(_){}if(done>0&&failed===0)lastKey=key;
     toastS("🎭 Gemini ចាត់ថ្នាក់បាន "+done+" បន្ទាត់ "+((window.__zsfTagUncertain||[]).length?("(លេខសង្ស័យ៖ "+window.__zsfTagUncertain.slice(0,20).join(", ")+") "):"")+"• ត្រូវពិនិត្យបន្ថែម "+(window.__zsfTagUncertain||[]).length+" បន្ទាត់"+(rechecked?(" • ស្តាប់ផ្ទៀងផ្ទាត់ "+rechecked+" • កែ "+changed):""),!(failed||(window.__zsfTagUncertain||[]).length));
   };
+  /* V28.6.17: នាឡិកា ⏱ + ភាគរយ ក្នុងជំហាន "ចែកតួ" (ធ្វើបច្ចុប្បន្នភាពរាល់ ១ វិនាទី) */
+  window.zsfTagSuffix=function(p){var s=Math.max(0,Math.round((Date.now()-(window.__zsfTagT0||Date.now()))/1000)),m=Math.floor(s/60),r=s%60,x=" • ⏱ "+m+":"+(r<10?"0":"")+r+" • "+Math.round(p||0)+"%";var idle=Date.now()-(window.__zsfTagLast||Date.now());if(idle>45000)x+=" • ⏳ ជាប់រង់ចាំ Gemini "+Math.round(idle/1000)+"s (កំពុងប្តូរម៉ូដែលស្វ័យប្រវត្តិ)";return x};
+  (function(){var o=window.zsfAutoClassifyTags;if(typeof o!=="function"||o.__zsfW)return;
+    var w=async function(){var top=!window.__zsfTagDepth;window.__zsfTagDepth=(window.__zsfTagDepth||0)+1;var iv=0;
+      if(top){window.__zsfTagT0=Date.now();window.__zsfTagMsg="";window.__zsfTagOn=1;iv=setInterval(function(){try{if(window.__zsfTagOn){var p=window.__zsfTagPct||0;setProgress(p,(window.__zsfTagMsg||"🎭 កំពុងចែកតួ...")+window.zsfTagSuffix(p))}}catch(_){}},1000)}
+      try{return await o.apply(this,arguments)}finally{window.__zsfTagDepth=Math.max(0,(window.__zsfTagDepth||1)-1);if(top){window.__zsfTagOn=0;clearInterval(iv)}}};
+    w.__zsfW=1;window.zsfAutoClassifyTags=w})();
 })();
 
 /* ######## E. UI wiring ######## */
@@ -9753,7 +9762,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.6.16";
+  var EMB="28.6.18";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
