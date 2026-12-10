@@ -6314,6 +6314,48 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     window.__gxEnd=0;var left=pend().length;
     return {rows:rows,local:local,gem:gem,voted:voted,left:left,total:total,err:err,aborted:!!window.__zsfTagAbort,guess:guess,guessIds:guessIds,vt:vt,mixN:__mixN};
   }
+  /* V28.6.10: native speaker clustering + one Gemini request */
+  async function zsfNativeTag(){
+    var N=window.ZSNative;if(!N||typeof N.analyzeSpeakers!=="function")return false;
+    var sec=function(t){var p=String(t).trim().replace(",",".").split(":");return p[0]*3600+p[1]*60+(+p[2])};
+    var list=srtBlocks.map(function(b){var t=b.time.split("-->");return [sec(t[0]),sec(t[1])]});
+    var cb="zsSpk"+Date.now();
+    var R=await new Promise(function(res){
+      var last=Date.now(),iv=setInterval(function(){if(window.__zsfTagAbort||Date.now()-last>90000)done(null)},1000);
+      function done(r){clearInterval(iv);delete window[cb];delete window[cb+"_p"];res(r)}
+      window[cb]=done;
+      window[cb+"_p"]=function(o){last=window.__zsfTagLast=Date.now();prog("🎭 កំពុងវិភាគសំឡេងតួ...",Math.min(85,o.p))};
+      try{N.analyzeSpeakers(JSON.stringify(list),cb)}catch(e){done(null)}
+    });
+    if(!R||!R.ok||R.cues.length!==srtBlocks.length)return false;
+    var G={},T={},ks=keys(),ok=false;
+    if(ks.length){
+      var prompt="The audio holds short clips separated by silence. Clip ids and time ranges (seconds): "+R.clips.map(function(c){return c.id+"="+c.s.toFixed(1)+"-"+c.e.toFixed(1)}).join(", ")+". Clips with the same id are the same speaker. Give the gender of each id by LISTENING.\nThen read the dialogue below and list the line numbers that are INNER THOUGHT (silent monologue, not said aloud). [ECHO] is only a weak acoustic hint; the context must support it.\n"+srtBlocks.map(function(b,i){return (i+1)+(R.cues[i].echo?" [ECHO] ":" ")+String(b.text).replace(/\[[1-4]\]\s*/g,"")}).join("\n")+'\nReply ONLY JSON: {"g":{"c0":"m","q5":"f"},"t":[3,8]}';
+      var M=["gemini-3.8-flash","gemini-3.5-flash","gemini-2.5-flash"],beat=setInterval(function(){window.__zsfTagLast=Date.now()},5000),n=0;
+      try{
+        prog("🎭 AI កំពុងស្តាប់សំឡេងតំណាង...",90);
+        for(var i=0;i<ks.length&&!ok&&n<6;i++)for(var j=0;j<M.length&&!ok&&n<6;j++){
+          if(window.__zsfTagAbort)return true;n++;
+          try{var x=await Promise.race([callGemini(prompt,R.wav,ks[i],M[j],null,true),new Promise(function(_,no){setTimeout(function(){no(new Error("timeout"))},45000)})]);
+            var o=JSON.parse(String(x).match(/\{[\s\S]*\}/)[0]);G=o.g||{};(o.t||[]).forEach(function(v){T[v]=1});ok=true}catch(e){console.warn("speaker gender",e)}
+        }
+      }finally{clearInterval(beat)}
+    }
+    var F={};R.cues.forEach(function(c){if(c.f0)(F[c.c]=F[c.c]||[]).push(c.f0)});
+    var m=0,f=0,th=0;
+    R.cues.forEach(function(c,i){
+      var g=G["q"+i]||G["c"+c.c];
+      if(!g){var a=(F[c.c]||[]).slice().sort(function(p,q){return p-q});g=(c.f0&&c.conf<0.5?c.f0:a[a.length>>1]||c.f0)>165?"f":"m"}
+      var fem=/^f/i.test(g),tag=(fem?2:1)+(T[i+1]?2:0);
+      srtBlocks[i].text=applyTag(srtBlocks[i].text,tag);
+      if(fem)f++;else m++;if(tag>2)th++;
+    });
+    window.__zsfTagUncertain=[];
+    try{renderEditor();saveData()}catch(_){}
+    toastS("🎭 ចែកតួរួច • ប្រុស "+m+" • ស្រី "+f+" • គិតក្នុងចិត្ត "+th+(ok?"":" • ⚠ ប៉ាន់ស្មានតាមសំឡេង (AI មិនឆ្លើយ)"),true);
+    return true;
+  }
+
   window.zsfAutoClassifyTags=async function(){
     if(!Array.isArray(srtBlocks)||!srtBlocks.length)return;
     var f=(window.__zsfMedia&&window.__zsfMedia.file)||null;
@@ -6321,6 +6363,8 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var key=(f.name||"")+"|"+f.size+"|"+srtBlocks.length;
     if(key===lastKey&&!window.__zsfForceTag)return;window.__zsfForceTag=false;  
     var __pitchOnly=false;
+    window.__zsfTagLast=Date.now();window.__zsfTagPct=0;
+    try{if(await zsfNativeTag()){lastKey=key;return}}catch(e){console.warn("native tagger",e)}
     if(!__pitchOnly&&!keys().length&&gxMode()==="gemini")return;
     var __tTag0=Date.now();window.__zsfTagErr="";if(!window.__zsfTagRetried)window.__zsfTagPct=0;
     prog("🎭 កំពុងរៀបចំសំឡេង សម្រាប់ចាប់ប្រុស/ស្រី...",1);
@@ -9710,7 +9754,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.6.09";
+  var EMB="28.6.10";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
