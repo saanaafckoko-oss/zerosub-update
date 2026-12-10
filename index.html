@@ -1,4 +1,6 @@
 ><!DOCTYPE html>
+<!-- V28.6.16 : សំឡេងអាន — ល្បឿនអតិបរមារក្សា 1.3 ដដែល (មិនបង្កើនទេ) · push .35→.12 តែប៉ុណ្ណោះ · បិទការកាត់ឃ្លាជុំទី២ ដោយ Gemini (zsf_shorten=1 ដើម្បីបើក) -->
+<!-- V28.6.14 : ចែកប្រុស/ស្រី — លំនាំដើមថ្មី: សំឡេង 16kHz (zsf_tag_sr8=1 ដើម្បីត្រឡប់ 8kHz) · បើករូបភាពវីដេអូ (zsf_tag_frames=0 ដើម្បីបិទ) · បិទ fast pre-tag (zsf_fast_tag=1 ដើម្បីបើក) -->
 <!-- V28.6.09 : ជួសជុល ចែកតួ (Step 2) គាំងត្រង់ ~42% — (១) ឆែកតួបន្ថែម (Key ពិនិត្យ) មិនគណនា pitch ដដែលៗរាល់ ០.៣ វិ ហើយមិនបើកវីដេអូរូបភាពទៀត (បង្កើតភាពយឺត/គាំង) (២) ជួរកត់ត្រាការរង់ចាំ: ប្រើពេលជាប់ ៥ នាទីដោយគ្មានវឌ្ឍនភាពពិតប្រាកដ → ឈប់ ហើយបន្តដោយលទ្ធផលដែលមាន (៣) បង្ហាញមូលហេតុពិតនៅលើរបារ (កូតា/យឺត/Key) (៤) រៀបចំសំឡេងមានពេលកំណត់ ៩០ វិ · បិទ ៖ zsf_tag_stall=វិនាទី -->
 <!-- V28.6.05 : ចែកប្រុស/ស្រីលឿនជាងមុន — (១) សំឡេងផ្ញើ Gemini 8kHz (ឯកសារតូចពាក់កណ្តាល) (២) ឃ្លាដែលម៉ាស៊ីនប្រាកដខ្លាំង ដាក់ស្លាកភ្លាម មិនផ្ញើ Gemini · ត្រួតពិនិត្យគំរូ ១/៤ · បើខុស >15% → Gemini ស្តាប់គ្រប់ឃ្លា (៣) hybrid ២ ជុំ (ជំនួស ៣) · បិទ: zsf_fast_tag=0 / zsf_tag_sr8=0 -->
 <!-- V28.5.31 : សំឡេងឌុប — retry 429/502/503/504 = សំណើដដែល Server ដដែល អតិបរមា 3ដង រង់ចាំ 3–5វិ · អានស្របគ្នាដូចកំណែចាស់ (PAR 28) · ជុំព្យាយាមឃ្លាបរាជ័យ 3ជុំ ម្តងមួយឃ្លា · LOG បន្ថែមបន្ទាត់ពិនិត្យ (យឺត/វែង/ជាន់/Sample rate/បរាជ័យ) -->
@@ -2394,7 +2396,7 @@ function tempoPlan(p,dur,slotD){
    Auto Speed  = បើវែងជាងពេលដែលមាន → បង្កើត TTS ម្តងទៀតលឿនជាងមុន (រហូត ៣ដង) ត្រឹម cap = min(base×(1+Auto%), 2.0)
    បន្ទាប់មក force-fit (WSOLA) រហូតដល់ ×1.8 សរុប ។ ពេលដាក់ចូលវីដេអូ ៖ រុញបានអតិបរមា 0.5s ហើយបន្តឹងមិនឱ្យជាន់ឃ្លាបន្ទាប់ */
 /* V28.5.49: ល្បឿនអតិបរមាទន់ជាងមុន (ពីមុន 1.8 / 2.0) — ឃ្លាវែងមិនត្រូវបង្ហាប់លើសពី ~1.4× ទេ ដើម្បីកុំឱ្យលឿន និងឮរ៉ែរ៉ែ · ឃ្លាដែលនៅតែវែង អាចចាប់ផ្តើមយឺតបន្តិច (push) ជំនួស */
-const ZSF_FITDEF={maxspeed:1.3,fmax:1.3,hardmax:1.3,push:.35,early:0,breath:.1};
+const ZSF_FITDEF={maxspeed:1.3,fmax:1.3,hardmax:1.3,push:.12,early:0,breath:.1};
 function zsfFit(k,d){try{const v=parseFloat(localStorage.getItem("zsf_tts_"+k));if(isFinite(v))return v}catch(e){}return (k in ZSF_FITDEF)?ZSF_FITDEF[k]:d}
 function zsfApk(){try{return localStorage.getItem("zsf_tts_apk")!=="0"}catch(e){return true}} /* V28.5.3: APK-style fit = generate once at base rate, measure, stretch only as needed (max zsf_tts_maxspeed), steal the silent gap */
 function zsfTdSet(btn,lab,done,total,eta){var s=window.__zsfTD;if(!s||s.total!==total||s.real>=s.total){if(s&&s.id)clearInterval(s.id);s=window.__zsfTD={shown:0,real:0,creep:0,total:total,id:0}}
@@ -5147,7 +5149,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   function sliceWavX(ab,info,t0,t1){
     try{
       var f=info.fmt;
-      if(localStorage.getItem("zsf_tag_sr8")==="0"||!f||f.bits!==16||(f.ch||1)!==1||f.sr!==16000)return sliceWav(ab,info,t0,t1);
+      if(localStorage.getItem("zsf_tag_sr8")!=="1"||!f||f.bits!==16||(f.ch||1)!==1||f.sr!==16000)return sliceWav(ab,info,t0,t1);
       var w=sliceWav(ab,info,t0,t1),n=(w.length-44)>>1,m=n>>1,out=new Uint8Array(44+m*2),dv=new DataView(out.buffer),src=new DataView(w.buffer,w.byteOffset,w.byteLength),i;
       function wr(o,t){for(var k=0;k<t.length;k++)dv.setUint8(o+k,t.charCodeAt(k));}
       wr(0,"RIFF");dv.setUint32(4,36+m*2,true);wr(8,"WAVE");wr(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,8000,true);dv.setUint32(28,16000,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);wr(36,"data");dv.setUint32(40,m*2,true);
@@ -6434,7 +6436,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     var __pitchTagged=0,__pitchSet={},__fastMode=false;
     /* V28.6.05: ឃ្លាដែលម៉ាស៊ីនប្រាកដខ្លាំងខ្លាំង (ពិន្ទុ + pitch ស្របគ្នា) ដាក់ស្លាកភ្លាម មិនផ្ញើ Gemini · ផ្ញើ Gemini ត្រួតពិនិត្យ ~១/៤ · បើខុស >15% → Gemini ស្តាប់គ្រប់ឃ្លាឡើងវិញ (កូដរួចហើយ) · បិទ: localStorage zsf_fast_tag=0 */
     try{
-      if(!window.__zsfTagFullOnce&&gxNum("zsf_fast_tag",1)===1&&!gxThAll()&&srtBlocks.length>=24&&A&&A.info&&A.info.fmt&&A.info.fmt.bits===16){
+      if(!window.__zsfTagFullOnce&&gxNum("zsf_fast_tag",0)===1&&!gxThAll()&&srtBlocks.length>=24&&A&&A.info&&A.info.fmt&&A.info.fmt.bits===16){
         var __off=Number(A.offset)||0,__stg=gxStrong()+0.9,__cd=[],__q,__nm=0,__nf=0;
         prog("🎭 កំពុងវាស់សំឡេងក្នុងម៉ាស៊ីន (ឃ្លាច្បាស់មិនបាច់ផ្ញើ Gemini)...",6);
         for(__q=0;__q<srtBlocks.length;__q++){
@@ -6462,7 +6464,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     }catch(e){console.warn("fast pre-tag failed",e);__pitchSet={};__pitchTagged=0;__fastMode=false;__sample={}}
     /* V27.5.5: Gemini must hear every subtitle. No pitch pre-tags and no fast-mode line skipping. */
     prog("🎭 ចាប់ផ្តើមវិភាគសំឡេង និងរូបភាពដោយ Gemini...",8);var __sample={},__smpN=0,__smpBad=0;
-    var V=null,__useFr=false;try{if(localStorage.getItem("zsf_tag_frames")==="1")__useFr=true}catch(_){}try{V=__useFr?await openVideo(f):null;}catch(_){V=null;}
+    var V=null,__useFr=false;try{if(localStorage.getItem("zsf_tag_frames")!=="0")__useFr=true}catch(_){}try{V=__useFr?await openVideo(f):null;}catch(_){V=null;}
     /* V27.6.0: 40 subtitle entries per Gemini batch; up to 2 time-separated compact frames per subtitle for lip-motion comparison. */
     var maxLines=40;
     var __chm=0;try{__chm=parseInt(localStorage.getItem("zsf_gem_chunks"),10)||0}catch(_){}
@@ -7676,7 +7678,7 @@ async function translateAll(){
    __gt.forEach(function(v,x){var j=__miss[x];if(v&&out[j]===null){v=String(v).replace(ZSF_TAGANY,"").trim();if(/^km/i.test(tv))v=zsfKhClean(v);if(v&&zsfTrOk(tv,plain(j),v)){out[j]=v;__pg.push([zk(j),v]);live(j)}}});
    if(__pg.length){try{zsfTrPutMany(__pg)}catch(_){}}}}}catch(eg){console.warn("google fallback",eg)}
    /* V28.3.10 : ពិនិត្យប្រវែងឃ្លា — ឃ្លាវែងលើសពេលមាត់ច្រើន → សុំ Gemini កាត់ខ្លីដោយរក្សាអត្ថន័យ (បិទ៖ localStorage zsf_shorten=0) */
-  try{if(!abort&&!isLocal&&/^km/i.test(tv)&&(function(){try{return localStorage.getItem("zsf_shorten")!=="0"}catch(_){return true}})()){
+  try{if(!abort&&!isLocal&&/^km/i.test(tv)&&(function(){try{return localStorage.getItem("zsf_shorten")==="1"}catch(_){return false}})()){
    var kl=function(t){return (String(t).match(/[\u1780-\u17D3]/g)||[]).length};
    var bad=[];for(var jb=0;jb<N;jb++){if(out[jb]){var db=Math.max(0.3,(+src[jb].e-+src[jb].s)||0.3),bd=Math.round(db*(typeof zsfFit==="function"?zsfFit("hint",18):18)),nb2=kl(out[jb]);if(nb2>bd*1.25&&nb2-bd>=8)bad.push({j:jb,bd:bd})}}
    if(bad.length){
@@ -9751,7 +9753,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.6.13";
+  var EMB="28.6.16";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
