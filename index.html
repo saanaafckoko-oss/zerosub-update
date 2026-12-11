@@ -7073,17 +7073,25 @@ function zsfSpeechRegions(pcm){
  for(f=0;f<nf;f++){if(e[f]>th){if(st<0)st=f;last=f}else if(st>=0&&f-last>8){reg.push([st*0.05,(last+1)*0.05]);st=-1}}
  if(st>=0)reg.push([st*0.05,(last+1)*0.05]);
  return reg.filter(function(r){return r[1]-r[0]>=0.6})}
-async function zsfGapFill(pcm,out,keys,prog){
+async function zsfGapFill(pcm,out,keys,prog,strict){
  var reg=zsfSpeechRegions(pcm),gaps=[],dur=pcm.length/32000;
  reg.forEach(function(r){var cov=0;out.forEach(function(c){var a=Math.max(r[0],c.s-0.1),b=Math.min(r[1],c.e+0.1);if(b>a)cov+=b-a});
   if(cov/(r[1]-r[0])<0.5)gaps.push(r)});
  gaps=gaps.slice(0,150);if(!gaps.length)return 0;
- var H=(typeof ZSF_HALLUC!=="undefined")?ZSF_HALLUC:null,added=0,idx=0,st={ki:0,note:function(){}};
+ var H=(typeof ZSF_HALLUC!=="undefined")?ZSF_HALLUC:null,added=0,idx=0,st={ki:0,note:function(){}},base=out.slice();
  async function w(){while(idx<gaps.length){var g=gaps[idx++],a=Math.max(0,g[0]-0.5),b=Math.min(dur,g[1]+0.5);
   if(b-a<0.6)continue;
   try{
    var part=pcm.subarray(Math.floor(a*16000)*2,Math.floor(b*16000)*2),j=await groqCall(wavChunk(part),keys,st),cs=zsfGroqCues(j,a);
-   cs.forEach(function(c){if(!c.t||(H&&H.test(c.t)))return;if(c.nsp>0.8||c.lp<-1.2||c.t.length<1)return;
+    /* strict (SenseVoice): Groq may only fill a hole, and must hear the same words twice */
+    if(strict){var N=function(t){return String(t).replace(ZSF_PUNC,"").toLowerCase()};
+     cs=cs.filter(function(c){var m=(c.s+c.e)/2,n=N(c.t);if(!n||c.nsp>0.35||c.lp<-0.6||m<g[0]-0.15||m>g[1]+0.15)return false;
+      return !base.some(function(x){var ov=Math.min(c.e,x.e)-Math.max(c.s,x.s);return ov/Math.max(0.1,c.e-c.s)>0.2||(c.s-x.e<1&&x.s-c.e<1&&N(x.t).indexOf(n)>=0)})});
+     if(cs.length){var a2=Math.max(0,g[0]-0.15),b2=Math.min(dur,g[1]+0.15),j2=await groqCall(wavChunk(pcm.subarray(Math.floor(a2*16000)*2,Math.floor(b2*16000)*2)),keys,st),c2=zsfGroqCues(j2,a2);
+      cs=cs.filter(function(c){var x=N(c.t),y=N(c2.filter(function(d){return Math.min(c.e,d.e)-Math.max(c.s,d.s)>0}).map(function(d){return d.t}).join("")),r=new Array(y.length+1).fill(0);
+       for(var i=0;i<x.length;i++){var pv=0;for(var k=1;k<=y.length;k++){var t=r[k];r[k]=x[i]===y[k-1]?pv+1:Math.max(r[k],r[k-1]);pv=t}}
+       return r[y.length]/Math.max(x.length,y.length,1)>=0.75})}}
+    cs.forEach(function(c){if(!c.t||(H&&H.test(c.t)))return;if(c.nsp>0.8||c.lp<-1.2||c.t.length<1)return;
     var ov=0;out.forEach(function(x){var o2=Math.min(c.e,x.e)-Math.max(c.s,x.s);if(o2>0)ov+=o2});
     if(ov/Math.max(0.1,c.e-c.s)>0.5)return;
     out.push({s:c.s,e:Math.max(c.s+.25,c.e),t:c.t});added++})
@@ -7383,7 +7391,7 @@ async function zsfTranscribeGroqMain(){
   if(model==="sens"&&!zsfSvNative()){try{alert("⚠️ APK នេះគ្មាន SenseVoice (svTranscribe មិនមាន) • ZSNative: "+(window.ZSNative?"មាន":"គ្មាន")+" • កំណែ Tools: "+(window.__ZSF_VER||"?"))}catch(_){}}
   var __sv=(model==="sens"&&zsfSvNative());var out;if(__sv){try{out=await zsfSenseVoice(function(p,m){setProgress(p,m)})}catch(__e){window.__zsfSvErr=String((__e&&__e.message)||__e);try{showToast("⚠️ SenseVoice បរាជ័យ — ប្តូរទៅ Groq ដោយស្វ័យប្រវត្តិ ("+window.__zsfSvErr+")",false)}catch(_){}setProgress(5,"⚠️ SenseVoice បរាជ័យ — ប្តូរទៅ Groq Whisper...");__sv=false;out=await groqTranscribe(function(p,m){setProgress(p,m)})}var __tt=0,__tc=0;out.forEach(function(c){__tt+=c.e-c.s;__tc+=String(c.t).replace(/\s/g,"").length});if(__sv&&__tc>0&&__tt/__tc>0.8&&localStorage.getItem("zsf_svindep")==="0"){setProgress(5,"⚠️ SenseVoice ចែកម៉ោងវែងពេក — ប្តូរទៅ Groq Whisper...");try{var __g=await groqTranscribe(function(p,m){setProgress(p,m)});if(__g&&__g.length>out.length){out=__g;__sv=false}}catch(_){}}}else out=await groqTranscribe(function(p,m){setProgress(p,m)});
   /* V27.2.9 : SenseVoice ក៏ស្តារឃ្លាដែលបាត់ដែរ (ប្រើ Groq ស្តាប់ម្តងទៀតតែកន្លែងដែលមានសំឡេងតែគ្មានអក្សរ) */
-  if(__sv){try{var __kk=G.filter(Boolean);if(__kk.length&&localStorage.getItem("zsf_gapfill")!=="0"){window.__zsfGqModel="whisper-large-v3";try{zsfGq.cur=null}catch(_){}setProgress(96,"🔎 ស្តារឃ្លាដែលបាត់ (SenseVoice + Groq)...");var __w2=await extractVideoAudioV32Prototype(file),__u2=new Uint8Array(await __w2.arrayBuffer()),__o2=wavDataOffset(__u2),__p2=__u2.subarray(__o2,__o2+((__u2.length-__o2)&~1));var __ad2=await zsfGapFill(__p2,out,__kk,function(p,m){setProgress(p,m)});if(__ad2){out.sort(function(a,b){return a.s-b.s});out.forEach(function(c,q){var nx=out[q+1];if(nx&&nx.s-c.e<0)c.e=Math.max(c.s+.2,nx.s-.02)});window.__zsfSvGap=__ad2;try{showToast("✅ ស្តារបានបន្ថែម "+__ad2+" ឃ្លា",true)}catch(_){}}}}catch(__ge){console.warn("svgap",__ge)}}
+  if(__sv){try{var __kk=G.filter(Boolean);if(__kk.length&&localStorage.getItem("zsf_gapfill")!=="0"){window.__zsfGqModel="whisper-large-v3";try{zsfGq.cur=null}catch(_){}setProgress(96,"🔎 ស្តារឃ្លាដែលបាត់ (SenseVoice + Groq)...");var __w2=await extractVideoAudioV32Prototype(file),__u2=new Uint8Array(await __w2.arrayBuffer()),__o2=wavDataOffset(__u2),__p2=__u2.subarray(__o2,__o2+((__u2.length-__o2)&~1));var __ad2=await zsfGapFill(__p2,out,__kk,function(p,m){setProgress(p,m)},true);if(__ad2){out.sort(function(a,b){return a.s-b.s});out.forEach(function(c,q){var nx=out[q+1];if(nx&&nx.s-c.e<0)c.e=Math.max(c.s+.2,nx.s-.02)});window.__zsfSvGap=__ad2;try{showToast("✅ ស្តារបានបន្ថែម "+__ad2+" ឃ្លា",true)}catch(_){}}}}catch(__ge){console.warn("svgap",__ge)}}
   if(__sv){try{var __n0=out.length;out=zsfSvPost(out);window.__zsfSvMerge=__n0+"->"+out.length}catch(__pe){}}
   try{var __n1=out.length;out=zsfDropLatinGhost(out);if(out.length<__n1){window.__zsfGqStat=window.__zsfGqStat||{};window.__zsfGqStat.dropped=(window.__zsfGqStat.dropped||0)+(__n1-out.length)}}catch(__le){}
   setC(out);var __st=window.__zsfGqStat||{};setProgress(100,"✅ ទាញអក្សរ "+(__sv?"SenseVoice":"Groq")+" រួចរាល់ • "+out.length+" ឃ្លា"+(__st.dropped?" (ត្រង "+__st.dropped+" ឃ្លាលំអៀង/ស្ទួនចោល)":""),window.__fstep||1);
@@ -9710,7 +9718,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.6.23";
+  var EMB="28.6.24";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
