@@ -1231,20 +1231,11 @@ window.zsfStripDur=zsfStripDur;
 /* V27.5.1: text sent to TTS must never contain tags / line numbers / SRT timestamps (otherwise TTS reads "one", "two"...) */
 function zsfTtsClean(t){
  var DG="[0-9\\uFF10-\\uFF19\\u17E0-\\u17E9]";
- t=zsfStripDur(t);
- /* V28.5.67: ឃ្លាដែលស្អិតជាមួយប្លុកបន្ទាប់ (លេខរៀង + ម៉ោង --> + អត្ថបទបន្ទាប់) → កាត់ចោលពីចំណុចនោះ កុំឱ្យអានលេខ/អានឃ្លាបន្ទាប់ជាន់ */
- t=String(t).replace(/^\s*(?:\d{1,6}[ \t]*[\r\n]+[ \t]*)?\d\d:\d\d:\d\d[,.]\d{1,3}[ \t]*-->[ \t]*\d\d:\d\d:\d\d[,.]\d{1,3}/,"");
- t=t.replace(/\s+(?:\d{1,6}\s+)?\d\d:\d\d:\d\d[,.]\d{1,3}\s*-->[\s\S]*$/," ");
- t=t.replace(/(?:^|[\r\n]+)[ \t]*\d{1,6}[ \t]*[\r\n]+[ \t]*\d\d:\d\d:\d\d[,.]\d{1,3}[ \t]*-->[ \t]*\d\d:\d\d:\d\d[,.]\d{1,3}/g," ");
+ t=String(t==null?"":t);
  t=t.replace(/\d\d:\d\d:\d\d[,.]\d{1,3}\s*-->\s*\d\d:\d\d:\d\d[,.]\d{1,3}/g," ");
- t=t.replace(/[\[\uFF3B\u3010\u3014<\{\u300C]\s*[\u200B-\u200D\uFEFF\u00A0]*[1-4\uFF11-\uFF14\u17E1-\u17E4][\u200B-\u200D\uFEFF\u00A0]*\s*[\]\uFF3D\u3011\u3015>\}\u300D]/g," ");
  t=t.replace(/[\[\uFF3B\u3010]\s*[0-9\uFF10-\uFF19\u17E0-\u17E9]{1,3}\s*[\]\uFF3D\u3011]/g," ");
- /* V28.3.10: ដកក្រុមតង្កៀបដែលមានតែលេខ/ចំណុច/ក្បៀស (ឧ. [1.0] (1,0)) និងលេខ "1.0" នៅដើមឃ្លា — កុំឱ្យអាន "មួយក្បៀសសូន្យ" */
- t=t.replace(/[\[\uFF3B\u3010\(\uFF08]\s*[0-9\uFF10-\uFF19\u17E0-\u17E9]+(?:\s*[.,:;\-\u2013~\uFF0E]\s*[0-9\uFF10-\uFF19\u17E0-\u17E9]+)*\s*[\]\uFF3D\u3011\)\uFF09]/g," ");
- t=t.replace(/^\s*[0-9\uFF10-\uFF19\u17E0-\u17E9]+\s*[.,\uFF0E]\s*[0-9\uFF10-\uFF19\u17E0-\u17E9]+\s+(?=[^0-9\uFF10-\uFF19\u17E0-\u17E9\s])/," ");
  var re1=new RegExp("^"+DG+"{1,4}\\s*[\\r\\n]+"),re2=new RegExp("^[\\(\\uFF08]?"+DG+"{1,4}[\\)\\uFF09.\\uFF0E:\\uFF1A\\u3001](?!"+DG+")\\s*");
  for(var k=0;k!==4;k++){var o=t;t=t.replace(/^[\s\u200B-\u200D\uFEFF]+/,"").replace(re1,"").replace(re2,"");if(t===o)break}
- t=t.replace(/[!！]{2,}/g,"!").replace(/[?？]{2,}/g,"?").replace(/[?？][!！]+|[!！][?？]+/g,"?");try{if(localStorage.getItem("zsf_tts_nopunct")==="1")t=t.replace(/[!！?？]+/g," ")}catch(_){}
  return t.replace(/\s*[\r\n]+\s*/g," ").replace(/\s{2,}/g," ").trim()}
 window.zsfTtsClean=zsfTtsClean;
 /* V28.5.67: ផ្គុំចម្លើយ SRT ពី Gemini តាមបន្ទាត់ម៉ោង (-->) មិនមែនតាមបន្ទាត់ទទេទេ។
@@ -1334,7 +1325,7 @@ function zsfLatinToKhmer(t){
 /* ធានា TTS ទទួលតែអក្សរខ្មែរ ៖ ដក {…} […] zero-width និងអក្សរក្រៅខ្មែរទាំងអស់ (ពាក្យឡាតាំងត្រូវបានប្តូរជាសូរខ្មែរមុនហើយ) */
 function zsfCleanTTS(t){
  var o=String(t);
- t=o.replace(/\{[^}]*\}/g," ").replace(/[\[\]]/g," ").replace(/[​-‍⁠﻿­]/g,"");
+ t=o.replace(/\{[^}]*\}/g," ").replace(/\[[^\]]*\]/g," ").replace(/[​-‍⁠﻿­]/g,"");
  t=t.replace(/[^ក-៿\s,.!?]/g," ");
  try{var lost=(o.replace(/\{[^}]*\}|\[[^\]]*\]/g,"").match(/\p{L}/gu)||[]).filter(function(c){return !/[ក-៿]/.test(c)}).length;if(lost)console.warn("zsfCleanTTS: ដកអក្សរក្រៅខ្មែរ "+lost+" ចេញពី:",o)}catch(e){}
  return t.replace(/^[\s,.!?។៕៖]+/,"").replace(/\s+/g," ").trim()}
@@ -1464,7 +1455,6 @@ async function ttsWaitFree(){for(;;){const L=ttsList(),now=Date.now();if(L.some(
 function ttsPick(){const L=ttsList(),now=Date.now();let ok=L.filter(u=>!(__ttsH[u]&&__ttsH[u].until>now));
  if(!ok.length)ok=[L.slice().sort((a,b)=>((__ttsH[a]||{}).until||0)-((__ttsH[b]||{}).until||0))[0]];
  /* V27.8.25 : ជ្រើស Server តាម (ចំនួនការងារកំពុងធ្វើ+1) × ល្បឿនឆ្លើយពិត → Server លឿនទទួលការងារច្រើនជាង */
- {const fr=ok.filter(u=>(__ttsBusy[u]||0)<ttsCapOf(u));if(fr.length)ok=fr}
  const kn=ok.map(u=>__ttsLat[u]||0).filter(x=>x>0).sort((a,b)=>a-b),med=kn.length?kn[kn.length>>1]:1500,sc=u=>((__ttsBusy[u]||0)+1)*(__ttsLat[u]||med);
  const mb=Math.min.apply(null,ok.map(sc)),c=ok.filter(u=>sc(u)<=mb*1.0001);return c[(__ttsRR++)%c.length]}
 /* V27.8.25 : ពិនិត្យ TTS Server ទាំងអស់ស្របគ្នា (ពាក្យខ្លី) មុនអាន → Server ស្លាប់/យឺតត្រូវដកចេញពីការអាននេះ */
@@ -1478,8 +1468,8 @@ async function zsfTtsWarm(){
    ttsGood(u);__ttsLat[u]=performance.now()-t0}
   catch(e){ttsBad(u,0)}
   finally{clearTimeout(tm)}}))}
-function ttsBad(u,st){const h=__ttsH[u]=__ttsH[u]||{fail:0,until:0};if(st===429){const n=Date.now();if(n-(__ttsHit[u]||0)<1500)return;__ttsHit[u]=n;__ttsCap[u]=Math.max(1,(__ttsCap[u]||ZSF_SRVMAX)/2)}h.fail++;h.until=Date.now()+(st===429?Math.min(60000,15000*h.fail):Math.min(600000,60000*h.fail*(st===403?2:1)))}
-function ttsGood(u){if(__ttsCap[u])__ttsCap[u]=Math.min(ZSF_SRVMAX,__ttsCap[u]+1/Math.floor(__ttsCap[u]));if(__ttsH[u]){__ttsH[u].fail=0;__ttsH[u].until=0}}
+function ttsBad(u,st){const h=__ttsH[u]=__ttsH[u]||{fail:0,until:0};h.fail++;h.until=Date.now()+(st===429?Math.min(60000,15000*h.fail):Math.min(600000,60000*h.fail*(st===403?2:1)))}
+function ttsGood(u){if(__ttsH[u]){__ttsH[u].fail=0;__ttsH[u].until=0}}
 (function(){const t=document.getElementById("ttsUrls");if(!t)return;try{t.value=localStorage.getItem("zsf_tts_urls")||""}catch(e){}
  const inf=document.getElementById("ttsUrlsInfo"),upd=()=>{if(inf)inf.textContent="TTS Server សរុប ៖ "+ttsList().length};
  t.addEventListener("input",()=>{try{localStorage.setItem("zsf_tts_urls",t.value)}catch(e){}upd()});upd()})();let ttsAudio=null;
@@ -2267,7 +2257,6 @@ function zsfKhSyl(t){let c=0;for(const ch of String(t||"")){const k=ch.codePoint
 window.__zsTtsRaw=ttsRaw; /* ស្ពានសម្រាប់ kmSay (ផ្នែកផ្សេង) */
 /* ===== Dub ខ្មែរ ៖ បង្កើតសំឡេង TTS ម្តងមួយឃ្លា តាម Slot នៃ tag [1]-[4] ដាក់ Preset រួចកំណត់ពេលតាម SRT ===== */
 async function ttsFetch(text,slot,speed,pitch){
- try{if(/[0-9\uFF10-\uFF19\u17E0-\u17E9\[\]\uFF3B\uFF3D\u3010\u3011]/.test(text)){const __c=zsfTtsText(text);if(__c)text=__c}}catch(_){} /* V28.3.10 */
  const r=await fetch(ttsPick(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice:voiceOfSlot(slot),rate:speed,pitch})});
  if(!r.ok){let m="";try{m=(await r.json()).error}catch(e){}throw new Error(m||("HTTP "+r.status))}
  return AC.decodeAudioData(await r.arrayBuffer());
@@ -2292,13 +2281,10 @@ const TTS_CONC=6,TTS_TRIES=3,__ttsCache=new Map(),__sleep=ms=>new Promise(r=>set
 function __zsfC(k,ms){
  const R=window.__zsfReq=window.__zsfReq||{ok:0,r429:0,to:0,err:0,ms:0};R[k]=(R[k]||0)+1;if(ms)R.ms+=ms}
 async function ttsRaw(text,slot,speed,pitch){
- try{if(/[0-9\uFF10-\uFF19\u17E0-\u17E9\[\]\uFF3B\uFF3D\u3010\u3011]/.test(text)){const __c=zsfTtsText(text);if(__c)text=__c}}catch(_){} /* V28.3.10 */
  const voice=voiceOfSlot(slot);let lastErr,gw=0;
- const TT=Math.min(10,Math.max(TTS_TRIES,ttsList().length+1)+4); /* V28.1.0: ព្យាយាមច្រើនជាងមុន មុនបោះបង់ឃ្លា */
- let __sameUrl=null; /* 429/502/503/504 -> retry same request on same server */
+ const TT=Math.min(6,Math.max(TTS_TRIES,ttsList().length+1));
  for(let n=0;n<TT;n++){
-  await ttsWaitFree();
-  const url=__sameUrl||ttsPick(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),n?15000:8000),__t0=performance.now();__ttsBusy[url]=(__ttsBusy[url]||0)+1;
+  const url=ttsPick(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000),__t0=performance.now();__ttsBusy[url]=(__ttsBusy[url]||0)+1;
   try{
    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice,rate:speed,pitch}),signal:ac.signal});
    if(!r.ok){let m="";try{m=(await r.json()).error}catch(e){}const er=new Error(m||("HTTP "+r.status));er.status=r.status;throw er}
@@ -2306,7 +2292,7 @@ async function ttsRaw(text,slot,speed,pitch){
   }catch(e){lastErr=e;const st=e.status;__zsfC(st===429?"r429":(e&&e.name==="AbortError"?"to":"err"));if(!st||st>=500||st===429||st===403||st===401||st===408)ttsBad(url,st);
    if(st>=400&&st<500&&st!==429&&st!==408&&!((st===401||st===403)&&ttsList().length>1))break;
     /* V27.8.15: 429/502/503/504 → retry សំណើដដែលតាមលំដាប់ (សរុបអតិបរមា ៣ដង) ហើយរង់ចាំ ៣–៥ វិនាទី */
-    const GW=(st===429||st===502||st===503||st===504);__sameUrl=null;if(GW&&++gw>5)break; /* V28.5.51: ប្តូរ Server ភ្លាម */try{console.warn("[TTS retry] HTTP "+st+" retry "+(GW?gw:n+1))}catch(_){} /* V28.5.30 */ await __sleep(GW?(ttsList().some(u=>u!==url&&!(__ttsH[u]&&__ttsH[u].until>Date.now()))?250+Math.random()*250:1500+gw*500+Math.random()*500):350*(n+1)+Math.random()*250)}
+    const GW=(st===429||st===502||st===503||st===504);if(GW&&++gw>=3)break;await __sleep(GW?3000+Math.random()*2000:350*(n+1)+Math.random()*250)}
   finally{clearTimeout(tm);__ttsBusy[url]=Math.max(0,(__ttsBusy[url]||1)-1)}
  }
  throw lastErr}
@@ -2396,7 +2382,7 @@ function tempoPlan(p,dur,slotD){
    បន្ទាប់មក force-fit (WSOLA) រហូតដល់ ×1.8 សរុប ។ ពេលដាក់ចូលវីដេអូ ៖ រុញបានអតិបរមា 0.5s ហើយបន្តឹងមិនឱ្យជាន់ឃ្លាបន្ទាប់ */
 /* V28.5.49: ល្បឿនអតិបរមាទន់ជាងមុន (ពីមុន 1.8 / 2.0) — ឃ្លាវែងមិនត្រូវបង្ហាប់លើសពី ~1.4× ទេ ដើម្បីកុំឱ្យលឿន និងឮរ៉ែរ៉ែ · ឃ្លាដែលនៅតែវែង អាចចាប់ផ្តើមយឺតបន្តិច (push) ជំនួស */
 const ZSF_FITDEF={maxspeed:1.5,fmax:1.5,hardmax:1.5,push:.35,early:0,breath:.1};
-function zsfFit(k,d){try{const v=parseFloat(localStorage.getItem("zsf_tts_"+k));if(isFinite(v))return v}catch(e){}return (k in ZSF_FITDEF)?ZSF_FITDEF[k]:d}
+function zsfFit(k,d){try{const v=parseFloat(localStorage.getItem("zsf_tts_"+k));if(isFinite(v))return v}catch(e){}return d}
 function zsfApk(){try{return localStorage.getItem("zsf_tts_apk")!=="0"}catch(e){return true}} /* V28.5.3: APK-style fit = generate once at base rate, measure, stretch only as needed (max zsf_tts_maxspeed), steal the silent gap */
 function zsfTdSet(btn,lab,done,total,eta){var s=window.__zsfTD;if(!s||s.total!==total||s.real>=s.total){if(s&&s.id)clearInterval(s.id);s=window.__zsfTD={shown:0,real:0,creep:0,total:total,id:0}}
  s.real=done;s.eta=eta||"";s.lab=lab;s.btn=btn;s.t=Date.now();if(!s.id)s.id=setInterval(zsfTdTick,150);zsfTdTick()}
@@ -2421,7 +2407,7 @@ function zsfCueSegs(q,lo,hi){
  const R=m.filter(r=>r[1]-r[0]>=.12);return R.length?R:null}
 function zsfPauseSplit(text,segs,q){
  const KL=x=>(x.match(/[\u1780-\u17B3]/g)||[]).length,T=KL(text);if(T<8||segs.length<2)return null;
- const cand=[],seen=new Set(),re=/[\s\u200B]*[។៕,，.!?！？;；:：…—]+[\s\u200B]*|(?=ហើយ|ប៉ុន្តែ|ព្រោះ|ដូច្នេះ|ដើម្បី|ប្រសិនបើ|ទោះបី)/g;
+ const cand=[],seen=new Set(),re=/[\s\u200B]*[។៕,，.!?！？;；:：…—]+[\s\u200B]*|[\s\u200B]+|(?=ហើយ|ប៉ុន្តែ|ព្រោះ|ដូច្នេះ|ដើម្បី|ប្រសិនបើ|ទោះបី)/g;
  for(const m of text.matchAll(re)){const cut=m.index+m[0].length;if(cut<=0||cut>=text.length||seen.has(cut))continue;seen.add(cut);const P=KL(text.slice(0,cut));if(P>=3&&T-P>=3)cand.push({cut,P})}
  if(!cand.length)return null;
  const d=segs.map(r=>r[1]-r[0]),Dv=d.reduce((a,b)=>a+b,0);if(Dv<=0)return null;
@@ -2435,8 +2421,8 @@ function zsfPauseSplit(text,segs,q){
 function zsfExactOn(){try{return localStorage.getItem("zsf_tts_exact")!=="0"}catch(e){return true}} /* V28.5.59: exact lip-sync */
 function zsfAvail(q,dur,nx){
  /* V27.8.8: breath = the silent gap of the SRT itself. Audio may run slightly past the SRT end only if the gap is big enough; a breath is always kept before the next cue. */
- const BR=zsfFit("breath",.22),tail=zsfFit("tail",.8),gap=nx?(nx.s-q.e):1.0;
- if(gap>=BR)return zsfExactOn()?dur:dur+Math.min(gap-BR,tail,dur*zsfFit("stealpct",.2));
+ const BR=zsfFit("breath",.22),tail=zsfFit("tail",.35),gap=nx?(nx.s-q.e):1.0;
+ if(gap>=BR)return dur+Math.min(gap-BR,tail);
  return Math.max(dur*.85,dur-(BR-gap))}
 /* ពិនិត្យម្តងថា TTS Worker គាំទ្រ rate ពិតឬអត់ (បើមិនគាំទ្រ → ប្រើវិធី stretch ចាស់) */
 async function zsfProbeRate(slot){
@@ -2469,23 +2455,17 @@ async function zsfDubFitV53(text,slot,p,slotD,room){
  const pre=buf;let forced=1;
  if(zsfFitOn()&&buf.duration>slotD*1.02){const need=Math.min(buf.duration/(slotD*.98),Math.max(1,ALL/Math.max(cur,1)));if(need>1.01){try{buf=wsolaStretch(buf,need);forced=need}catch(e){}}}
  return{buf,boost:cur*forced>base+.01,tt:cur*forced,pre,fx:forced}}
-async function dubAudio(text,slot,p,slotD,room){
+async function dubAudio(text,slot,p,slotD){
  if(window.__zsfRateOK===false)return dubAudioLocal(text,slot,p,slotD);
- if(zsfApk()&&slotD>0&&+p.auto>0){try{return await zsfDubFitV53(text,slot,p,slotD,room)}catch(e){return dubAudioLocal(text,slot,p,slotD)}}
  const pitch=Math.round(p.pitch),auto=+p.auto||0,base=clampTempo(Math.max(1+p.speed/100,auto>0?zsfFit("mintempo",0):0));
  let cur=base,buf;
  const __ch=(text.match(/[\u1780-\u17FF]/g)||[]).length,__vk=voiceOfSlot(slot),__SP=(window.__zsfSpc=window.__zsfSpc||{}),__st=(__SP[__vk]=__SP[__vk]||{n:0,u:0});
  /* V27.8.21: ទាយប្រវែងសំឡេងពីចំនួនអក្សរ → បើវែងជាងពេល សុំល្បឿនត្រឹមត្រូវតែម្តងដំបូង (មិនសុំ TTS ២-៣ដងទៀត) */
- const __fem=/Sreymom/.test(__vk);
- if((!zsfApk()||__fem)&&slotD>0&&auto>0&&__ch>=4&&__st.n>=8){const pd=__ch*__st.u/base;if(pd>slotD*1.1){const t0=Math.min(base*(pd/slotD),Math.min(base*(1+auto/100),zsfFit("maxspeed",1.8)));if(t0>base*1.02)cur=t0}}
+ if(slotD>0&&auto>0&&__ch>=4&&__st.n>=8){const pd=__ch*__st.u/base;if(pd>slotD*1.1){const t0=Math.min(base*(pd/slotD),Math.min(base*(1+auto/100),1.7));if(t0>base*1.02)cur=t0}}
  try{buf=await ttsBuf(text,slot,pitch,Math.round((cur-1)*100))}catch(e){return dubAudioLocal(text,slot,p,slotD)}
- /* V28.0.1: audio length wildly different from what the text needs = wrong/garbled server reply -> ask again once, keep the more plausible one */
- try{if(__ch>=6&&__st.n>=8&&__st.u>0){const rt=Math.round((cur-1)*100),eu=buf.duration*cur/__ch;if(eu>__st.u*2.8||eu<__st.u*.35){__ttsCache.delete(voiceOfSlot(slot)+"|"+pitch+"|"+rt+"|"+text);const nb=await ttsBuf(text,slot,pitch,rt),e2=nb.duration*cur/__ch;if(Math.abs(Math.log(e2/__st.u))<Math.abs(Math.log(eu/__st.u)))buf=nb}}}catch(_){}
  try{if(cur===base&&__ch>=4&&buf.duration>.2){const u=buf.duration*cur/__ch;__st.u=__st.n<8?(__st.u*__st.n+u)/(__st.n+1):__st.u*.85+u*.15;__st.n++}}catch(_){}
  if(!(slotD>0))return{buf,boost:false,tt:cur};
- /* V28.5.51: ស្រីមុំ — ឃ្លាវែង សុំឱ្យ TTS Server និយាយលឿនដោយខ្លួនឯង (ធម្មជាតិជាងបង្ហាប់ក្នុងទូរសព្ទ) */
- if(__fem&&auto>0&&zsfApk()&&buf.duration>slotD*1.08){const t=Math.min(cur*buf.duration/(slotD*.99),base*(1+auto/100),zsfFit("maxspeed",1.8));if(t>cur*1.05){try{buf=await ttsBuf(text,slot,pitch,Math.round((t-1)*100));cur=t}catch(e){}}}
- if(auto>0&&!zsfApk()){const cap=Math.min(base*(1+auto/100),zsfFit("maxspeed",1.8));
+ if(auto>0){const cap=Math.min(base*(1+auto/100),1.7);
   for(let it=0;it<3;it++){
    const d=buf.duration;if(d<=slotD*1.02)break;
    const tot=Math.min(cur*(d/slotD)*1.02,cap);if(tot<=cur*1.015)break;
@@ -2493,14 +2473,14 @@ async function dubAudio(text,slot,p,slotD,room){
    buf=nb;cur=tot}
   /* បើទាយលឿនពេក (សំឡេងខ្លីជាងពេលច្រើន) → សុំម្តងទៀតតាមល្បឿនត្រឹមត្រូវ កុំឱ្យលឿនលើសចាំបាច់ */
   if(cur>base*1.03&&buf.duration<slotD*.88){const t2=Math.max(base,cur*(buf.duration/slotD)*1.02);if(t2<cur*.97){try{const nb=await ttsBuf(text,slot,pitch,Math.round((t2-1)*100));if(nb.duration<=slotD*1.02){buf=nb;cur=t2}}catch(e){}}}}
- let forced=1;const pre0=buf;
+ let forced=1;
  if(zsfFitOn()&&buf.duration>slotD){
-  const FM=zsfApk()?zsfFit("maxspeed",1.8):zsfFit("fmax",1.8);let allow=Math.max(1,FM/Math.max(cur,1)),need=Math.min(buf.duration/(slotD*.97),allow);
+  const FM=zsfFit("fmax",1.7);let allow=Math.max(1,FM/Math.max(cur,1)),need=Math.min(buf.duration/(slotD*.97),allow);
   for(let f=0;f<2&&need>1.01;f++){
    try{buf=wsolaStretch(buf,need)}catch(e){break}
    forced*=need;const nl=buf.duration;if(nl<=slotD)break;
    need=Math.min(nl/(slotD*.97),Math.max(1,allow/need))}}
- return{buf,boost:cur>base+.005||forced>1.01,tt:cur*forced,pre:pre0,fx:forced}}
+ return{buf,boost:cur>base+.005||forced>1.01,tt:cur*forced}}
 /* V14.6: ឃ្លាខ្មោច — មិនបង្កើតសំឡេងខ្មែរសម្រាប់ឃ្លាដែលក្នុងវីដេអូដើមគ្មានសំឡេងនិយាយពិតទាល់តែសោះ */
 function zsfVoicedSec(q){const SP=window.__spEn;if(!SP||SP.file!==file||!SP.e.length)return -1;const fs=SP.fs,e=SP.e;
  if(SP.__fl===undefined){const db=Array.from(e,v=>10*Math.log10(v+1e-10)).sort((a,b)=>a-b);SP.__fl=db[Math.floor(db.length*.1)]}
@@ -2514,23 +2494,13 @@ function zsfTtsText(t){var r=(/[\u1780-\u17FF]/.test(t)?zsfLatinToKhmer:function
  if(/[\u1780-\u17FF]/.test(r)){try{var c=zsfCleanTTS(r).replace(/\.{2,}/g,"\u0001").replace(/([,.!?])[\s,.!?]*\1+/g,"$1").replace(/\s*\u0001\s*/g,"... ").replace(/\s+$/,"");r=/[\u1780-\u17B3]/.test(c)?c:""}catch(e){}}return r}
 async function buildDub(btn){
  /* V27.5.5 safety gate: never let an untagged line silently fall back to the male TTS voice. */
- /* V28.5.5: ចែកតួ OFF → មិនទាមទារស្លាក [1]-[4] · ប្រើសំឡេងតែមួយតាម Preset ដែលបានជ្រើស */
- let __splitOn=true;try{__splitOn=!$$("#opts .b")[2].classList.contains("off")}catch(e){}
- window.__zsfSingleVoice=!__splitOn;
- const __missingVoice=!__splitOn?[]:cues.filter(function(q){return String(q.t||"").trim()&&!/^\s*\[[1-4]\]/.test(String(q.t||""))});
+ const __missingVoice=cues.filter(function(q){return String(q.t||"").trim()&&!/^\s*\[[1-4]\]/.test(String(q.t||""))});
  if(__missingVoice.length)throw new Error("មិនអាចបង្កើតសំឡេងបានទេ៖ មាន "+__missingVoice.length+" ឃ្លាមិនទាន់មានស្លាក [1]-[4]។ សូមចាត់ថ្នាក់ ឬកំណត់ស្លាកដោយដៃសិន ដើម្បីកុំឱ្យប្រើសំឡេងខុសភេទ។");
- const __t0all=Date.now();let __warm=null; /* V27.9.50: មិនពិនិត្យ Server ស្របគ្នាមុនអាន (no parallel probing) */
+ const __t0all=Date.now();let __warm=null;try{__warm=zsfTtsWarm()}catch(e){}
  await fxEnsureSpeech();try{fxSpeechZones()}catch(e){}
  try{await __warm}catch(e){}const __m1=Date.now();window.__zsfReq={ok:0,r429:0,to:0,err:0,ms:0};
- /* V28.3.3: a cue with a broken time (end<=start / negative / not a number) is REPAIRED, never dropped from the dub */
- try{let __rp=0;cues.forEach((q,k)=>{let s=+q.s,e=+q.e,ch=false;if(!isFinite(s)){const p=cues[k-1];s=p&&isFinite(+p.e)?+p.e:0;ch=true}if(s<0){s=0;ch=true}if(!isFinite(e)||e<=s){const n=(String(q.t||"").match(/[\u1780-\u17B3]/g)||[]).length;e=s+Math.max(.8,n*.08);ch=true}if(ch){q.s=s;q.e=e;__rp++}});window.__zsfRepairedCues=__rp;if(__rp)showToast("🛠 ជួសជុលម៉ោងខុស "+__rp+" ឃ្លា ដើម្បីកុំរំលងការអាន",true)}catch(_){}
- const __VAL=validate_timestamps(cues);window.__zsfValidation=__VAL;
- const jobs=cues.filter(q=>!__VAL.bad.has(q)).map(q=>({q,slot:slotOfText(q.t),text:zsfTtsText(q.t)})).filter(j=>j.text).filter(j=>{try{if(zsfIsGhostCue(j.q)){window.__zsfGhostSk=(window.__zsfGhostSk||0)+1;return false}}catch(e){}return true});
- /* V28.3.4: audit - the text sent to TTS must keep every Khmer letter of the SRT line (lines with digits/Latin are converted to Khmer words on purpose, so they are not compared) */
- try{const __td=[];jobs.forEach(j=>{const src=String(j.q.t||"").replace(ZSF_TAGANY," ");if(/[0-9A-Za-z\u17E0-\u17E9]/.test(src))return;const a=(src.match(/[\u1780-\u17B3]/g)||[]).length,b=(j.text.match(/[\u1780-\u17B3]/g)||[]).length;if(a!==b)__td.push(cues.indexOf(j.q)+1)});window.__zsfTextDiff=__td;if(__td.length)showToast("⚠ អត្ថបទអានខុសពី SRT "+__td.length+" ឃ្លា (បន្ទាត់៖ "+__td.slice(0,12).join(", ")+")",false)}catch(_){}
+ const jobs=cues.map(q=>({q,slot:slotOfText(q.t),text:(/[\u1780-\u17FF]/.test(q.t)?zsfLatinToKhmer:function(x){return x})(zsfNumToKhmer(zsfTtsClean(q.t)))})).filter(j=>j.text).filter(j=>{try{if(zsfIsGhostCue(j.q)){window.__zsfGhostSk=(window.__zsfGhostSk||0)+1;return false}}catch(e){}return true});
  const __cs=cues.slice().sort((a,b)=>a.s-b.s),__ix=new Map(__cs.map((c,i)=>[c,i]));
- try{const __tb=[];cues.forEach((q,k)=>{const ch=(String(q.t||"").match(/[\u1780-\u17B3]/g)||[]).length,d=q.e-q.s;if(ch>=4&&d>0&&(ch/d>20||d<.5))__tb.push(k+1)});window.__zsfTightCues=__tb;if(__tb.length)showToast("\u26a0 \u1798\u17b6\u1793 "+__tb.length+" \u1783\u17d2\u179b\u17b6\u178a\u17c2\u179b\u1796\u17c1\u179b SRT \u1781\u17d2\u179b\u17b8\u1796\u17c1\u1780 \u17ac\u17a2\u1780\u17d2\u179f\u179a\u179c\u17c2\u1784\u1796\u17c1\u1780 (\u1794\u1793\u17d2\u1791\u17b6\u178f\u17cb\u17d6 "+__tb.slice(0,12).join(", ")+(__tb.length>12?" ...":"")+")",false)}catch(_){}
- 
  const __PS=zsfPauseOn(),J2=[];let __split=0,__skip=0;
  jobs.forEach(j=>{
   const q=j.q,ii=__ix.get(q)||0,pv=__cs[ii-1],nc=__cs[ii+1],D0=q.e-q.s;
@@ -2548,52 +2518,46 @@ async function buildDub(btn){
  const out=[];let next=0,done=0,fail=0,sped=0;window.__zsfDubLog=[];window.__zsfPlaceLog=[];
  try{await zsfProbeRate(J2.length?J2[0].slot:1)}catch(e){}
  const FLD=[],okJ=new Set(),T0d=Date.now();
- async function one(ji,loc){
+ async function one(ji){
   const j=J2[ji],p=presetOf(j.slot);
   try{
    const D0=j.eff.e-j.eff.s;
-   const r=await (loc?dubAudioLocal:dubAudio)(j.text,j.slot,p,zsfAvail(j.eff,Math.max(.2,D0),j.nx),j.nx?j.nx.s-j.eff.s-.1:D0+.8);
+   const r=await dubAudio(j.text,j.slot,p,zsfAvail(j.eff,Math.max(.2,D0),j.nx));
    /* V27.8.19: សំឡេងស្ងាត់ទាំងស្រុង = បរាជ័យ → ព្យាយាមម្តងទៀត (កុំឱ្យឃ្លាបាត់ស្ងាត់ៗ) */
    let pk=0;try{const d0=r.buf.getChannelData(0),st=Math.max(1,r.buf.length>>12);for(let i=0;i<d0.length;i+=st){const v=Math.abs(d0[i]);if(v>pk)pk=v}}catch(_){pk=1}
    if(pk<.003)throw new Error("សំឡេងស្ងាត់");
    if(r.boost)sped++;okJ.add(ji);
-   try{window.__zsfDubLog=(window.__zsfDubLog||[]).filter(x=>!(x.n===ji+1&&x.fail));window.__zsfDubLog.push({n:ji+1,start:j.eff.s,end:j.eff.e,chars:(j.text.match(/[\u1780-\u17B3]/g)||[]).length,len:j.text.length,target:D0,audio:r.buf.duration,diff:r.buf.duration-D0,tempo:r.tt||1,sr:r.buf.sampleRate,action:zsfSegAction(r,D0),status:(Math.abs(r.buf.duration-D0)>.35&&r.buf.duration>D0)?"warning":"success"})}catch(_){}
-   out.push({q:j._k===undefined?j.q:{s:j.eff.s,e:j.eff.e,t:j.q.t,_part:1},slot:j.slot,buf:r.buf,pre:r.pre,fx:r.fx,p,tt:r.tt,n:ji+1});
+   try{window.__zsfDubLog=(window.__zsfDubLog||[]).filter(x=>!(x.n===ji+1&&x.fail));window.__zsfDubLog.push({n:ji+1,start:j.eff.s,end:j.eff.e,chars:(j.text.match(/[\u1780-\u17B3]/g)||[]).length,len:j.text.length,target:D0,audio:r.buf.duration,diff:r.buf.duration-D0,tempo:r.tt||1,sr:r.buf.sampleRate})}catch(_){}
+   out.push({q:j._k===undefined?j.q:{s:j.eff.s,e:j.eff.e,t:j.q.t,_part:1},slot:j.slot,buf:r.buf,p,tt:r.tt,n:ji+1});
    return true;
   }catch(e){
    try{window.__zsfLastTtsErr=String((e&&e.message)||e).slice(0,50)}catch(_){}
    try{window.__zsfDubLog=(window.__zsfDubLog||[]).filter(x=>!(x.n===ji+1&&x.fail));window.__zsfDubLog.push({n:ji+1,fail:1,err:String(e&&e.message||e),start:j.eff.s,end:j.eff.e})}catch(_){}
    return false}
  }
- async function wk(k){
+ async function wk(){
   while(next<J2.length){
-   if(k>0&&k>=(window.__zsfParCap||1)){await __sleep(400);continue}
    const ji=next++;
    if(!(await one(ji)))FLD.push(ji);
-   done++;{let eta="";if(done>=6){const sc=(Date.now()-T0d)/done*(J2.length-done)/1000;eta=" • នៅសល់ ~"+(sc>=90?Math.round(sc/60)+" នាទី":Math.max(1,Math.round(sc))+" វិនាទី")}zsfTdSet(btn,`🎙 កំពុងបង្កើតសំឡេងខ្មែរ `,done,J2.length,eta)}
+   done++;{let eta="";if(done>=6){const sc=(Date.now()-T0d)/done*(J2.length-done)/1000;eta=" • នៅសល់ ~"+(sc>=90?Math.round(sc/60)+" នាទី":Math.max(1,Math.round(sc))+" វិនាទី")}btn.textContent=`🎙 កំពុងបង្កើតសំឡេងខ្មែរ ${done}/${J2.length}`+eta}
   }
  }
- {let PAR=48;try{const v=parseInt(localStorage.getItem("zsf_tts_par"));if(v>=1&&v<=48)PAR=v}catch(_){}
-  const healthy=ttsList().filter(u=>!(__ttsH[u]&&__ttsH[u].until>Date.now())).length;
-  window.__zsfParCap=Math.max(1,Math.min(PAR,Math.max(1,healthy*12),J2.length));window.__zsfParTgt=window.__zsfParCap;window.__zsfLast429=0;
-  await Promise.all(Array.from({length:window.__zsfParCap},(_,k)=>wk(k)))}const __m2=Date.now();
+ await Promise.all(Array.from({length:Math.max(1,Math.min(Math.min(24,Math.max(6,Math.max(1,ttsList().filter(u=>!(__ttsH[u]&&__ttsH[u].until>Date.now())).length)*3)),J2.length))},wk));const __m2=Date.now();
  /* V27.8.19: ឃ្លាណាបរាជ័យ → ព្យាយាមម្តងទៀតរហូតដល់ ៥ ជុំ (តិចៗម្តង រង់ចាំរវាងជុំ) មិនរំលងចោលទេ */
  /* V27.8.19: ឃ្លាក្នុង SRT ដែលមិនបានចូលជាការងារអាន (អត្ថបទទទេបន្ទាប់ពីសម្អាត) → អានពីអត្ថបទដើម (ដកតែ tag) */
  try{const have=new Set(J2.map(j=>j.q));
   cues.forEach(q=>{if(have.has(q))return;
    const raw=String(q.t||"").replace(ZSF_TAGANY," ").replace(/\s+/g," ").trim();if(!/[\u1780-\u17FF0-9A-Za-z]/.test(raw))return;
-   let tx=raw;try{tx=zsfTtsText(raw)||raw}catch(_){}
+   let tx=raw;try{tx=(/[\u1780-\u17FF]/.test(raw)?zsfLatinToKhmer:function(x){return x})(zsfNumToKhmer(raw))||raw}catch(_){}
    const ii=__ix.get(q)||0,nc=__cs[ii+1]||null;
    J2.push({q,slot:slotOfText(q.t),text:tx,eff:{s:q.s,e:q.e},_ci:ii,nx:nc});FLD.push(J2.length-1)})}catch(_){}
  let left=FLD.slice().sort((a,b)=>a-b);
- for(let rd=0;rd<3&&left.length;rd++){
-  await __sleep(1000+rd*1500+Math.random()*500);
+ for(let rd=0;rd<5&&left.length;rd++){
+  await __sleep(1200+rd*1300);
   const q=left.slice();left=[];let qi=0;
-  const W=[6,3,1][rd]||1; /* V28.5.50: ព្យាយាមឡើងវិញស្របគ្នា ៦ → ៣ → ១ */
-  await Promise.all(Array.from({length:W},async()=>{while(qi<q.length){const ji=q[qi++];btn.textContent=`🔁 ព្យាយាមឃ្លាដែលអានមិនបាន ${okJ.size}/${J2.length} • ជុំ ${rd+1} នៃ 3 • នៅសល់ ${Math.max(0,q.length-qi+1)} ឃ្លា`+(window.__zsfLastTtsErr?" • "+window.__zsfLastTtsErr:"");if(!(await one(ji)))left.push(ji)}}));
+  const W=Math.max(1,Math.min(rd<2?4:3,q.length));
+  await Promise.all(Array.from({length:W},async()=>{while(qi<q.length){const ji=q[qi++];btn.textContent=`🔁 ព្យាយាមឃ្លាដែលអានមិនបាន ${okJ.size}/${J2.length} • ជុំ ${rd+1} នៃ 5 • នៅសល់ ${Math.max(0,q.length-qi+1)} ឃ្លា`+(window.__zsfLastTtsErr?" • "+window.__zsfLastTtsErr:"");if(!(await one(ji)))left.push(ji)}}));
  }
- /* V28.3.3: last safety net - lines still failing after 12 rounds are tried one by one with the local-stretch path (no server rate parameter) */
- if(left.length){const q3=left.slice();left=[];for(let x=0;x<q3.length;x++){const ji=q3[x];btn.textContent=`🔁 ព្យាយាមចុងក្រោយ (វិធីផ្សេង) • នៅសល់ ${q3.length-x} ឃ្លា`;if(!(await one(ji,true)))left.push(ji)}}
  fail=left.length;
  try{const cov=new Set(Array.from(okJ).map(ji=>J2[ji].q)),ms=[];
   cues.forEach((q,k)=>{if(!/[\u1780-\u17FF0-9A-Za-z]/.test(String(q.t||"").replace(ZSF_TAGANY," ")))return;if(!cov.has(q))ms.push(k+1)});
@@ -2653,8 +2617,8 @@ function zsfDubReport(){
   if(d.diff>LONG){lng++;fl.push("វែង")}
   if(p&&p.overlap>.02){ovl++;fl.push("ជាន់")}
   if(srAC&&d.sr&&d.sr!==srAC){bsr++;fl.push("SR")}
-  rows.push("#"+d.n+" "+d.start.toFixed(2)+"→"+d.end.toFixed(2)+" | អក្សរ "+d.chars+" ("+d.len+") | គោលដៅ "+d.target.toFixed(2)+"s | សំឡេង "+d.audio.toFixed(2)+"s | ខុស "+f(d.diff)+"s | ល្បឿន ×"+d.tempo.toFixed(2)+" | ទង្វើ "+(d.action||"-")+" | "+(d.status||"-")+(p?" | ចាប់ផ្តើម "+f(p.late)+"s | ជាន់ "+p.overlap.toFixed(2)+"s":"")+(p&&isFinite(p.endErr)?" | ចុង "+f(p.endErr)+"s":"")+(fl.length?"  ⚠ "+fl.join(","):""))});
- const __sum=zsfDubSummary(D);const __chk="── ពិនិត្យ ──\nចាប់ផ្តើមយឺត: "+late+" | សំឡេងវែងជាងគោលដៅ: "+lng+" | ជាន់គ្នា: "+ovl+" | Sample rate ខុស: "+bsr+" | បរាជ័យ: "+fail+(srAC?" | AudioContext "+srAC+"Hz":"");const __tc=(window.__zsfTightCues||[]),__th=__tc.length?"── ឃ្លាពេលវេលាខ្លីពេក/អក្សរវែងពេក (រាយការណ៍មុនអាន) ──\nបន្ទាត់៖ "+__tc.join(", ")+"\n(អត្ថបទមិនត្រូវបានកាត់ទេ · ល្បឿនអតិបរមា ×"+zsfFit("hardmax",1.5)+")\n":"";const text="ZERO SUB — LOG សំឡេងខ្មែរ ("+D.length+" ឃ្លា)\n"+__th+rows.join("\n")+"\n"+__chk+"\n"+__sum;
+  rows.push("#"+d.n+" "+d.start.toFixed(2)+"→"+d.end.toFixed(2)+" | អក្សរ "+d.chars+" ("+d.len+") | គោលដៅ "+d.target.toFixed(2)+"s | សំឡេង "+d.audio.toFixed(2)+"s | ខុស "+f(d.diff)+"s | ល្បឿន ×"+d.tempo.toFixed(2)+(p?" | ចាប់ផ្តើម "+f(p.late)+"s | ជាន់ "+p.overlap.toFixed(2)+"s":"")+(fl.length?"  ⚠ "+fl.join(","):""))});
+ const text="ZERO SUB — LOG សំឡេងខ្មែរ ("+D.length+" ឃ្លា)\n"+rows.join("\n");
  window.__zsfDubReportText=text;
  return{text,late,lng,ovl,bsr,fail,total:D.length}}
 /* ===== V27.9.0 : Sync QC — ពិនិត្យគុណភាពសំឡេងឌុប (មិនកែសំឡេង គ្រាន់តែរាយការណ៍ឃ្លាត្រូវពិនិត្យ) ===== */
@@ -2693,29 +2657,17 @@ function zsfDubTag(){
 function zsfTrimFade(buf,maxSec){try{const sr=buf.sampleRate,n=Math.max(1,Math.floor(maxSec*sr));if(n>=buf.length)return buf;const nb=new AudioBuffer({length:n,numberOfChannels:buf.numberOfChannels,sampleRate:sr});const fl=Math.min(n,Math.floor(.06*sr));for(let c=0;c<buf.numberOfChannels;c++){const src=buf.getChannelData(c),dst=nb.getChannelData(c);for(let i=0;i<n;i++)dst[i]=src[i];for(let i=0;i<fl;i++)dst[n-1-i]*=i/fl}return nb}catch(e){return buf}}
 function zsfPlaceItems(items){
  /* V27.8.8: each Khmer line starts on its SRT time; the silence before the next SRT line is the breath (kept >= breath). No long drift: push at most 0.6s. */
- const FM=zsfFit("fmax",1.8),ON=zsfFitOn(),DLY=zsfFit("delay",0),GAP=zsfFit("breath",.22),PUSH=zsfFit("push",1.2),HM=zsfFit("hardmax",2.0),EARLY=zsfFit("early",.3);
+ const FM=zsfFit("fmax",1.7),ON=zsfFitOn(),DLY=zsfFit("delay",0),GAP=zsfFit("breath",.22),PUSH=zsfFit("push",.6);
  let cursor=0,delayed=0;const st=[],PL=[];
  items.forEach((it,i)=>{
-  const b0=it.buf0||(it.buf0=it.buf);let buf=b0,on=fxOn(it.q);const ao=+it.q._on;if(ao-on>.1&&.45>=ao-on&&it.q.e-ao+.1>=b0.duration)on=ao; /* V28.5.56: ចាំតួបើកមាត់ */
-   else if(on-ao>.1&&.4>=on-ao&&ao>=cursor&&(+it.q._off-ao)>=.25)on=ao; /* V28.5.57: តួបើកមាត់មុនម៉ោង SRT → សំឡេងចាប់ផ្តើមតាមមាត់ពិត (មិនជាន់ឃ្លាមុន ហើយមិនលើស 0.4វិ) */
-  let o0=Math.max(0,on+DLY);const want=o0,prevEnd=i?cursor-GAP:0;
-  if(PUSH>0&&cursor>o0+.02){o0=Math.max(Math.min(cursor,o0+PUSH),cursor-GAP);delayed++} /* V28.5.53: យឺតតិចបំផុត ហើយមិនជាន់ឃ្លាមុន */
-  const nx=items[i+1];let tgtEnd=it.q.e;
-  if(zsfExactOn()){ /* V28.5.59: start at mouth start, end at mouth end (speed up or slow down within safe limits) */
-   let en=it.q.e;const oe=+it.q._off;
-   if(isFinite(oe)&&Math.abs(oe-it.q.e)<=.35&&oe>o0+.25)en=oe;
-   let T=en+DLY-o0;
-   if(nx){const lm=fxOn(nx.q)+DLY-GAP-o0;if(lm<T)T=lm}
-   T=Math.max(.3,T);tgtEnd=o0+T;
-   const dl=b0.duration,tt=it.tt||1,hi=Math.max(1,HM/Math.max(tt,1)),lo=zsfFit("exmin",1);
-   let nd=dl/T;if(nd>hi)nd=hi;if(lo>nd)nd=lo;
-   if(Math.abs(nd-1)>.03){try{buf=it.pre?wsolaStretch(it.pre,(it.fx||1)*nd):wsolaStretch(b0,nd)}catch(e){buf=b0}}
-  }else
-  if(ON&&nx){let lim=Math.max(.3,fxOn(nx.q)+DLY-GAP-o0);const dl=b0.duration;
-   if(dl>lim*1.02){const tt=it.tt||1,al=Math.max(1,HM/Math.max(tt,1));if(dl/lim>al&&EARLY>0){const e=Math.min(EARLY,Math.max(0,o0-cursor));if(e>.03){o0-=e;lim=Math.max(.3,fxOn(nx.q)+DLY-GAP-o0)}}const nd=Math.min(dl/(dl/lim>al?Math.max(lim,fxOn(nx.q)+DLY-.05-o0):lim),al);
-    if(nd>1.01){try{buf=it.pre?wsolaStretch(it.pre,(it.fx||1)*nd):wsolaStretch(b0,nd)}catch(e){buf=b0}}}}
+  const b0=it.buf0||(it.buf0=it.buf);let buf=b0,o0=Math.max(0,fxOn(it.q)+DLY);const want=o0,prevEnd=i?cursor-GAP:0;
+  if(cursor>o0+.02){o0=Math.min(cursor,o0+PUSH);delayed++}
+  const nx=items[i+1];
+  if(ON&&nx){const lim=Math.max(.3,fxOn(nx.q)+DLY-GAP-o0),dl=b0.duration;
+   if(dl>lim*1.02){const tt=it.tt||1,al=Math.max(1,FM/Math.max(tt,1)),nd=Math.min(dl/lim,al);
+    if(nd>1.01){try{buf=wsolaStretch(b0,nd)}catch(e){buf=b0}}}}
   it.buf=buf;st.push(o0);
-  try{PL.push({n:it.n||i+1,at:o0,late:o0-want,end:o0+buf.duration,tgtEnd:tgtEnd,endErr:o0+buf.duration-tgtEnd,over:o0+buf.duration-it.q.e,overlap:Math.max(0,prevEnd-o0),sr:buf.sampleRate})}catch(_){}
+  try{PL.push({n:it.n||i+1,at:o0,late:o0-want,end:o0+buf.duration,over:o0+buf.duration-it.q.e,overlap:Math.max(0,prevEnd-o0),sr:buf.sampleRate})}catch(_){}
   cursor=o0+buf.duration+GAP});
  window.__zsfPlaceLog=PL;
  return{st,delayed}}
@@ -9710,7 +9662,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.6.28";
+  var EMB="28.6.29";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
