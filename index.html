@@ -2511,7 +2511,7 @@ function zsfCueSig(){let h=0,n=0;for(const q of cues){const t=String(q.t||"")+"|
 (function(){let pd=null;try{Object.defineProperty(window,"__preDub",{configurable:true,get(){if(pd&&pd.sig&&pd.sig!==zsfCueSig())pd=null;return pd},set(v){pd=v}})}catch(_){}})();
 /* V28.0.1: text sent to TTS = Khmer letters only (zsfCleanTTS was defined but never used -> stray symbols/Chinese/emoji were spoken as phantom sounds) */
 function zsfTtsText(t){var r=(/[\u1780-\u17FF]/.test(t)?zsfLatinToKhmer:function(x){return x})(zsfNumToKhmer(zsfTtsClean(t)));
- if(/[\u1780-\u17FF]/.test(r)){try{var c=zsfCleanTTS(r).replace(/([,.!?])[\s,.!?]*\1+/g,"$1");r=/[\u1780-\u17B3]/.test(c)?c:""}catch(e){}}return r}
+ if(/[\u1780-\u17FF]/.test(r)){try{var c=zsfCleanTTS(r).replace(/\.{2,}/g,"\u0001").replace(/([,.!?])[\s,.!?]*\1+/g,"$1").replace(/\s*\u0001\s*/g,"... ").replace(/\s+$/,"");r=/[\u1780-\u17B3]/.test(c)?c:""}catch(e){}}return r}
 async function buildDub(btn){
  /* V27.5.5 safety gate: never let an untagged line silently fall back to the male TTS voice. */
  /* V28.5.5: ចែកតួ OFF → មិនទាមទារស្លាក [1]-[4] · ប្រើសំឡេងតែមួយតាម Preset ដែលបានជ្រើស */
@@ -2654,7 +2654,7 @@ function zsfDubReport(){
   if(p&&p.overlap>.02){ovl++;fl.push("ជាន់")}
   if(srAC&&d.sr&&d.sr!==srAC){bsr++;fl.push("SR")}
   rows.push("#"+d.n+" "+d.start.toFixed(2)+"→"+d.end.toFixed(2)+" | អក្សរ "+d.chars+" ("+d.len+") | គោលដៅ "+d.target.toFixed(2)+"s | សំឡេង "+d.audio.toFixed(2)+"s | ខុស "+f(d.diff)+"s | ល្បឿន ×"+d.tempo.toFixed(2)+" | ទង្វើ "+(d.action||"-")+" | "+(d.status||"-")+(p?" | ចាប់ផ្តើម "+f(p.late)+"s | ជាន់ "+p.overlap.toFixed(2)+"s":"")+(p&&isFinite(p.endErr)?" | ចុង "+f(p.endErr)+"s":"")+(fl.length?"  ⚠ "+fl.join(","):""))});
- const __sum=zsfDubSummary(D);const __chk="── ពិនិត្យ ──\nចាប់ផ្តើមយឺត: "+late+" | សំឡេងវែងជាងគោលដៅ: "+lng+" | ជាន់គ្នា: "+ovl+" | Sample rate ខុស: "+bsr+" | បរាជ័យ: "+fail+(srAC?" | AudioContext "+srAC+"Hz":"");const text="ZERO SUB — LOG សំឡេងខ្មែរ ("+D.length+" ឃ្លា)\n"+rows.join("\n")+"\n"+__chk+"\n"+__sum;
+ const __sum=zsfDubSummary(D);const __chk="── ពិនិត្យ ──\nចាប់ផ្តើមយឺត: "+late+" | សំឡេងវែងជាងគោលដៅ: "+lng+" | ជាន់គ្នា: "+ovl+" | Sample rate ខុស: "+bsr+" | បរាជ័យ: "+fail+(srAC?" | AudioContext "+srAC+"Hz":"");const __tc=(window.__zsfTightCues||[]),__th=__tc.length?"── ឃ្លាពេលវេលាខ្លីពេក/អក្សរវែងពេក (រាយការណ៍មុនអាន) ──\nបន្ទាត់៖ "+__tc.join(", ")+"\n(អត្ថបទមិនត្រូវបានកាត់ទេ · ល្បឿនអតិបរមា ×"+zsfFit("hardmax",1.5)+")\n":"";const text="ZERO SUB — LOG សំឡេងខ្មែរ ("+D.length+" ឃ្លា)\n"+__th+rows.join("\n")+"\n"+__chk+"\n"+__sum;
  window.__zsfDubReportText=text;
  return{text,late,lng,ovl,bsr,fail,total:D.length}}
 /* ===== V27.9.0 : Sync QC — ពិនិត្យគុណភាពសំឡេងឌុប (មិនកែសំឡេង គ្រាន់តែរាយការណ៍ឃ្លាត្រូវពិនិត្យ) ===== */
@@ -7383,7 +7383,7 @@ async function zsfTranscribeGroqMain(){
   if(model==="sens"&&!zsfSvNative()){try{alert("⚠️ APK នេះគ្មាន SenseVoice (svTranscribe មិនមាន) • ZSNative: "+(window.ZSNative?"មាន":"គ្មាន")+" • កំណែ Tools: "+(window.__ZSF_VER||"?"))}catch(_){}}
   var __sv=(model==="sens"&&zsfSvNative());var out;if(__sv){try{out=await zsfSenseVoice(function(p,m){setProgress(p,m)})}catch(__e){window.__zsfSvErr=String((__e&&__e.message)||__e);try{showToast("⚠️ SenseVoice បរាជ័យ — ប្តូរទៅ Groq ដោយស្វ័យប្រវត្តិ ("+window.__zsfSvErr+")",false)}catch(_){}setProgress(5,"⚠️ SenseVoice បរាជ័យ — ប្តូរទៅ Groq Whisper...");__sv=false;out=await groqTranscribe(function(p,m){setProgress(p,m)})}var __tt=0,__tc=0;out.forEach(function(c){__tt+=c.e-c.s;__tc+=String(c.t).replace(/\s/g,"").length});if(__sv&&__tc>0&&__tt/__tc>0.8&&localStorage.getItem("zsf_svindep")==="0"){setProgress(5,"⚠️ SenseVoice ចែកម៉ោងវែងពេក — ប្តូរទៅ Groq Whisper...");try{var __g=await groqTranscribe(function(p,m){setProgress(p,m)});if(__g&&__g.length>out.length){out=__g;__sv=false}}catch(_){}}}else out=await groqTranscribe(function(p,m){setProgress(p,m)});
   /* V27.2.9 : SenseVoice ក៏ស្តារឃ្លាដែលបាត់ដែរ (ប្រើ Groq ស្តាប់ម្តងទៀតតែកន្លែងដែលមានសំឡេងតែគ្មានអក្សរ) */
-  if(__sv){try{var __kk=G.filter(Boolean);if(__kk.length&&localStorage.getItem("zsf_gapfill")!=="0"){window.__zsfGqModel="whisper-large-v3";try{zsfGq.cur=null}catch(_){}setProgress(96,"🔎 ស្តារឃ្លាដែលបាត់ (SenseVoice + Groq)...");var __w2=await extractVideoAudioV32Prototype(file),__u2=new Uint8Array(await __w2.arrayBuffer()),__o2=wavDataOffset(__u2),__p2=__u2.subarray(__o2,__o2+((__u2.length-__o2)&~1));var __ad2=await zsfGapFill(__p2,out,__kk,function(p,m){setProgress(p,m)});if(__ad2){out.sort(function(a,b){return a.s-b.s});out.forEach(function(c,q){var nx=out[q+1];if(nx&&nx.s-c.e<0)c.e=Math.max(c.s+.2,nx.s-.02)});window.__zsfSvGap=__ad2;try{showToast("✅ ស្តារបានបន្ថែម "+__ad2+" ឃ្លា",true)}catch(_){}}}}catch(__ge){console.warn("svgap",__ge)}}
+  if(__sv){try{var __kk=G.filter(Boolean);if(__kk.length&&localStorage.getItem("zsf_gapfill")==="1"){window.__zsfGqModel="whisper-large-v3";try{zsfGq.cur=null}catch(_){}setProgress(96,"🔎 ស្តារឃ្លាដែលបាត់ (SenseVoice + Groq)...");var __w2=await extractVideoAudioV32Prototype(file),__u2=new Uint8Array(await __w2.arrayBuffer()),__o2=wavDataOffset(__u2),__p2=__u2.subarray(__o2,__o2+((__u2.length-__o2)&~1));var __ad2=await zsfGapFill(__p2,out,__kk,function(p,m){setProgress(p,m)});if(__ad2){out.sort(function(a,b){return a.s-b.s});out.forEach(function(c,q){var nx=out[q+1];if(nx&&nx.s-c.e<0)c.e=Math.max(c.s+.2,nx.s-.02)});window.__zsfSvGap=__ad2;try{showToast("✅ ស្តារបានបន្ថែម "+__ad2+" ឃ្លា",true)}catch(_){}}}}catch(__ge){console.warn("svgap",__ge)}}
   if(__sv){try{var __n0=out.length;out=zsfSvPost(out);window.__zsfSvMerge=__n0+"->"+out.length}catch(__pe){}}
   try{var __n1=out.length;out=zsfDropLatinGhost(out);if(out.length<__n1){window.__zsfGqStat=window.__zsfGqStat||{};window.__zsfGqStat.dropped=(window.__zsfGqStat.dropped||0)+(__n1-out.length)}}catch(__le){}
   setC(out);var __st=window.__zsfGqStat||{};setProgress(100,"✅ ទាញអក្សរ "+(__sv?"SenseVoice":"Groq")+" រួចរាល់ • "+out.length+" ឃ្លា"+(__st.dropped?" (ត្រង "+__st.dropped+" ឃ្លាលំអៀង/ស្ទួនចោល)":""),window.__fstep||1);
@@ -9710,7 +9710,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.6.25";
+  var EMB="28.6.28";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
