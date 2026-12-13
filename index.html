@@ -5583,7 +5583,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   /* Gemini: short clips for uncertain lines only. items=[{id,ms:{s,e},s,e,text}] (s,e = seconds in the WAV) ; refs = reference voices ; ctxSec = clip length incl. context */
   function gxParts(A,items,refs,ctxSec){
     var f=A.info.fmt,dur=A.info.data.len/(f.ba||2*(f.ch||1))/f.sr,cs=ctxSec||3;
-    var parts=[{text:"You are a careful voice classifier for a Chinese short drama (voice gender AND speaking mode: male / female, spoken aloud / inner thought). Below are short audio clips cut from the same video. You may first hear a few REFERENCE clips (voices already verified by acoustic measurement; they can be other characters than the targets, so use them only to calibrate your ear). Then come the TARGET clips. Each target clip is introduced by a label with its LINE NUMBER, the video time, the Chinese subtitle text, and the seconds INSIDE the clip where the target line is spoken; the clip also contains context before and after that may belong to other people. Listen ONLY to the voice that speaks the target subtitle text between those seconds. Speech inside the clip but outside the target seconds usually belongs to the OTHER person of the dialogue: ignore it completely, and ignore background music and sound effects. Decide ONE tag per line: tag 1 = male voice speaking aloud; tag 2 = female voice speaking aloud; tag 3 = a MALE character's INNER THOUGHT (mind-voice, not spoken aloud); tag 4 = a FEMALE character's INNER THOUGHT. A normal voice in the room (even whispered, shouted, off-screen, on the phone, or a narrator) is tag 1 or 2. Use tag 3 or 4 ONLY when the voice is a private thought / mind-voice: it usually sounds inside-the-head, with echo or reverb, filtered or detached from the room, the character's lips are closed, and the subtitle meaning and the story fit a private thought. If it is a normal voice, answer 1 or 2. The gender of tag 3 / 4 is the gender of the thinking voice you hear. Decide the speaker gender (male or female) from the physical sound of the voice. Judge the gender only from the physical sound of the voice: pitch together with timbre, resonance and formants. Boyish voices and deep female voices exist, so never decide from pitch alone, and never from the subtitle wording, names or titles. For an inner thought, the gender is the gender of the thinking voice you hear (answer tag 3 for a male voice, tag 4 for a female voice). For each line also give conf: \"high\" only when you are certain; use \"low\" whenever the clip is very short, noisy, whispered, shouted, covered by music or overlapped by another voice, or you hesitate for any reason (then still give your best tag). Never claim \"high\" when you are unsure. Never mix up line numbers."}];
+    var parts=[{text:"You are a careful voice classifier for a Chinese short drama (voice gender AND speaking mode: male / female, spoken aloud / inner thought). Below are short audio clips cut from the same video. You may first hear a few REFERENCE clips (voices already verified by acoustic measurement; they can be other characters than the targets, so use them only to calibrate your ear). Then come the TARGET clips. Each target clip is introduced by a label with its LINE NUMBER, the video time, the Chinese subtitle text, and the seconds INSIDE the clip where the target line is spoken; the clip also contains context before and after that may belong to other people. Listen ONLY to the voice that speaks the target subtitle text between those seconds. Speech inside the clip but outside the target seconds usually belongs to the OTHER person of the dialogue: ignore it completely, and ignore background music and sound effects. Decide ONE tag per line: tag 1 = male voice speaking aloud; tag 2 = female voice speaking aloud; tag 3 = a MALE character's INNER THOUGHT (mind-voice, not spoken aloud); tag 4 = a FEMALE character's INNER THOUGHT. A normal voice in the room (even whispered, shouted, off-screen, on the phone, or a narrator) is tag 1 or 2. Use tag 3 or 4 ONLY when the voice is a private thought / mind-voice: it usually sounds inside-the-head, with echo or reverb, filtered or detached from the room, the character's lips are closed, and the subtitle meaning and the story fit a private thought. If it is a normal voice, answer 1 or 2. The gender of tag 3 / 4 is the gender of the thinking voice you hear. Decide the speaker gender (male or female) from the physical sound of the voice. Judge the gender only from the physical sound of the voice: pitch together with timbre, resonance and formants. Boyish voices and deep female voices exist, so never decide from pitch alone, and never from the subtitle wording, names or titles. For an inner thought, the gender is the gender of the thinking voice you hear (answer tag 3 for a male voice, tag 4 for a female voice). For each line also give conf: \"high\" only when you are certain; use \"low\" whenever the clip is very short, noisy, whispered, shouted, covered by music or overlapped by another voice, or you hesitate for any reason (then still give your best tag). Never claim \"high\" when you are unsure. Never mix up line numbers. STRICT PROCEDURE: treat every target line as a completely separate test. Never copy the answer of the previous line. Never assume speakers alternate (the same person can speak many lines in a row). Never guess and never infer from the story, the names, the pronouns, the subtitle wording, who is on screen or how the line before sounded. Use ONLY the physical sound of the voice inside the target seconds. Check these 4 things for every line before answering: (1) pitch: is the voice low, middle or high; (2) thickness: chest resonance and a thick, heavy tone (male) versus a thin, light, bright tone (female); (3) breathiness and brightness of the consonants; (4) compare with the REFERENCE voices of both genders if given. A woman can have a low, husky voice and a young man or boy can have a high voice, so one single clue is never enough: decide only when at least 3 of the 4 clues agree, otherwise answer conf low. If two people speak in the target seconds, judge the voice that says the subtitle text. If the target is a very short sound (a gasp, a laugh, one word, a shout) answer conf low. Go through the lines one by one in the given order and give exactly one answer per line number."}];
     try{var __sb=String(window.zsfStoryBlock?window.zsfStoryBlock():"").replace(/\s+/g," ").trim().slice(0,1800);if(__sb)parts[0].text+=" STORY CONTEXT (use it only to judge whether a line is a character's private inner thought and which character is speaking): "+__sb}catch(_){}
     (refs||[]).forEach(function(q){
       var a=Math.max(0,q.s),b=Math.min(dur,q.s+Math.min(3.5,q.e-q.s));
@@ -5596,7 +5596,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
       parts.push({text:"TARGET - LINE NUMBER "+q.id+" | video time "+gxMmss(q.ms.s)+" to "+gxMmss(q.ms.e)+" | subtitle: "+q.text+(q.th?" (maybe an inner thought: listen for an echo / inside-the-head sound)":"")+" | target voice is from "+(q.s-a).toFixed(1)+"s to "+(q.e-a).toFixed(1)+"s of this "+(b-a).toFixed(1)+"s clip:"});
       parts.push({inline_data:{mime_type:"audio/wav",data:b64(sliceWav(A.ab,A.info,a,b))}});
     });
-    parts.push({text:"Answer ONLY with a JSON array, one object per target line number given, like [{\"line\":14,\"tag\":1,\"conf\":\"high\"},{\"line\":27,\"tag\":2,\"conf\":\"low\"}]. tag must be 1 (male spoken), 2 (female spoken), 3 (male inner thought) or 4 (female inner thought). conf must be \"high\" or \"low\". Include every line number given."});
+    parts.push({text:"Answer ONLY with a JSON array, one object per target line number given, like [{\"line\":14,\"heard\":\"deep low voice, thick chest tone\",\"tag\":1,\"conf\":\"high\"},{\"line\":27,\"heard\":\"high thin bright voice\",\"tag\":2,\"conf\":\"low\"}]. Write heard FIRST (max 8 words: only what you physically hear: pitch low/middle/high, thickness, breathiness), then choose tag that matches what you wrote in heard. tag must be 1 (male spoken), 2 (female spoken), 3 (male inner thought) or 4 (female inner thought). conf must be \"high\" or \"low\". Include every line number given."});
     return parts;
   }
   function gxParse(txt,ids){
@@ -5647,7 +5647,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
   function gxPartsMix(A,items,refs){
     var f=A.info.fmt,dur=A.info.data.len/(f.ba||2*(f.ch||1))/f.sr;
     var parts=[{text:"You are a careful voice classifier for a Chinese short drama. Below are short audio clips cut from the same video. You may first hear a few REFERENCE clips (voices already verified by acoustic measurement; they can be other characters than the targets, so use them only to calibrate your ear). Then come the TARGET clips. In every target clip ONLY the seconds given in its label are the TARGET LINE; the rest of the clip is context.\n"+
-      "Some target lines contain TWO DIFFERENT people speaking one after the other inside the same subtitle line (for example a man and then a woman). Decide ONLY by listening to the real voices: male voice or female voice. Never use names, pronouns, the subtitle meaning or the idea that speakers alternate.\n"+
+      "Some target lines contain TWO DIFFERENT people speaking one after the other inside the same subtitle line (for example a man and then a woman). Decide ONLY by listening to the real voices: male voice or female voice. Never use names, pronouns, the subtitle meaning or the idea that speakers alternate. Never guess: judge only the physical pitch, thickness and brightness of each voice, and answer conf low when you are not sure. Treat every line as a separate test.\n"+
       "For every target line return its consecutive PARTS in time order. A new part starts ONLY when the speaker's GENDER really changes. If one gender speaks the whole line, return ONE part with the whole text. Every part has: tag (1 = male, 2 = female; never 3 or 4), from and to (seconds INSIDE the clip), and text = the exact piece of the subtitle that this voice says, copied character by character. All parts' text joined in order MUST equal the full subtitle text exactly (do not add, remove or change any character). conf must be \"high\" only when you are sure about every part, otherwise \"low\"."}];
     (refs||[]).forEach(function(q){
       var a=Math.max(0,q.s),b=Math.min(dur,q.s+Math.min(3.5,q.e-q.s));
@@ -6982,21 +6982,21 @@ function zsfSegOk(s){
  var n=s.no_speech_prob||0,l=(s.avg_logprob==null)?-0.3:s.avg_logprob,t=String(s.text||"").trim();
  if(!t)return false;
  /* V27.2.9 : ត្រងស្រាលជាងមុន — កុំលុបឃ្លាពិតដែលនិយាយក្រោមភ្លេង */
- if(n>0.9)return false;
- if(n>0.6&&l<-0.9)return false;
- if(l<-1.4)return false;
+ if(n>0.97&&l<-0.7)return false;
+ if(n>0.85&&l<-1.5)return false;
+ if(l<-2.0)return false;
  if(s.compression_ratio>2.4)return false;
  if(zsfBadText(t))return false;
  var d=Math.max(0.05,(s.end||0)-(s.start||0)),cn=t.replace(ZSF_PUNC,"").length;
- if(cn>10&&cn/d>14)return false;
+ if(cn>10&&cn/d>22)return false;
  return true}
 function zsfPostClean(arr){
  arr.sort(function(a,b){return a.s-b.s});
  var norm=function(x){return String(x.t||"").replace(ZSF_PUNC,"")},keep=[],i,j;
  for(i=0;i<arr.length;i++){
   var c=arr[i],pv=arr[i-1],nx=arr[i+1];
-  if((c.nsp||0)>0.5&&(c.lp==null?-0.3:c.lp)<-0.9){
-   var farPrev=!pv||(c.s-pv.e>4),farNext=!nx||(nx.s-c.e>4);
+  if((c.nsp||0)>0.85&&(c.lp==null?-0.3:c.lp)<-1.3){
+   var farPrev=!pv||(c.s-pv.e>8),farNext=!nx||(nx.s-c.e>8);
    if(farPrev&&farNext)continue}
   keep.push(c)}
  var out=[];
@@ -7018,25 +7018,35 @@ function zsfGroqCues(j,o){
  return out}
 
 /* ===== V6.1 : ស្តារពាក្យដែលបាត់ — រកកន្លែងមានសំឡេងនិយាយតែគ្មានអក្សរ ហើយស្តាប់ម្តងទៀត ===== */
-function zsfSpeechRegions(pcm){
+/* V28.7.1 : បង្កើនសំឡេងស្រាលៗ (ក្មេង/ស្រួយ/ខ្សោយ) មុនស្តាប់ម្តងទៀត — មិនកាត់ high-frequency */
+function zsfBoostPcm(pcm){
+ var n=pcm.length>>1,dv=new DataView(pcm.buffer,pcm.byteOffset,n*2),pk=0,i,v;
+ for(i=0;i<n;i++){v=Math.abs(dv.getInt16(i*2,true));if(v>pk)pk=v}
+ if(pk<30)return pcm;
+ var g=Math.max(1,Math.min(8,(0.8*32767)/pk));
+ if(g<1.15)return pcm;
+ var out=new Uint8Array(n*2),ov=new DataView(out.buffer);
+ for(i=0;i<n;i++){v=dv.getInt16(i*2,true)*g;ov.setInt16(i*2,Math.max(-32768,Math.min(32767,Math.round(v))),true)}
+ return out}
+function zsfSpeechRegions(pcm,sens){
  var n=pcm.length>>1,dv=new DataView(pcm.buffer,pcm.byteOffset,n*2),FR=800,nf=Math.floor(n/FR),e=new Float32Array(nf),f,k,srt;
  for(f=0;f<nf;f++){var sum=0,o=f*FR;for(k=0;k<FR;k++){var v=dv.getInt16((o+k)*2,true)/32768;sum+=v*v}e[f]=Math.sqrt(sum/FR)}
  srt=Array.prototype.slice.call(e).sort(function(a,b){return a-b});
- var floor=srt[Math.floor(nf*0.2)]||0,th=Math.max(0.012,floor*3),reg=[],st=-1,last=-1;
+ var floor=srt[Math.floor(nf*0.2)]||0,th=sens?Math.max(0.003,floor*1.6):Math.max(0.005,floor*2.2),reg=[],st=-1,last=-1;
  for(f=0;f<nf;f++){if(e[f]>th){if(st<0)st=f;last=f}else if(st>=0&&f-last>8){reg.push([st*0.05,(last+1)*0.05]);st=-1}}
  if(st>=0)reg.push([st*0.05,(last+1)*0.05]);
- return reg.filter(function(r){return r[1]-r[0]>=0.6})}
-async function zsfGapFill(pcm,out,keys,prog){
- var reg=zsfSpeechRegions(pcm),gaps=[],dur=pcm.length/32000;
+ return reg.filter(function(r){return r[1]-r[0]>=(sens?0.3:0.4)})}
+async function zsfGapFill(pcm,out,keys,prog,o){
+ o=o||{};var reg=zsfSpeechRegions(pcm,o.sens),gaps=[],dur=pcm.length/32000;
  reg.forEach(function(r){var cov=0;out.forEach(function(c){var a=Math.max(r[0],c.s-0.1),b=Math.min(r[1],c.e+0.1);if(b>a)cov+=b-a});
-  if(cov/(r[1]-r[0])<0.5)gaps.push(r)});
- gaps=gaps.slice(0,150);if(!gaps.length)return 0;
+  if(cov/(r[1]-r[0])<(o.cov||0.5))gaps.push(r)});
+ gaps=gaps.slice(0,300);if(!gaps.length)return 0;
  var H=(typeof ZSF_HALLUC!=="undefined")?ZSF_HALLUC:null,added=0,idx=0,st={ki:0,note:function(){}};
  async function w(){while(idx<gaps.length){var g=gaps[idx++],a=Math.max(0,g[0]-0.5),b=Math.min(dur,g[1]+0.5);
   if(b-a<0.6)continue;
   try{
-   var part=pcm.subarray(Math.floor(a*16000)*2,Math.floor(b*16000)*2),j=await groqCall(wavChunk(part),keys,st),cs=zsfGroqCues(j,a);
-   cs.forEach(function(c){if(!c.t||(H&&H.test(c.t)))return;if(c.nsp>0.8||c.lp<-1.2||c.t.length<1)return;
+   var part=pcm.subarray(Math.floor(a*16000)*2,Math.floor(b*16000)*2),j=await groqCall(wavChunk(zsfBoostPcm(part)),keys,st),cs=zsfGroqCues(j,a);
+   cs.forEach(function(c){if(!c.t||(H&&H.test(c.t)))return;if(c.nsp>(o.sens?0.98:0.95)||c.lp<(o.sens?-2.0:-1.7)||c.t.length<1)return;
     var ov=0;out.forEach(function(x){var o2=Math.min(c.e,x.e)-Math.max(c.s,x.s);if(o2>0)ov+=o2});
     if(ov/Math.max(0.1,c.e-c.s)>0.5)return;
     out.push({s:c.s,e:Math.max(c.s+.25,c.e),t:c.t});added++})
@@ -7044,6 +7054,25 @@ async function zsfGapFill(pcm,out,keys,prog){
   try{prog(98,"🔎 ស្តារពាក្យដែលបាត់ ("+Math.min(idx,gaps.length)+"/"+gaps.length+")")}catch(e){}}}
  var C=Math.max(1,Math.min(keys.length,3));var ws=[];for(var q=0;q<C;q++)ws.push(w());await Promise.all(ws);
  return added}
+
+/* V28.7.3 : ពិនិត្យ ២ ជុំ ស្តារឃ្លាបាត់ (ជុំ២ ប្រើម៉ូដែលម្យ៉ាងទៀត + ចាប់សំឡេងតូចខ្លាំងជាង) + រាយការណ៍កន្លែងនៅសង្ស័យ */
+async function zsfGapFillAll(pcm,out,keys,prog){
+ var add=0,prev=null;
+ try{add+=(await zsfGapFill(pcm,out,keys,prog))||0}catch(e){console.warn("gap1",e)}
+ try{prev=zsfGq.cur;var cur=zsfGq.cur||window.__zsfGqModel||"";zsfGq.cur=(cur==="whisper-large-v3")?"whisper-large-v3-turbo":"whisper-large-v3";
+  try{prog(99,"🔎 ពិនិត្យជុំទី ២ — រកសំឡេងក្មេង/ស្រួយ/តូច ដែលនៅបាត់...")}catch(e){}
+  add+=(await zsfGapFill(pcm,out,keys,prog,{sens:2,cov:0.7}))||0}
+ catch(e){console.warn("gap2",e)}finally{zsfGq.cur=prev}
+ try{
+  var reg=zsfSpeechRegions(pcm,2),left=[];
+  reg.forEach(function(r){var cov=0;out.forEach(function(c){var a=Math.max(r[0],c.s-0.1),b=Math.min(r[1],c.e+0.1);if(b>a)cov+=b-a});
+   if(r[1]-r[0]>=0.5&&cov/(r[1]-r[0])<0.3)left.push(r)});
+  window.__zsfGapLeft=left;
+  var tt=function(x){var m=Math.floor(x/60),q=Math.floor(x%60);return m+":"+(q<10?"0":"")+q};
+  var msg=left.length?("🔎 ពិនិត្យបាត់ពាក្យរួច៖ ស្តារបាន "+add+" ឃ្លា • នៅសង្ស័យ "+left.length+" កន្លែង (អាចជាភ្លេង/សំឡេងផ្សេង) ម៉ោង "+left.slice(0,6).map(function(r){return tt(r[0])}).join(", ")):("✅ ពិនិត្យបាត់ពាក្យរួច៖ ស្តារបាន "+add+" ឃ្លា • គ្មានកន្លែងសំឡេងនិយាយដែលនៅបាត់ទេ");
+  try{showToast(msg,!left.length)}catch(e){}
+ }catch(e){console.warn("gapReport",e)}
+ return add}
 
 /* ===== V6.1 : សម្អាតសំឡេងមុនផ្ញើ Groq — band-pass សំឡេងមនុស្ស + ធ្វើឲ្យកម្រិតស្មើ ===== */
 function zsfBiquad(x,type,fc,fs){var w=2*Math.PI*fc/fs,c=Math.cos(w),a=Math.sin(w)/(2*0.7071),b0,b1,b2,a0=1+a,a1=-2*c,a2=1-a;
@@ -7067,7 +7096,7 @@ function zsfSpeechMask(pcm){
  for(f=0;f<nf;f++){var sum=0,o=f*FR;for(k=0;k<FR;k++){var v=dv.getInt16((o+k)*2,true)/32768;sum+=v*v}e[f]=Math.sqrt(sum/FR)}
  var sm=new Float32Array(nf);for(f=0;f<nf;f++){var a=0,c=0;for(k=-1;k<=1;k++){if(e[f+k]!==undefined){a+=e[f+k];c++}}sm[f]=a/c}
  var srt=Array.prototype.slice.call(sm).sort(function(a,b){return a-b}),fl=srt[Math.floor(nf*0.15)]||0,hi=srt[Math.floor(nf*0.9)]||0.05;
- var th=Math.max(0.008,fl*2.5,hi*0.06),m=new Uint8Array(nf),sp=0;
+ var th=Math.max(0.004,fl*2,hi*0.03),m=new Uint8Array(nf),sp=0;
  for(f=0;f<nf;f++){if(sm[f]>th){m[f]=1;sp++}}
  return {m:m,nf:nf,ratio:sp/Math.max(1,nf)}}
 function zsfSnapCues(pcm,cues0){
@@ -7078,7 +7107,7 @@ function zsfSnapCues(pcm,cues0){
   if(useful){
    var fa=Math.max(0,Math.floor(s/FT)),fb=Math.min(nf-1,Math.ceil(e/FT)),sp=0,i;
    for(i=fa;i<=fb;i++)sp+=m[i];
-   if((fb-fa+1)>=4&&sp/(fb-fa+1)<0.05)return;
+   if((fb-fa+1)>=4&&sp/(fb-fa+1)<0.02)return;
    var sa=Math.max(0,Math.floor(s/FT)),sb=Math.min(nf-2,Math.floor((e-0.1)/FT)),ns=-1;
    for(i=sa;i<=sb;i++){if(m[i]&&m[i+1]){ns=i;break}}
    if(ns>=0){var s2=ns*FT;if(s2>=s&&s2<e-0.15)s=s2}
@@ -7167,7 +7196,7 @@ async function groqTranscribe(prog){
  var segs=[].concat.apply([],res.map(function(x){return x||[]}));
  var gap=+$("#gap").value,H=(typeof ZSF_HALLUC!=="undefined")?ZSF_HALLUC:null;
  var __rawN=segs.length;var out=zsfPostClean(segs.filter(function(x){return x.t&&!(H&&H.test(x.t))}));window.__zsfGqStat={raw:__rawN,kept:out.length,dropped:__rawN-out.length,chunks:total};out=out.map(function(x){return {s:x.s,e:Math.max(x.s+.25,x.e),t:x.t}});
- try{var _ad=(localStorage.getItem("zsf_gapfill")!=="0")?await zsfGapFill(pcm,out,keys,prog):0;if(_ad)prog(99,"✅ ស្តារបានបន្ថែម "+_ad+" ឃ្លា")}catch(e){console.warn(e)}
+ try{var _ad=(localStorage.getItem("zsf_gapfill")!=="0")?await zsfGapFillAll(pcm,out,keys,prog):0;if(_ad)prog(99,"✅ ស្តារបានបន្ថែម "+_ad+" ឃ្លា")}catch(e){console.warn(e)}
  try{out=zsfSnapCues(pcm0,out)}catch(e){console.warn("snap",e)}try{var __n=pcm0.length>>1,__dv=new DataView(pcm0.buffer,pcm0.byteOffset,__n*2),__fb=320,__nf=Math.floor(__n/__fb),__R=new Float32Array(__nf),__aL=1-Math.exp(-2*Math.PI*300/16000),__aH=1-Math.exp(-2*Math.PI*3400/16000),__l1=0,__l2=0;for(var __f=0;__f<__nf;__f++){var __sm=0;for(var __p=__f*__fb;__p<(__f+1)*__fb;__p++){var __x=__dv.getInt16(__p*2,true);__l1+=__aL*(__x-__l1);var __hp=__x-__l1;__l2+=__aH*(__hp-__l2);__sm+=__l2*__l2}__R[__f]=Math.sqrt(__sm/__fb)}zsfFitDur(out,__R,0.02,"s","e","t");zsfOnsetFix(out,__R,0.02,"s","e")}catch(e){console.warn("onset",e)}
  out.sort(function(a,b){return a.s-b.s});
  for(var q=0;q<out.length-1;q++){if(out[q+1].s<out[q].e)out[q].e=Math.max(out[q].s+.2,out[q+1].s-.02)}
@@ -7336,7 +7365,7 @@ async function zsfTranscribeGroqMain(){
   if(model==="sens"&&!zsfSvNative()){try{alert("⚠️ APK នេះគ្មាន SenseVoice (svTranscribe មិនមាន) • ZSNative: "+(window.ZSNative?"មាន":"គ្មាន")+" • កំណែ Tools: "+(window.__ZSF_VER||"?"))}catch(_){}}
   var __sv=(model==="sens"&&zsfSvNative());var out;if(__sv){try{out=await zsfSenseVoice(function(p,m){setProgress(p,m)})}catch(__e){window.__zsfSvErr=String((__e&&__e.message)||__e);try{showToast("⚠️ SenseVoice បរាជ័យ — ប្តូរទៅ Groq ដោយស្វ័យប្រវត្តិ ("+window.__zsfSvErr+")",false)}catch(_){}setProgress(5,"⚠️ SenseVoice បរាជ័យ — ប្តូរទៅ Groq Whisper...");__sv=false;out=await groqTranscribe(function(p,m){setProgress(p,m)})}var __tt=0,__tc=0;out.forEach(function(c){__tt+=c.e-c.s;__tc+=String(c.t).replace(/\s/g,"").length});if(__sv&&__tc>0&&__tt/__tc>0.8&&localStorage.getItem("zsf_svindep")==="0"){setProgress(5,"⚠️ SenseVoice ចែកម៉ោងវែងពេក — ប្តូរទៅ Groq Whisper...");try{var __g=await groqTranscribe(function(p,m){setProgress(p,m)});if(__g&&__g.length>out.length){out=__g;__sv=false}}catch(_){}}}else out=await groqTranscribe(function(p,m){setProgress(p,m)});
   /* V27.2.9 : SenseVoice ក៏ស្តារឃ្លាដែលបាត់ដែរ (ប្រើ Groq ស្តាប់ម្តងទៀតតែកន្លែងដែលមានសំឡេងតែគ្មានអក្សរ) */
-  if(__sv){try{var __kk=G.filter(Boolean);if(__kk.length&&localStorage.getItem("zsf_gapfill")==="1"){window.__zsfGqModel="whisper-large-v3";try{zsfGq.cur=null}catch(_){}setProgress(96,"🔎 ស្តារឃ្លាដែលបាត់ (SenseVoice + Groq)...");var __w2=await extractVideoAudioV32Prototype(file),__u2=new Uint8Array(await __w2.arrayBuffer()),__o2=wavDataOffset(__u2),__p2=__u2.subarray(__o2,__o2+((__u2.length-__o2)&~1));var __ad2=await zsfGapFill(__p2,out,__kk,function(p,m){setProgress(p,m)});if(__ad2){out.sort(function(a,b){return a.s-b.s});out.forEach(function(c,q){var nx=out[q+1];if(nx&&nx.s-c.e<0)c.e=Math.max(c.s+.2,nx.s-.02)});window.__zsfSvGap=__ad2;try{showToast("✅ ស្តារបានបន្ថែម "+__ad2+" ឃ្លា",true)}catch(_){}}}}catch(__ge){console.warn("svgap",__ge)}}
+  if(__sv){try{var __kk=G.filter(Boolean);if(__kk.length&&localStorage.getItem("zsf_gapfill")!=="0"){window.__zsfGqModel="whisper-large-v3";try{zsfGq.cur=null}catch(_){}setProgress(96,"🔎 ស្តារឃ្លាដែលបាត់ (SenseVoice + Groq)...");var __w2=await extractVideoAudioV32Prototype(file),__u2=new Uint8Array(await __w2.arrayBuffer()),__o2=wavDataOffset(__u2),__p2=__u2.subarray(__o2,__o2+((__u2.length-__o2)&~1));var __ad2=await zsfGapFillAll(__p2,out,__kk,function(p,m){setProgress(p,m)});if(__ad2){out.sort(function(a,b){return a.s-b.s});out.forEach(function(c,q){var nx=out[q+1];if(nx&&nx.s-c.e<0)c.e=Math.max(c.s+.2,nx.s-.02)});window.__zsfSvGap=__ad2;try{showToast("✅ ស្តារបានបន្ថែម "+__ad2+" ឃ្លា",true)}catch(_){}}}}catch(__ge){console.warn("svgap",__ge)}}
   if(__sv){try{var __n0=out.length;out=zsfSvPost(out);window.__zsfSvMerge=__n0+"->"+out.length}catch(__pe){}}
   try{var __n1=out.length;out=zsfDropLatinGhost(out);if(out.length<__n1){window.__zsfGqStat=window.__zsfGqStat||{};window.__zsfGqStat.dropped=(window.__zsfGqStat.dropped||0)+(__n1-out.length)}}catch(__le){}
   setC(out);var __st=window.__zsfGqStat||{};setProgress(100,"✅ ទាញអក្សរ "+(__sv?"SenseVoice":"Groq")+" រួចរាល់ • "+out.length+" ឃ្លា"+(__st.dropped?" (ត្រង "+__st.dropped+" ឃ្លាលំអៀង/ស្ទួនចោល)":""),window.__fstep||1);
@@ -9663,7 +9692,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.7.0";
+  var EMB="28.7.3";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
