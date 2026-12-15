@@ -25,6 +25,8 @@
 <!-- V28.1.6 : Prompt បកប្រែ — បន្ថែម COMPLETE-THOUGHT TEST (ឃ្លាខ្លីត្រូវបញ្ចប់សេចក្តី ស្តាប់យល់ដោយខ្លួនឯង) + ចំណុចត្រួតពិនិត្យទី ១១ · ប្តូរ cache v16→v17 -->
 <!-- V28.1.5 : Prompt បកប្រែ — បន្ថែមច្បាប់ SHORT BUT COMPLETE (បកប្រែឱ្យខ្លីតាមថវិកាអក្សរ ដោយរក្សាអត្ថន័យ ឈ្មោះ លេខ ពាក្យបដិសេធ) · ប្តូរ cache បកប្រែ v15→v16 -->
 <!-- V28.1.4 : Prompt បកប្រែ — បន្ថែមប្រយោគអារម្មណ៍ក្នុងច្បាប់ទី ៤ + ឧទាហរណ៍សព្វនាមមិត្តជិតស្និទ្ធក្នុងច្បាប់ទី ១២ · ប្តូរ cache បកប្រែ v14→v15 -->
+<!-- V28.7.9 : ទុកដង្ហើមតួអង្គដើមវិញ — ក្នុងរបៀប "ពេញ" សំឡេងដើមត្រូវបិទតែពេលសំឡេងខ្មែរកំពុងអានប៉ុណ្ណោះ (បើកជាលំនាំដើម · zsf_keep_breath=0 ដើម្បីបិទ) -->
+<!-- V28.7.9 : EQ "ពិសិដ្ឋ និងស្រីមុំគំរូ" (ref/ref1) មានខ្យល់ស្រាលៗចុងឃ្លាវិញ (air .10/.13 ដូច natural) -->
 <!-- V28.1.3 : Prompt បកប្រែ — បន្ថែមពាក្យបញ្ចប់ ហាស ចុះ វើយ ហ្មង ចា៎ ក្នុងបញ្ជីច្បាប់ទី ៥ · ប្តូរ cache បកប្រែ v13→v14 -->
 <!-- V28.1.2 : Prompt បកប្រែ — បន្ថែមច្បាប់ទី ១៣ (ន័យបង្កប់ សុភាសិត ការលេងពាក្យ ត្រូវបត់បែនមិនបកប្រែតាមព្យញ្ជនៈ) · ប្តូរ cache បកប្រែ v12→v13 -->
 <!-- V28.6.09 : សំឡេងឌុប — អានស្របគ្នាច្រើនជាងមុន (Server នីមួយៗ 8→12 · សរុបអតិបរមា 48) ដើម្បីចំណាយពេលតិចជាងមុន · គ្មានអ្វីផ្សេងត្រូវបានប្តូរ (ដូចកំណែ 28.6.07) ; ជួប 429 ស្វ័យប្រវត្តិបន្ថយវិញ -->
@@ -34,7 +36,7 @@
 <!-- V28.0.7 : សំឡេងឌុប — ត្រឡប់ទៅអានស្របគ្នា ៨ ដូចលំនាំដើម (លឿន) ; retry ២ ស្របគ្នា -->
 <!-- V28.0.6 : សំឡេងឌុប — អានម្តងមួយឃ្លាតាមលំដាប់ (គ្មានសំណើស្របគ្នា ជៀសវាង rate limit និងសំឡេងច្រឡំ) ; retry ឃ្លាបរាជ័យម្តងមួយ ; ចង់លឿនជាងនេះ៖ localStorage zsf_tts_par=2..12 -->
 <!-- V28.0.5 : បកប្រែ — ពាក្យហៅ/ឋានៈតួអង្គឱ្យថេរ: (១) សៀវភៅរឿងអានរឿងច្រើនជាងមុន តួអង្គ ២០ គូហៅគ្នា ៤០ + ច្បាប់ចាក់សោពាក្យហៅ (២) តារាងហៅគ្នាដាក់ពីមុនគេក្នុង Prompt មិនត្រូវកាត់ចោល (៣) បន្ទាត់បរិបទ មុន ៤ + ក្រោយ ២ (៤) ប្តូរ cache បកប្រែ v12 -->
-<!-- V28.0.4 : ទុកដង្ហើម/សំឡេងដកដង្ហើមរបស់តួអង្គដើម — សំឡេងដើមត្រូវបិទ តែពេលសំឡេងខ្មែរកំពុងអានប៉ុណ្ណោះ (មិនបិទតាមការចាប់សំឡេងនិយាយដើម/SRT ទៀត) ; fade ខ្លី 0.04s ; សំឡេងខ្មែរចាប់ផ្ដើមតាមមាត់តួអង្គដូចមុន (zsf_keep_breath=0 ដើម្បីត្រឡប់ទៅចាស់) -->
+<!-- V28.0.4 : ទុកដង្ហើម/សំឡេងដកដង្ហើមរបស់តួអង្គដើម — សំឡេងដើមត្រូវបិទ តែពេលសំឡេងខ្មែរកំពុងអានប៉ុណ្ណោះ (មិនបិទតាមការចាប់សំឡេងនិយាយដើម/SRT ទៀត) ; fade ខ្លី 0.04s ; សំឡេងខ្មែរចាប់ផ្ដើមតាមមាត់តួអង្គដូចមុន (បើកជាលំនាំដើម · zsf_keep_breath=0 ដើម្បីបិទ) -->
 <!-- V28.0.3 : សំឡេងចិនដើមលេចចេញនៅដើម/ចុងឃ្លា — (១) តំបន់បិទសំឡេងដើមពង្រីក: មុន 0.18s ក្រោយ 0.30s ហើយចាប់សំឡេងស្រាលៗនៅគែម (២) fade-down 0.10s ហើយ zone ដែលចាប់ផ្ដើមជិតដើម window ឥឡូវបិទសំឡេងត្រឹមត្រូវ (៣) សំឡេងដើមគ្មាន SRT ចាប់ងាយជាងមុន -->
 <!-- V28.0.2 : ចាប់ប្រុស/ស្រីច្បាស់ជាងមុន — (១) CNN បើកជាលំនាំដើម ហើយស្តាប់តែផ្នែកដែលមានសំឡេងនិយាយពិត (២) ម៉ាស៊ីនសម្រេចតែឯងបានតែទំនុកចិត្ត ≥93% ហើយ CNN មិនប្រឆាំង (៣) ឃ្លាដែលមានប្រុស+ស្រីនិយាយក្នុងឃ្លាតែមួយ ត្រូវរកឃើញ → Gemini ស្តាប់ → កាត់ជា ២ ឃ្លា (ម៉ោង+អត្ថបទ) ម្នាក់ម្ដងស្លាក (zsf_mix=0 ដើម្បីបិទ) -->
 <!-- V28.0.1 : TTS — សម្អាតអត្ថបទ (ខ្មែរតែប៉ុណ្ណោះ) · ពិនិត្យប្រវែងសំឡេងខុសធម្មតា · retry ៥ ជុំ · អានស្របគ្នា ៨ (អតិបរមា ១២) · stretch ម្តងគត់ · បិទសំឡេងដើមដែលគ្មានក្នុង SRT ក្បែរឃ្លា (zsf_orphan_mute=0 ដើម្បីបិទ) -->
@@ -1174,8 +1176,8 @@ const EQ_PRESETS={
  fairy:{b:[[320,1.2,-3.2],[160,1.2,1],[2700,1,2.8]].concat([[4500,1.2,1.8]]),t:[10000,2.5],c:[-18,2.8,14,120,2]},
  pod:{hp:85,b:[[320,1.2,-3.5],[160,1.2,.8],[1200,1,1],[2700,1,2.8],[9000,1.2,2.2]],c:[-18,2.5,15,120,1.8]},
  flat:{b:[]},
- ref:{hp:70,b:[[150,1.1,1.2],[320,1.2,-1.2],[1400,.9,-1.8],[3000,1,-.8]],t:[6000,-2.5],c:[-21,3,12,160,2.2]},
- ref1:{hp:70,b:[[220,1.1,.8],[330,1.2,-1],[1500,.9,-1.5],[2600,1,-1.2]],t:[6000,-2.5],c:[-21,3,12,160,2.2]},
+ ref:{hp:70,b:[[150,1.1,1.2],[320,1.2,-1.2],[1400,.9,-1.8],[3000,1,-.8]],t:[6000,-2.5],c:[-21,3,12,160,2.2],air:.10},
+ ref1:{hp:70,b:[[220,1.1,.8],[330,1.2,-1],[1500,.9,-1.5],[2600,1,-1.2]],t:[6000,-2.5],c:[-21,3,12,160,2.2],air:.13},
  softstory:{hp:95,b:[[170,1.1,-.8],[320,1.2,-2],[1400,1,.3],[2800,1,.8],[6500,1.2,-1.3]],t:[9000,1.2],c:[-22,1.8,28,220,1]},
  softstory1:{hp:90,b:[[220,1.1,.6],[380,1.2,-1.8],[2200,1,1],[3400,1.4,-1.2],[7000,1.6,-2.4]],t:[10000,.6],c:[-20,1.5,25,240,0]},
  natural:{hp:70,b:[[150,1.1,1.2],[320,1.2,-1.2],[1400,.9,-1.8],[3000,1,-.8]],t:[6000,-2.5],c:[-21,3,12,160,2.2],air:.10},
@@ -2681,7 +2683,7 @@ function scheduleDub(items,t0,bus,bgG,base){
   const en=st+it.buf.duration;prevEnd=en;
   prevEnd=en;
  });
- if(bgG){for(const z of fxZones(items)){bgG.gain.setTargetAtTime(base*zsDk(),Math.max(0,t0+z[0]-.1),.04);bgG.gain.setTargetAtTime(base,t0+z[1],.07)}}
+ if(bgG){for(const z of ((zsfBgmGate()&&zsfKeepBreath())?items.map((it,i)=>[__P.st[i]-.04,__P.st[i]+it.buf.duration+.04]):fxZones(items))){bgG.gain.setTargetAtTime(base*zsDk(),Math.max(0,t0+z[0]-.1),.04);bgG.gain.setTargetAtTime(base,t0+z[1],.07)}}
  return delayed;
 }
 /* ===== SPMP4 : MP4 demux (H.264) + MP4 mux (H.264 + AAC/Opus) — គ្មាន library ក្រៅ ===== */
@@ -2917,6 +2919,7 @@ function fxSpeechZones(){
    if(!on&&st>=0){out.push([st*fs,i*fs]);if((i-st)*fs>=.2){if(q._on===null)q._on=st*fs;q._off=i*fs}st=-1;found=true}}
   if(!found)out.push([q.s,q.e])}
  return out.map(z=>[Math.max(0,z[0]-.12),z[1]+.25])}
+function zsfKeepBreath(){try{return localStorage.getItem("zsf_keep_breath")!=="0"}catch(e){return true}}
 function zsfBgmGate(){try{return localStorage.getItem("zsf_bgm_mode")!=="cut"}catch(e){return true}}
 function zsfGateSR(){try{var v=parseInt(localStorage.getItem("zsf_bgm_sr"));if(v>=16000&&v<=48000)return v}catch(e){}return 32000}
 function zsDk(){try{if(zsfBgmGate())return 0;if(localStorage.getItem("zsf_duck_v")!=="209"){localStorage.setItem("zsf_duck","0.03");localStorage.setItem("zsf_duck_v","209")}var x=parseFloat(localStorage.getItem("zsf_duck"));return isFinite(x)?Math.max(0,Math.min(1,x)):.03}catch(e){return .03}}
@@ -2953,7 +2956,7 @@ async function fxRenderWin(s0,s1,SR,bed,bedGain,plan,base,duck,zones){
  const ws=s0/SR,we=s1/SR,oc=new OfflineAudioContext(2,s1-s0,SR);
  const __pre=new Map();try{const ps=plan.filter(x=>!(x.en<=ws||x.st>=we));const rs=await Promise.all(ps.map(x=>fxClipFx(x.it,SR)));ps.forEach((x,i)=>{if(rs[i])__pre.set(x,rs[i])})}catch(e){}
  const bg=oc.createGain(),bus=oc.createGain();bg.connect(oc.destination);bus.connect(oc.destination);
- const zs=duck?zsMergeZ((zones||[]).concat(zsfBgmGate()?[]:plan.map(x=>[x.st-.06,x.en+.06]))):[];
+ const zs=duck?zsMergeZ((zsfBgmGate()&&zsfKeepBreath())?plan.map(x=>[x.st-.02,x.en+.02]):(zones||[]).concat(zsfBgmGate()?[]:plan.map(x=>[x.st-.06,x.en+.06]))):[];
  let init=bedGain;for(const z of zs)if(z[0]<=ws&&ws<z[1])init=bedGain*zsDk();
  bg.gain.setValueAtTime(init,0);
  if(bed){const bs=oc.createBufferSource();bs.buffer=bed;bs.connect(bg);bs.start(0,ws,we-ws)}
@@ -2965,8 +2968,9 @@ async function fxRenderWin(s0,s1,SR,bed,bedGain,plan,base,duck,zones){
  for(const z of zs){
   if(z[1]<=ws||z[0]>=we)continue;
   const a=z[0]-ws,b=z[1]-ws;
-  if(a-.15>0){g.setValueAtTime(bedGain,a-.15);g.linearRampToValueAtTime(bedGain*zsDk(),a)}else if(a>0){g.linearRampToValueAtTime(bedGain*zsDk(),a)}
-  if(b<dur){g.setValueAtTime(bedGain*zsDk(),Math.max(0,b));g.linearRampToValueAtTime(bedGain,b+.2)}}
+  const __kb=(zsfBgmGate()&&zsfKeepBreath()),__fi=__kb?.05:.15,__fo=__kb?.12:.2;
+  if(a-__fi>0){g.setValueAtTime(bedGain,a-__fi);g.linearRampToValueAtTime(bedGain*zsDk(),a)}else if(a>0){g.linearRampToValueAtTime(bedGain*zsDk(),a)}
+  if(b<dur){g.setValueAtTime(bedGain*zsDk(),Math.max(0,b));g.linearRampToValueAtTime(bedGain,b+__fo)}}
  return oc.startRendering()}
 
 async function doExportFast(){if(window.__zsfStop)throw window.__zsfStopErr();
@@ -7055,7 +7059,7 @@ async function zsfGapFill(pcm,out,keys,prog,o){
  var C=Math.max(1,Math.min(keys.length,3));var ws=[];for(var q=0;q<C;q++)ws.push(w());await Promise.all(ws);
  return added}
 
-/* V28.7.3 : ពិនិត្យ ២ ជុំ ស្តារឃ្លាបាត់ (ជុំ២ ប្រើម៉ូដែលម្យ៉ាងទៀត + ចាប់សំឡេងតូចខ្លាំងជាង) + រាយការណ៍កន្លែងនៅសង្ស័យ */
+/* V28.7.9 : ពិនិត្យ ២ ជុំ ស្តារឃ្លាបាត់ (ជុំ២ ប្រើម៉ូដែលម្យ៉ាងទៀត + ចាប់សំឡេងតូចខ្លាំងជាង) + រាយការណ៍កន្លែងនៅសង្ស័យ */
 async function zsfGapFillAll(pcm,out,keys,prog){
  var add=0,prev=null;
  try{add+=(await zsfGapFill(pcm,out,keys,prog))||0}catch(e){console.warn("gap1",e)}
@@ -9692,7 +9696,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.7.3";
+  var EMB="28.7.9";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
