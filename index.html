@@ -6378,7 +6378,7 @@ function zsfFitDur(L,R,F,ks,ke,tk){
     /* V27.6.0: 40 subtitle entries per Gemini batch; up to 2 time-separated compact frames per subtitle for lip-motion comparison. */
     var maxLines=40;
     var __chm=0;try{__chm=parseInt(localStorage.getItem("zsf_gem_chunks"),10)||0}catch(_){}
-    var maxSec=Math.max(20,Math.min(100,Math.floor(11*1024*1024/bps))),PAD=3,groups=[],cur=[];
+    /* V28.9.0: កាត់ជាភាគខ្លី 44 វិនាទី (សំឡេង 38s + PAD 3s ពីរចុង) ស្វ័យប្រវត្តិ */var maxSec=Math.max(20,Math.min(44,Math.floor(11*1024*1024/bps))),PAD=3,groups=[],cur=[];
     /* Fixed 3-minute analysis window; ignore stale legacy chunk-size preferences. */
     srtBlocks.forEach(function(b,i){if(__fastMode&&__pitchSet[i]&&__sample[i]===undefined)return;var t=times(b);
       if(cur.length){var span=(t.e-times(srtBlocks[cur[0]]).s)/1000;if(span>maxSec-2*PAD||cur.length>=maxLines){groups.push(cur);cur=[];}}
@@ -9692,7 +9692,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.8.0";
+  var EMB="28.9.0";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
