@@ -1721,6 +1721,28 @@ var ZSF_AUTO_PROMPT="STYLE (AUTO BY STORY): first infer from the story card, the
 function zsfStyleMode(){try{var v=localStorage.getItem("zsf_tr_style");return(v==="fun"||v==="narr"||v==="normal"||/^g:[a-z0-9_]+$/.test(v||""))?v:"auto"}catch(e){return "auto"}}
 function zsfStylePrompt(){var m=zsfStyleMode();if(m==="fun")return ZSF_FUN_PROMPT;if(m==="narr")return ZSF_NARR_PROMPT;if(m.slice(0,2)==="g:"){var g=gGenreByCode(m.slice(2));if(g)return "STYLE (GENRE = "+g[2]+"): the user fixed the story genre, so translate EVERY line in this genre's voice. GENRE GUIDANCE (Khmer): "+g[3]+" Keep each character's personality and forms of address consistent; if the story card lists characters from another era, still use their own era's register. Do NOT change the facts or meaning, do NOT add information and do NOT drop anything; shorten only by cutting filler words, never by cutting meaning. All other rules (numbers as Khmer words, no Latin letters, address terms, tags, numbering) still apply. MANDATORY: you MUST follow the STORY CARD (characters, forms of address, place and term names) and this STYLE on EVERY line. A line that ignores them is WRONG and will be rejected and re-requested, so never skip it."}return ZSF_AUTO_PROMPT}
 function zsfFunOn(){return zsfStyleMode()!=="normal"}
+/* V28.9.3: ពិនិត្យពាក្យញាតិ (ឪពុក ម្តាយ បង ប្អូន ជីតា ជីដូន) — បើអត្ថបទចិនមាន 爸/妈/哥/姐/弟/妹/爷爷/奶奶 តែខ្មែរប្រើពាក្យញាតិផ្សេង (ឧ. កូនហៅឪពុកថា បង) → បកម្តងទៀត */
+var ZSF_KINZ=[["F",/爸|父亲|爹/,/ឪពុក|ប៉ាប៉ា|ប៉ា(?![\u1780-\u17A1])|បិតា|ពុក(?!\u17D2)/,"ឪពុក/ប៉ា"],
+["M",/妈(?!的)|母亲/,/ម្តាយ|ម្ដាយ|ម៉ាក់|មាតា/,"ម្តាយ/ម៉ាក់"],
+["E",/哥(?!们|儿们)|姐(?!妹)/,/បង(?![\u17D2\u17CB])/,"បង"],
+["Y",/(?<!兄)弟|(?<!姐)妹/,/ប្អូន/,"ប្អូន"],
+["GP",/爷爷|外公/,/ជីតា|តា(?![\u1780-\u17A2\u17D2])/,"ជីតា/តា"],
+["GM",/奶奶|外婆/,/ជីដូន|យាយ/,"ជីដូន/យាយ"]];
+function zsfKinBlocks(s){var m={},re=/(?:^|\n)\s*(\d+)\s*\n[^\n]*-->[^\n]*\n([\s\S]*?)(?=\n\s*\n\s*\d+\s*\n[^\n]*-->|\s*$)/g,x;while((x=re.exec(String(s||""))))m[x[1]]=x[2].replace(/\n/g," ").trim();return m}
+function zsfKinCheck(src,t){
+ try{
+  var si=String(src||"").lastIndexOf("=== ORIGINAL SRT ===");
+  var sb=zsfKinBlocks(si>=0?String(src).slice(si):src),tb=zsfKinBlocks(t),bad=[];
+  if(Object.keys(tb).length<2)return "";
+  Object.keys(sb).forEach(function(k){
+   var zh=sb[k],km=tb[k];if(!zh||!km)return;
+   var need=[],have={},cs={};
+   ZSF_KINZ.forEach(function(z){if(z[1].test(zh)){need.push(z);cs[z[0]]=1}if(z[2].test(km))have[z[0]]=1});
+   if(!need.length)return;
+   var other=Object.keys(have).filter(function(c){return !cs[c]}).length;
+   need.forEach(function(z){if(!have[z[0]]&&other&&bad.length<8)bad.push("line "+k+": Chinese "+(zh.match(z[1])||[""])[0]+" must be Khmer "+z[3])})});
+  return bad.length?("kinship terms wrong: "+bad.join("; ")):"";
+ }catch(e){return ""}}
 async function zsfEnforce(F0,self,u,o,ENF){
  var r=await F0.call(self,u,o);
  if(!ENF)return r;
@@ -1737,12 +1759,13 @@ async function zsfEnforce(F0,self,u,o,ENF){
    if(/[A-Za-z]{2,}/.test(tt.replace(/\[[^\]]*\]/g,"").replace(/https?:\S+/g,"")))return "latin";
    var miss=[];for(var i=0;i<need.length;i++){var km=String(need[i].km).split(/[\/,|]/)[0].trim();if(km&&t.indexOf(km)<0)miss.push(km)}
    if(need.length>=2&&miss.length*2>need.length)return "names missing: "+miss.slice(0,6).join(", ");
+   var kb=zsfKinCheck(src,t);if(kb)return kb;
    return "";
   };
   var getT=function(resp){return resp.clone().json().then(function(d){var c=d&&d.candidates&&d.candidates[0];return c&&c.content&&c.content.parts?c.content.parts.map(function(p){return p.text||""}).join(""):""}).catch(function(){return ""})};
   var t=await getT(r),bad=check(t);
   var tries=0;
-  while(bad&&r.ok&&tries<3){
+  while(bad&&r.ok&&tries<(/^kinship/.test(bad)?1:3)){
    tries++;
    var j2=JSON.parse(o.body);
    var last=j2.contents[0].parts.length-1;
@@ -6425,6 +6448,8 @@ var prep=function(g){return (async function(){try{
     try{var __sel=(typeof selections!=="undefined"&&selections.geminiModel)||"";if(__sel&&!/pro/i.test(__sel)&&__LM.indexOf(__sel)<0)__LM.unshift(__sel)}catch(e){}
     var __all=keys(),__nChk=__all.length>=5?2:(__all.length>=3?1:0),__ks=__all.slice(0,__all.length-__nChk),__ckKeys=__all.slice(__all.length-__nChk),lanes=[];
     if(__ks.length){var __hv=__LM.filter(function(m){return !/lite/i.test(m)}),__lt=__LM.filter(function(m){return /lite/i.test(m)}),__nH=Math.max(__hv.length,Math.min(__ks.length,10));for(var __li=0;__li<__nH+__lt.length;__li++)lanes.push({id:__li,model:__li<__nH?__hv[__li%__hv.length]:__lt[__li-__nH],key:__ks[__li%__ks.length],dead:false,n:0})}
+    /* V28.9.4: ចែកតួ — ភាគ 44 វិនាទី ធ្វើស្របគ្នាបានច្រើនជាងមុន៖ 1 Key ធ្វើ 2 ភាគព្រមគ្នា (ម្នាក់ៗប្រើពេល ~40s ដូច្នេះមិនលើស RPM) · zsf_lane_mult=1 → ត្រឡប់ទៅរបៀបចាស់ · 3 → លឿនជាង */
+    try{var __lm=parseInt(localStorage.getItem("zsf_lane_mult"),10);if(!(__lm>=1&&__lm<=3))__lm=2;var __bl=lanes.filter(function(l){return !/lite/i.test(l.model)});for(var __mi=1;__mi<__lm;__mi++){__bl.forEach(function(l){if(lanes.length<24)lanes.push({id:lanes.length,model:l.model,key:l.key,dead:false,n:0})})}}catch(_){}
     var __chunks=groups.map(function(_,g){return {g:g,att:0,tried:{},busy:false,done:false,got:{},pp:null}});
     var __getP=function(c){if(!c.pp){c.pp=(prepChain=prepChain.then(function(){return prep(c.g)}))}return c.pp};
     var __alive=function(){return lanes.filter(function(l){return !l.dead}).length};
@@ -6441,7 +6466,7 @@ var prep=function(g){return (async function(){try{
         var c=__pick(L);
         if(!c){if(__chunks.every(function(x){return x.done}))return;if(!__alive())return;await __sl(300);continue}
         c.busy=true;c.t0=Date.now();window.__zsfRefParts=null;
-        prog("🎭 AI កំពុងស្តាប់សំឡេង ប្រុស/ស្រី • ក្រុម "+(c.g+1)+"/"+groups.length+" • "+L.model,10+Math.round(75*cgDone/Math.max(1,groups.length)));
+        prog("🎭 ចែកតួ · កំពុងស្តាប់ភាគទី "+(c.g+1)+" · រួច "+cgDone+"/"+groups.length+" ភាគ · នៅសល់ "+(groups.length-cgDone)+" · ស្របគ្នា "+lanes.length,10+Math.round(75*cgDone/Math.max(1,groups.length)));
         try{
           var P0=await Promise.race([__getP(c),new Promise(function(_,rj){setTimeout(function(){rj(new Error("រៀបចំសំឡេងយូរពេក"))},90000)})]);if(!P0)throw new Error("prep");
           var rs=await zsfTagOnce(P0.lines,ctx,P0.wav,P0.fr,L.key,L.model);if(c.done)continue;
@@ -6455,13 +6480,13 @@ var prep=function(g){return (async function(){try{
             c.done=true;if(miss)failed+=miss;cgDone++;
             var tail=groups[c.g].slice(-3).map(function(i){var m=TAG_RE.exec(srtBlocks[i].text||"");return m?("#"+srtBlocks[i].id+"="+m[1]):""}).filter(Boolean).join(", ");
             ctx=profText(profile)+(tail?((profile.length?". ":"")+"Tags of the last lines before this clip (id=tag): "+tail):"");
-            prog("🎭 AI ស្តាប់រួច "+cgDone+"/"+groups.length+" ក្រុម",10+Math.round(75*cgDone/Math.max(1,groups.length)));
+            prog("🎭 ចែកតួ ✓ រួច "+cgDone+"/"+groups.length+" ភាគ · នៅសល់ "+(groups.length-cgDone),10+Math.round(75*cgDone/Math.max(1,groups.length)));
           }
           window.__zsfTagLast=Date.now();
         }catch(e){
           if(c.done)continue;c.busy=false;c.att++;c.tried[L.id]=1;
           var st=e&&e.status,msg=String((e&&e.message)||e);window.__zsfTagErr=msg.slice(0,140);
-          console.warn("lane "+L.model+" failed",e);try{prog("🎭 ក្រុម "+(c.g+1)+"/"+groups.length+" បរាជ័យ ("+L.model+"): "+msg.slice(0,60)+" → សាកម្តងទៀត",10+Math.round(75*cgDone/Math.max(1,groups.length)))}catch(_){}
+          console.warn("lane "+L.model+" failed",e);try{prog("🎭 ចែកតួ · រួច "+cgDone+"/"+groups.length+" ភាគ · ភាគទី "+(c.g+1)+" ធ្វើឡើងវិញ ("+msg.slice(0,40)+")",10+Math.round(75*cgDone/Math.max(1,groups.length)))}catch(_){}
           if(st===404||st===401||st===403||(st===400&&/api key|invalid|expired/i.test(msg))){L.dead=true}
           else if(st===429){await __sl(25000)}
           else{await __sl(2500)}
@@ -7042,11 +7067,19 @@ async function zsfGapFill(pcm,out,keys,prog,o){
   if(cov/(r[1]-r[0])<(o.cov||0.5))gaps.push(r)});
  gaps=gaps.slice(0,300);if(!gaps.length)return 0;
  var H=(typeof ZSF_HALLUC!=="undefined")?ZSF_HALLUC:null,added=0,idx=0,st={ki:0,note:function(){}};
+ /* V28.9.2: ស្តារឃ្លាបាត់ — តឹងរ៉ឹងជាងមុន កុំឲ្យ Groq បន្ថែមពាក្យរវើរវាយកន្លែងគ្មានអ្នកនិយាយ (zsf_gap_strict=0 → ត្រឡប់ទៅរបៀបចាស់) */
+ var STR=true;try{STR=localStorage.getItem("zsf_gap_strict")!=="0"}catch(_){}
+ var NS=STR?(o.sens?0.5:0.7):(o.sens?0.98:0.95),LP=STR?(o.sens?-0.8:-1.0):(o.sens?-2.0:-1.7);
  async function w(){while(idx<gaps.length){var g=gaps[idx++],a=Math.max(0,g[0]-0.5),b=Math.min(dur,g[1]+0.5);
   if(b-a<0.6)continue;
   try{
    var part=pcm.subarray(Math.floor(a*16000)*2,Math.floor(b*16000)*2),j=await groqCall(wavChunk(zsfBoostPcm(part)),keys,st),cs=zsfGroqCues(j,a);
-   cs.forEach(function(c){if(!c.t||(H&&H.test(c.t)))return;if(c.nsp>(o.sens?0.98:0.95)||c.lp<(o.sens?-2.0:-1.7)||c.t.length<1)return;
+   cs.forEach(function(c){if(!c.t||(H&&H.test(c.t)))return;if(c.nsp>NS||c.lp<LP||c.t.length<1)return;
+    if(STR){var core=String(c.t).replace(ZSF_PUNC,""),dd=Math.max(0.2,c.e-c.s);
+     if(core.length<(o.sens?2:1))return;
+     if(zsfEffLang()==="zh"&&!/[\u4e00-\u9fff]/.test(core))return;
+     if(core.length/dd>14)return;
+     if(/(.{1,6})\1{2,}/.test(core))return;}
     var ov=0;out.forEach(function(x){var o2=Math.min(c.e,x.e)-Math.max(c.s,x.s);if(o2>0)ov+=o2});
     if(ov/Math.max(0.1,c.e-c.s)>0.5)return;
     out.push({s:c.s,e:Math.max(c.s+.25,c.e),t:c.t});added++})
@@ -8397,7 +8430,7 @@ window.zsfStoryBlock=function(){
  }catch(e){console.warn("story block",e)}
  /* V28.0.5: address table + rules go FIRST (never cut by the length limit) and a hard lock rule is added */
  try{var H="\n\n=== សៀវភៅរឿង (ត្រូវគោរពតាមនេះគ្រប់បន្ទាត់) ===";
-  if(C){C="\nច្បាប់ចាក់សោពាក្យហៅ — សំខាន់បំផុត៖ មុនបកប្រែបន្ទាត់នីមួយៗ ត្រូវសម្រេចថា នរណាកំពុងនិយាយ ទៅកាន់នរណា (ប្រើបន្ទាត់ជុំវិញ ភេទ tag [1]-[4] វ័យ និងទំនាក់ទំនង) រួចប្រើពាក្យហៅ/ពាក្យហៅខ្លួនឯងតាមតារាងខាងក្រោមតែមួយគត់ ពេញរឿង។ ហាមប្ដូរពាក្យ មីង/ប្អូន/បង/ម៉ាក់ ដោយចៃដន្យ។ មនុស្សវ័យក្មេងមិនត្រូវហៅខ្លួនឯងដោយពាក្យរបស់អ្នកធំជាង (មីង ពូ ម៉ាក់ ជីដូន...) ទេ។ បើមិនប្រាកដអ្នកនិយាយ ឬអ្នកស្ដាប់ ត្រូវប្រើ ខ្ញុំ/អ្នក ឬឈ្មោះ ជាជាងទាយពាក្យញាតិខុស។"+C;
+  if(C){C="\nច្បាប់ចាក់សោពាក្យហៅ — សំខាន់បំផុត៖ មុនបកប្រែបន្ទាត់នីមួយៗ ត្រូវសម្រេចថា នរណាកំពុងនិយាយ ទៅកាន់នរណា (ប្រើបន្ទាត់ជុំវិញ ភេទ tag [1]-[4] វ័យ និងទំនាក់ទំនង) រួចប្រើពាក្យហៅ/ពាក្យហៅខ្លួនឯងតាមតារាងខាងក្រោមតែមួយគត់ ពេញរឿង។ ហាមប្ដូរពាក្យ មីង/ប្អូន/បង/ម៉ាក់ ដោយចៃដន្យ។ មនុស្សវ័យក្មេងមិនត្រូវហៅខ្លួនឯងដោយពាក្យរបស់អ្នកធំជាង (មីង ពូ ម៉ាក់ ជីដូន...) ទេ។ បើមិនប្រាកដអ្នកនិយាយ ឬអ្នកស្ដាប់ ត្រូវប្រើ ខ្ញុំ/អ្នក ឬឈ្មោះ ជាជាងទាយពាក្យញាតិខុស។ ពាក្យញាតិដែលមានក្នុងអត្ថបទចិនត្រូវបកឲ្យត្រូវដូចគ្នា៖ 爸/父亲=ឪពុក/ប៉ា · 妈/母亲=ម្តាយ/ម៉ាក់ · 哥/姐=បង · 弟/妹=ប្អូន · 爷爷=ជីតា · 奶奶=ជីដូន — ហាមបកជាពាក្យញាតិផ្សេង (ឧ. កូនហៅឪពុកថា បង ឬហៅម្តាយថា បង)។"+C;
    if(o.indexOf(H)===0)o=H+C+o.slice(H.length);else o=C+o}}catch(e){}
  return o};
 /* V17.1: ស្ទីលបកប្រែ = ជ្រើសប្រភេទសាច់រឿងដោយដៃ ឬស្វ័យប្រវត្តិ (វិភាគ SRT) */
@@ -9692,7 +9725,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.9.0";
+  var EMB="28.9.4";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
