@@ -1235,6 +1235,19 @@ function zsfStripDur(t){
  t=t.replace(/\s*[\[\(]\s*(?:min\s*[0-9]+\s*,\s*)?max\s*[0-9]+\s*[\]\)]/gi," ");
  return t.replace(/[ \t]{2,}/g," ")}
 window.zsfStripDur=zsfStripDur;
+/* V28.9.11: remove budget numbers the AI may echo (e.g. "30 ...", "[16] ...", "[min 25, max 31]") so the voice never reads them */
+function zsfStripBudget(src,t){
+ t=String(t==null?"":t);src=String(src==null?"":src);
+ t=t.replace(/\s*[\[\(\uFF08\u3010]\s*(?:min\s*[0-9]+\s*[,\uFF0C-]\s*)?max\s*[0-9]+\s*[\]\)\uFF09\u3011]/gi," ");
+ t=t.replace(/(^|\s)(?:min|max)\s*[0-9]+(?:\s*[,\uFF0C]\s*(?:min|max)\s*[0-9]+)?(?=\s|$)/gi,"$1");
+ if(!/[\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341\u767E\u5343\u4E07\u4E24\u96F6\u3007]/.test(src)){
+  var nd=function(s){return String(s).replace(/[\uFF10-\uFF19]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[\u17E0-\u17E9]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-6112)})},D={},m,rx=/[0-9\uFF10-\uFF19]+/g,sn=nd(src);
+  while((m=rx.exec(sn)))D[m[0]]=1;
+  t=t.replace(/^\s*(?:[\[\(\uFF08\u3010]?\s*[0-9\uFF10-\uFF19\u17E0-\u17E9]{1,3}(?:\s*[-\u2013~\uFF5E]\s*[0-9\uFF10-\uFF19\u17E0-\u17E9]{1,3})?\s*[\]\)\uFF09\u3011]?\s*[:\uFF1A.,\u3001\-\u2013\u2014)]*\s*)+(?=[\u1780-\u17DD])/,function(all){
+   var ns=all.match(/[0-9\uFF10-\uFF19\u17E0-\u17E9]+/g)||[];
+   for(var i=0;i<ns.length;i++)if(D[nd(ns[i])])return all;
+   return ""})}
+ return t.replace(/[ \t]{2,}/g," ").trim()}
 /* V27.5.1: text sent to TTS must never contain tags / line numbers / SRT timestamps (otherwise TTS reads "one", "two"...) */
 function zsfTtsClean(t){
  var DG="[0-9\\uFF10-\\uFF19\\u17E0-\\u17E9]";
@@ -2500,11 +2513,11 @@ async function dubAudio(text,slot,p,slotD){
  let cur=base,buf;
  const __ch=(text.match(/[\u1780-\u17FF]/g)||[]).length,__vk=voiceOfSlot(slot),__SP=(window.__zsfSpc=window.__zsfSpc||{}),__st=(__SP[__vk]=__SP[__vk]||{n:0,u:0});
  /* V27.8.21: ទាយប្រវែងសំឡេងពីចំនួនអក្សរ → បើវែងជាងពេល សុំល្បឿនត្រឹមត្រូវតែម្តងដំបូង (មិនសុំ TTS ២-៣ដងទៀត) */
- if(slotD>0&&auto>0&&__ch>=4&&__st.n>=8){const pd=__ch*__st.u/base;if(pd>slotD*1.1){const t0=Math.min(base*(pd/slotD),Math.min(base*(1+auto/100),1.7));if(t0>base*1.02)cur=t0}}
+ if(slotD>0&&auto>0&&__ch>=4&&__st.n>=8){const pd=__ch*__st.u/base;if(pd>slotD*1.1){const t0=Math.min(base*(pd/slotD),Math.min(base*(1+auto/100),1.8));if(t0>base*1.02)cur=t0}}
  try{buf=await ttsBuf(text,slot,pitch,Math.round((cur-1)*100))}catch(e){return dubAudioLocal(text,slot,p,slotD)}
  try{if(cur===base&&__ch>=4&&buf.duration>.2){const u=buf.duration*cur/__ch;__st.u=__st.n<8?(__st.u*__st.n+u)/(__st.n+1):__st.u*.85+u*.15;__st.n++}}catch(_){}
  if(!(slotD>0))return{buf,boost:false,tt:cur};
- if(auto>0){const cap=Math.min(base*(1+auto/100),1.7);
+ if(auto>0){const cap=Math.min(base*(1+auto/100),1.8);
   for(let it=0;it<3;it++){
    const d=buf.duration;if(d<=slotD*1.02)break;
    const tot=Math.min(cur*(d/slotD)*1.02,cap);if(tot<=cur*1.015)break;
@@ -2514,7 +2527,7 @@ async function dubAudio(text,slot,p,slotD){
   if(cur>base*1.03&&buf.duration<slotD*.88){const t2=Math.max(base,cur*(buf.duration/slotD)*1.02);if(t2<cur*.97){try{const nb=await ttsBuf(text,slot,pitch,Math.round((t2-1)*100));if(nb.duration<=slotD*1.02){buf=nb;cur=t2}}catch(e){}}}}
  let forced=1;
  if(zsfFitOn()&&buf.duration>slotD){
-  const FM=zsfFit("fmax",1.7);let allow=Math.max(1,FM/Math.max(cur,1)),need=Math.min(buf.duration/(slotD*.97),allow);
+  const FM=zsfFit("fmax",1.8);let allow=Math.max(1,FM/Math.max(cur,1)),need=Math.min(buf.duration/(slotD*.97),allow);
   for(let f=0;f<2&&need>1.01;f++){
    try{buf=wsolaStretch(buf,need)}catch(e){break}
    forced*=need;const nl=buf.duration;if(nl<=slotD)break;
@@ -2722,7 +2735,7 @@ function zsfDubTag(){
 function zsfTrimFade(buf,maxSec){try{const sr=buf.sampleRate,n=Math.max(1,Math.floor(maxSec*sr));if(n>=buf.length)return buf;const nb=new AudioBuffer({length:n,numberOfChannels:buf.numberOfChannels,sampleRate:sr});const fl=Math.min(n,Math.floor(.06*sr));for(let c=0;c<buf.numberOfChannels;c++){const src=buf.getChannelData(c),dst=nb.getChannelData(c);for(let i=0;i<n;i++)dst[i]=src[i];for(let i=0;i<fl;i++)dst[n-1-i]*=i/fl}return nb}catch(e){return buf}}
 function zsfPlaceItems(items){
  /* V27.8.8: each Khmer line starts on its SRT time; the silence before the next SRT line is the breath (kept >= breath). No long drift: push at most 0.6s. */
- const FM=zsfFit("fmax",1.7),ON=zsfFitOn(),DLY=zsfFit("delay",0),GAP=zsfFit("breath",.22),PUSH=zsfFit("push",.6);
+ const FM=zsfFit("fmax",1.8),ON=zsfFitOn(),DLY=zsfFit("delay",0),GAP=zsfFit("breath",.22),PUSH=zsfFit("push",.6);
  let cursor=0,delayed=0;const st=[],PL=[];
  items.forEach((it,i)=>{
   const b0=it.buf0||(it.buf0=it.buf);let buf=b0,o0=Math.max(0,fxOn(it.q)+DLY);const want=o0,prevEnd=i?cursor-GAP:0;
@@ -7575,7 +7588,7 @@ async function translateAll(){
  var zk=function(j){return zsfTrKey(tv,ctx+"#one1",plain(j))};
  /* ២. យកពី Cache មុន */
  var all=[];for(var i=0;i<N;i++)all.push(i);
- try{var hits=await zsfTrGetMany(all.map(zk));hits.forEach(function(h,j){if(h)h=zsfStripDur(h);if(h&&zsfTrOk(tv,plain(j),h)){out[j]=h;try{ZST.hit++}catch(_){}live(j)}else{try{ZST.miss++}catch(_){}}})}catch(e){}
+ try{var hits=await zsfTrGetMany(all.map(zk));hits.forEach(function(h,j){if(h)h=zsfStripBudget(plain(j),zsfStripDur(h));if(h&&zsfTrOk(tv,plain(j),h)){out[j]=h;try{ZST.hit++}catch(_){}live(j)}else{try{ZST.miss++}catch(_){}}})}catch(e){}
  /* ៣. បែងចែកជាក្រុម */
  var B=isLocal?Math.min(60,Math.max(8,Math.ceil(N/20))):25,queue=[],liveB=[],pend=all.filter(function(j){return out[j]===null});
  for(var q=0;q<pend.length;q+=B)queue.push(pend.slice(q,q+B));
@@ -7583,7 +7596,7 @@ async function translateAll(){
  /* ៤. បកប្រែ ១ ក្រុម ដោយ Key ១ */
  async function runBatch(idxs,key){
   var f=idxs[0],l9=idxs[idxs.length-1],prev=f>0?[f-4,f-3,f-2,f-1].filter(function(k){return k>=0}).map(plain).join(" / "):"",nxt=[l9+1,l9+2].filter(function(k){return k<N}).map(plain).join(" / ");
-  var prompt=HEAD+(tv==="km"?"\nAt the end of each numbered line, (N.Ns) is the mouth time and [min A, max M] is the Khmer letter range that exactly fills that mouth time (a line without min only has the maximum). The spoken Khmer must START when the mouth starts and FINISH when the mouth stops: not before (never shorter than A), not after (never longer than M). Translate AND fit in ONE step: write the Khmer directly inside A to M letters (at most 10 percent over M, and only when the meaning truly needs it) while keeping every clause, name, number, negation, question and the full meaning. If the natural Khmer is shorter than A, lengthen it naturally with the address word, a fitting ending particle or the emotion already in the source, never with new facts or empty padding. Never cut a sentence in the middle: each line must be a complete natural sentence that a listener understands alone. A line already inside the range stays unchanged. NEVER copy (N.Ns), [min A, max M] or any number of seconds into your translation.":"")+(prev?"\nPrevious lines for context only, do NOT translate them: "+prev:"")+(nxt?"\nNext lines for context only, do NOT translate them: "+nxt:"")+"\n"+idxs.map(function(j,x){return (x+1)+". "+src[j].t.replace(/\n/g," ")+(tv==="km"?" ("+Math.max(0.3,(+src[j].e-+src[j].s)||0.3).toFixed(1)+"s) ["+(hint(j)>=12?"min "+Math.round(hint(j)*0.8)+", ":"")+"max "+hint(j)+"]":"")}).join("\n");
+  var prompt=HEAD+(tv==="km"?"\nAt the end of each numbered line, (N.Ns) is the mouth time and [min A, max M] is the Khmer letter range that exactly fills that mouth time (a line without min only has the maximum). The spoken Khmer must START when the mouth starts and FINISH when the mouth stops: not before (never shorter than A), not after (never longer than M). Translate AND fit in ONE step: write the Khmer directly inside A to M letters (at most 10 percent over M, and only when the meaning truly needs it) while keeping every clause, name, number, negation, question and the full meaning. If the natural Khmer is shorter than A, lengthen it naturally with the address word, a fitting ending particle or the emotion already in the source, never with new facts or empty padding. Never cut a sentence in the middle: each line must be a complete natural sentence that a listener understands alone. A line already inside the range stays unchanged. NEVER copy (N.Ns), [min A, max M] or any number of seconds into your translation. Every output line must begin directly with Khmer letters: never write the budget numbers or any other number before, inside or after the line unless the source line itself contains that number.":"")+(prev?"\nPrevious lines for context only, do NOT translate them: "+prev:"")+(nxt?"\nNext lines for context only, do NOT translate them: "+nxt:"")+"\n"+idxs.map(function(j,x){return (x+1)+". "+src[j].t.replace(/\n/g," ")+(tv==="km"?" ("+Math.max(0.3,(+src[j].e-+src[j].s)||0.3).toFixed(1)+"s) ["+(hint(j)>=12?"min "+Math.round(hint(j)*0.8)+", ":"")+"max "+hint(j)+"]":"")}).join("\n");
   var t0=Date.now(),allIn=function(){return idxs.every(function(j){return out[j]!==null})};
   while(Date.now()-t0<100000&&!abort){
    if(dead[key])return;
@@ -7599,7 +7612,7 @@ async function translateAll(){
      var txt;try{txt=await Promise.race([requestGeminiOnce(prompt,key,m,false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},60000)}),doneP])}finally{clearInterval(__iv)}
      if(txt==="__ZSF_DONE__")return;
      var arr=zsfParseNumbered(txt,idxs.length),ok=0,puts=[];
-     arr.forEach(function(v,x){if(v===null)return;var j=idxs[x],t=v.replace(ZSF_TAGANY,"").replace(/\s*\(\d+(?:\.\d+)?\s*s\)\s*$/i,"");t=zsfStripDur(t).trim();
+     arr.forEach(function(v,x){if(v===null)return;var j=idxs[x],t=v.replace(ZSF_TAGANY,"").replace(/\s*\(\d+(?:\.\d+)?\s*s\)\s*$/i,"");t=zsfStripBudget(plain(j),zsfStripDur(t));
       if(out[j]===null&&zsfTrOk(tv,plain(j),t)){out[j]=t;ok++;puts.push([zk(j),t]);live(j)}else if(out[j]===null&&/^km/i.test(tv)&&zsfKhForeign(t)){var __c=zsfKhClean(t);if(/[\u1780-\u17FF]/.test(__c)){(window.__zsfSalv=window.__zsfSalv||{})[zk(j)]=__c}}});
      if(puts.length){try{zsfTrPutMany(puts)}catch(_){}}
      if(ok>0)return;
@@ -7664,12 +7677,12 @@ async function translateAll(){
     for(var c2=0;c2<bad.length;c2+=15)groups.push(bad.slice(c2,c2+15));
     var shW=async function(wk){var key2=alive[wk%alive.length];if(wk>0)await sleep(wk*200);
      while(!abort&&gi<groups.length&&Date.now()-shT0<45000){
-     var grp=groups[gi++],spr="ROLE: expert Khmer subtitle editor for a dubbed Chinese short drama.\nEach numbered item gives the ORIGINAL Chinese line, the CURRENT Khmer translation and MAX (the maximum number of Khmer letters that fits the speaker's mouth time).\nTASK: rewrite the CURRENT Khmer so it is at most MAX letters (a little over is allowed ONLY if the meaning needs it) WITHOUT losing meaning; aim for MAX or just under it (a tiny cut is not enough) but never so short that it sounds clipped. KEEP: every name, number (as Khmer words), negation (មិន កុំ គ្មាន), question, the key fact, the emotion, the speaker's register and the fitting ending word and end mark. DELETE only: filler words, repeated words, empty connectors and subject pronouns that the verb already makes clear; use short spoken words (បើ not ប្រសិនបើ, ព្រោះ not ដោយសារតែ, ពេល not នៅពេលដែល). The result must be a complete natural sentence that a listener understands without the Chinese. Never end mid-sentence and never remove the verb, the object or who-does-what-to-whom. Check it against the ORIGINAL once more: nothing important may be missing and nothing may be added. If the line cannot be shortened without losing meaning, output the CURRENT line unchanged.\nNumbers as Khmer words; no Latin letters; never the repeat sign ៗ.\nOUTPUT: only the numbered lines, same order, one line per item, no notes.\n"+grp.map(function(g,x){return (x+1)+". ORIGINAL: "+plain(g.j).replace(/\n/g," ")+" | CURRENT: "+out[g.j]+" | MAX: "+g.bd}).join("\n");
+     var grp=groups[gi++],spr="ROLE: expert Khmer subtitle editor for a dubbed Chinese short drama.\nEach numbered item gives the ORIGINAL Chinese line, the CURRENT Khmer translation and MAX (the maximum number of Khmer letters that fits the speaker's mouth time).\nTASK: rewrite the CURRENT Khmer so it is at most MAX letters (a little over is allowed ONLY if the meaning needs it) WITHOUT losing meaning; aim for MAX or just under it (a tiny cut is not enough) but never so short that it sounds clipped. KEEP: every name, number (as Khmer words), negation (មិន កុំ គ្មាន), question, the key fact, the emotion, the speaker's register and the fitting ending word and end mark. DELETE only: filler words, repeated words, empty connectors and subject pronouns that the verb already makes clear; use short spoken words (បើ not ប្រសិនបើ, ព្រោះ not ដោយសារតែ, ពេល not នៅពេលដែល). The result must be a complete natural sentence that a listener understands without the Chinese. Never end mid-sentence and never remove the verb, the object or who-does-what-to-whom. Check it against the ORIGINAL once more: nothing important may be missing and nothing may be added. If the line cannot be shortened without losing meaning, output the CURRENT line unchanged.\nNumbers as Khmer words; no Latin letters; never the repeat sign ៗ.\nOUTPUT: only the numbered lines, same order, one line per item, no notes. Never write the MAX number or any other number that is not in the ORIGINAL line.\n"+grp.map(function(g,x){return (x+1)+". ORIGINAL: "+plain(g.j).replace(/\n/g," ")+" | CURRENT: "+out[g.j]+" | MAX: "+g.bd}).join("\n");
      var done2=false;
      for(var mi2=0;mi2<mods.length&&!done2;mi2++){if(zsfTrCooled(key2,mods[mi2]))continue;if(Date.now()-shT0>45000)break;
       try{var tx2=await Promise.race([requestGeminiOnce(spr,key2,mods[mi2],false),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},20000)})]);
        var ar2=zsfParseNumbered(tx2,grp.length),pp=[];
-       ar2.forEach(function(v,x){if(v===null)return;var g=grp[x],t=String(v).replace(ZSF_TAGANY,"").replace(/\s*\(\d+(?:\.\d+)?\s*s\)\s*$/i,"");t=zsfStripDur(t).trim();var nn=kl(t),on=kl(out[g.j]);if(t&&zsfTrOk(tv,plain(g.j),t)&&zsfLenGuard(out[g.j],t)&&nn<on&&nn>=Math.max(Math.min(on,g.bd)*0.5,on*0.6,g.bd>=12?g.bd*0.8:0)){out[g.j]=t;pp.push([zk(g.j),t]);live(g.j)}});
+       ar2.forEach(function(v,x){if(v===null)return;var g=grp[x],t=String(v).replace(ZSF_TAGANY,"").replace(/\s*\(\d+(?:\.\d+)?\s*s\)\s*$/i,"");t=zsfStripBudget(plain(g.j),zsfStripDur(t));var nn=kl(t),on=kl(out[g.j]);if(t&&zsfTrOk(tv,plain(g.j),t)&&zsfLenGuard(out[g.j],t)&&nn<on&&nn>=Math.max(Math.min(on,g.bd)*0.5,on*0.6,g.bd>=12?g.bd*0.8:0)){out[g.j]=t;pp.push([zk(g.j),t]);live(g.j)}});
        if(pp.length)zsfTrPutMany(pp);done2=true}catch(e2){}
      }
      gDone++;try{setProgress(93+Math.round(6*gDone/groups.length),"✂️ កំពុងកាត់ឃ្លាវែងពេក "+gDone+"/"+groups.length+" ក្រុម...")}catch(_){}
@@ -9731,7 +9744,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.9.11";
+  var EMB="28.9.12";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
