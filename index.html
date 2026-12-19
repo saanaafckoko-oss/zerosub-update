@@ -1,4 +1,6 @@
 ><!DOCTYPE html>
+<!-- V28.9.7 : របាយការណ៍ចុងក្រោយ — ឃ្លាត្រូវពិនិត្យបង្ហាញម៉ោង [នាទី:វិនាទី] មិនស្មាន · ចំនួនឃ្លាអាន/សរុប · ពេលសរុប · កូដផ្សេងមិនប្តូរ -->
+<!-- V28.9.6 : សំឡេងឌុប លឿនជាងមុន — អានស្របគ្នាច្រើនជាងមុន (Server × 8 · អតិបរមា 48 · localStorage zsf_tts_par 1-16) · ជួប 429 ច្រើន → បន្ថយ worker ស្វ័យប្រវត្តិ ហើយបង្កើនវិញពេលស្ងប់ · ជុំអានឃ្លាបរាជ័យ 4→8 ស្របគ្នា · retry 429/502/503/504 នៅដដែល (សំណើដដែល Server ដដែល ≤3ដង រង់ចាំ 3–5វិ) -->
 <!-- V28.9.5 : SenseVoice + Groq ត្រឡប់ទៅកូដចាស់ទាំងស្រុង · កាត់សំឡេង BGM (fxRenderWin) ត្រឡប់ទៅកូដចាស់ · សំឡេងឌុប — ដក parallel probing, retry 429/502/503/504 សំណើដដែល Server ដដែល អតិបរមា 3ដង រង់ចាំ 3–5វិ · LOG ពិនិត្យ time base / frame rate / sample rate -->
 <!-- V28.6.30 : Prompt បកប្រែ — បន្ថែមចំណុចល្អពី Prompt V2 ដែលមិនទាន់មាន: (១) អារម្មណ៍ថ្មី គំរាម ក្រអឺតក្រទម បន្ទាបបន្ថោក គោរព ភ្ញាក់ផ្អើល (ច្បាប់ ៣) (២) សួរក្នុងចិត្តមុនបកប្រែ + កុំប្តូរពាក្យហៅដោយចៃដន្យ (ច្បាប់ ១២) (៣) ច្បាប់ទី ១៤ ពាក្យពិសេស/ងារ/រឿងប្រព័ន្ធឱ្យថេរ (៤) ច្បាប់ទី ១៥ ក្រុមមកជាផ្នែករឿងតែមួយ + ហាមឃ្លាបែបចិន (៥) បន្ថែមក្នុងបញ្ជីត្រួតពិនិត្យចុងក្រោយ · ផ្នែកបច្ចេកទេសមិនប៉ះពាល់ · ប្តូរ cache បកប្រែ v21→v22 -->
 <!-- V28.6.09 : ជួសជុល ចែកតួ (Step 2) គាំងត្រង់ ~42% — (១) ឆែកតួបន្ថែម (Key ពិនិត្យ) មិនគណនា pitch ដដែលៗរាល់ ០.៣ វិ ហើយមិនបើកវីដេអូរូបភាពទៀត (បង្កើតភាពយឺត/គាំង) (២) ជួរកត់ត្រាការរង់ចាំ: ប្រើពេលជាប់ ៥ នាទីដោយគ្មានវឌ្ឍនភាពពិតប្រាកដ → ឈប់ ហើយបន្តដោយលទ្ធផលដែលមាន (៣) បង្ហាញមូលហេតុពិតនៅលើរបារ (កូតា/យឺត/Key) (៤) រៀបចំសំឡេងមានពេលកំណត់ ៩០ វិ · បិទ ៖ zsf_tag_stall=វិនាទី -->
@@ -2519,6 +2521,14 @@ function zsfCueSig(){let h=0,n=0;for(const q of cues){const t=String(q.t||"")+"|
 /* V28.0.1: text sent to TTS = Khmer letters only (zsfCleanTTS was defined but never used -> stray symbols/Chinese/emoji were spoken as phantom sounds) */
 function zsfTtsText(t){var r=(/[\u1780-\u17FF]/.test(t)?zsfLatinToKhmer:function(x){return x})(zsfNumToKhmer(zsfTtsClean(t)));
  if(/[\u1780-\u17FF]/.test(r)){try{var c=zsfCleanTTS(r).replace(/\.{2,}/g,"\u0001").replace(/([,.!?])[\s,.!?]*\1+/g,"$1").replace(/\s*\u0001\s*/g,"... ").replace(/\s+$/,"");r=/[\u1780-\u17B3]/.test(c)?c:""}catch(e){}}return r}
+/* V28.9.6: pool ស្របគ្នា — worker ទាំង N ចាប់ការងារពីជួរតែមួយ · បើជួប 429 ≥3 ដង → បន្ថយចំនួន worker សកម្ម (×0.75, តិចបំផុត min(6,N)) · ស្ងប់ 20 ការងារ → បង្កើនវិញ +2 */
+async function zsfRunPool(N,W,run,get429){
+ let next=0,cap=W,hits=0,calm=0,last=get429();const floor=Math.min(6,W);
+ const adj=()=>{const c=get429(),d=c-last;last=c;
+  if(d>0){hits+=d;calm=0;if(hits>=3){cap=Math.max(floor,Math.floor(cap*.75));hits=0}}
+  else if(++calm>=20){calm=0;hits=0;if(cap<W)cap=Math.min(W,cap+2)}};
+ const wkr=async id=>{while(next<N){if(id>=cap){await __sleep(300);continue}const i=next++;try{await run(i)}finally{adj()}}};
+ await Promise.all(Array.from({length:W},(_,id)=>wkr(id)))}
 async function buildDub(btn){
  /* V27.5.5 safety gate: never let an untagged line silently fall back to the male TTS voice. */
  const __missingVoice=cues.filter(function(q){return String(q.t||"").trim()&&!/^\s*\[[1-4]\]/.test(String(q.t||""))});
@@ -2562,14 +2572,13 @@ async function buildDub(btn){
    try{window.__zsfDubLog=(window.__zsfDubLog||[]).filter(x=>!(x.n===ji+1&&x.fail));window.__zsfDubLog.push({n:ji+1,fail:1,err:String(e&&e.message||e),start:j.eff.s,end:j.eff.e})}catch(_){}
    return false}
  }
- async function wk(){
-  while(next<J2.length){
-   const ji=next++;
+ /* V28.9.6: អានស្របគ្នាច្រើនជាងមុន (Server × zsf_tts_par · លំនាំដើម 8 · អតិបរមា 48) + បន្ថយស្វ័យប្រវត្តិពេលជួប 429 ច្រើន ហើយបង្កើនវិញពេលស្ងប់ */
+ const __okSrv=Math.max(1,ttsList().filter(u=>!(__ttsH[u]&&__ttsH[u].until>Date.now())).length),__PAR=Math.max(1,Math.min(16,parseInt((function(){try{return localStorage.getItem("zsf_tts_par")}catch(e){return null}})())||8));
+ const __W=Math.max(1,Math.min(J2.length,Math.min(48,Math.max(8,__okSrv*__PAR))));window.__zsfDubW=__W;
+ await zsfRunPool(J2.length,__W,async ji=>{
    if(!(await one(ji)))FLD.push(ji);
    done++;{let eta="";if(done>=6){const sc=(Date.now()-T0d)/done*(J2.length-done)/1000;eta=" • នៅសល់ ~"+(sc>=90?Math.round(sc/60)+" នាទី":Math.max(1,Math.round(sc))+" វិនាទី")}btn.textContent=`🎙 កំពុងបង្កើតសំឡេងខ្មែរ ${done}/${J2.length}`+eta}
-  }
- }
- await Promise.all(Array.from({length:Math.max(1,Math.min(Math.min(24,Math.max(6,Math.max(1,ttsList().filter(u=>!(__ttsH[u]&&__ttsH[u].until>Date.now())).length)*3)),J2.length))},wk));const __m2=Date.now();
+ },()=>((window.__zsfReq||{}).r429||0));const __m2=Date.now();
  /* V27.8.19: ឃ្លាណាបរាជ័យ → ព្យាយាមម្តងទៀតរហូតដល់ ៥ ជុំ (តិចៗម្តង រង់ចាំរវាងជុំ) មិនរំលងចោលទេ */
  /* V27.8.19: ឃ្លាក្នុង SRT ដែលមិនបានចូលជាការងារអាន (អត្ថបទទទេបន្ទាប់ពីសម្អាត) → អានពីអត្ថបទដើម (ដកតែ tag) */
  try{const have=new Set(J2.map(j=>j.q));
@@ -2582,7 +2591,7 @@ async function buildDub(btn){
  for(let rd=0;rd<5&&left.length;rd++){
   await __sleep(1200+rd*1300);
   const q=left.slice();left=[];let qi=0;
-  const W=Math.max(1,Math.min(rd<2?4:3,q.length));
+  const W=Math.max(1,Math.min(rd<2?8:5,q.length));
   await Promise.all(Array.from({length:W},async()=>{while(qi<q.length){const ji=q[qi++];btn.textContent=`🔁 ព្យាយាមឃ្លាដែលអានមិនបាន ${okJ.size}/${J2.length} • ជុំ ${rd+1} នៃ 5 • នៅសល់ ${Math.max(0,q.length-qi+1)} ឃ្លា`+(window.__zsfLastTtsErr?" • "+window.__zsfLastTtsErr:"");if(!(await one(ji)))left.push(ji)}}));
  }
  fail=left.length;
@@ -2593,7 +2602,7 @@ async function buildDub(btn){
  try{const L=ttsList(),nw=Date.now(),okN=L.filter(u=>!(__ttsH[u]&&__ttsH[u].until>nw)).length;const __R=window.__zsfReq||{};window.__zsfDubStatTxt=" • ⏱ "+Math.round((Date.now()-__t0all)/1000)+"វិ [រៀបចំ "+Math.round((__m1-__t0all)/1000)+" • អាន "+Math.round((__m2-__m1)/1000)+" • ព្យាយាមឡើងវិញ "+Math.round((Date.now()-__m2)/1000)+"] • សំណើ "+(__R.ok||0)+"/"+J2.length+"ឃ្លា (avg "+(__R.ok?Math.round(__R.ms/__R.ok):0)+"ms, 429×"+(__R.r429||0)+", timeout×"+(__R.to||0)+", err×"+(__R.err||0)+") • Server ល្អ "+okN+"/"+L.length}catch(_){}
  out.sort((a,b)=>a.q.s-b.q.s);
  let __sig="";try{__sig=zsfCueSig()}catch(_){}
- window.__zsfLastOut=out;return{out,fail,sped,total:J2.length,sig:__sig};
+ window.__zsfLastOut=out;window.__zsfDubTotalSec=Math.round((Date.now()-__t0all)/1000);window.__zsfDubTotal=J2.length;return{out,fail,sped,total:J2.length,sig:__sig};
 }
 /* កំណត់ពេលចាក់ ៖ ចាប់ផ្តើមត្រង់ពេល SRT; បើឃ្លាមុនមិនទាន់ចប់ រង់ចាំវាចប់សិន (មិនឱ្យជាន់គ្នា) ។ ពេលនិយាយ BGM/សំឡេងដើម = 0% ក្រៅពីនោះតាម slider */
 
@@ -2687,16 +2696,17 @@ function zsfSyncQC(){
  /* ៣) ជាន់ជាមួយតួផ្សេង */
  const s=out.slice().sort((a,b)=>(P.get(a.n)?P.get(a.n).at:a.q.s)-(P.get(b.n)?P.get(b.n).at:b.q.s));
  for(let i=1;i<s.length;i++){const a=P.get(s[i-1].n),b=P.get(s[i].n);if(a&&b&&s[i-1].slot!==s[i].slot&&b.at<a.end-.02)add(s[i].n,"ជាន់តួផ្សេង")}
- const rows=Array.from(rev.entries()).sort((a,b)=>a[0]-b[0]).map(e=>"#"+e[0]+" — "+e[1].join(" · "));
- const text="SYNC QC — "+out.length+" ឃ្លា · ត្រូវពិនិត្យ "+rows.length+(dup?" · ស្ទួន "+dup:"")+(bad?" · ខុសតួ "+bad:"")+"\n"+rows.join("\n");
+ const __f=x=>{const m=Math.floor(x/60),sc=x-m*60;return String(m).padStart(2,"0")+":"+sc.toFixed(1).padStart(4,"0")},__tm=k=>{const c=(typeof cues!=="undefined"?cues:[])[k-1];return c?" ["+__f(c.s)+"–"+__f(c.e)+"]":""};
+ const __ents=Array.from(rev.entries()).sort((a,b)=>a[0]-b[0]),rows=__ents.map(e=>"#"+e[0]+__tm(e[0])+" — "+e[1].join(" · ")),short=__ents.map(e=>"#"+e[0]+__tm(e[0]));
+ const text="SYNC QC — ឃ្លាដែលបានអាន "+out.length+"/"+(window.__zsfDubTotal||out.length)+" · មានបញ្ហា/ត្រូវពិនិត្យ "+rows.length+(dup?" · ស្ទួន "+dup:"")+(bad?" · ខុសតួ "+bad:"")+(window.__zsfDubTotalSec?" · ពេលសរុប "+window.__zsfDubTotalSec+"វិ":"")+"\n"+rows.join("\n");
  window.__zsfSyncReportText=text;
- return{text,review:rows.length,dup,bad,lines:Array.from(rev.keys()).sort((a,b)=>a-b)}}
+ return{text,review:rows.length,dup,bad,short,lines:Array.from(rev.keys()).sort((a,b)=>a-b)}}
 window.zsfSyncReport=function(){const r=zsfSyncQC();try{console.info(r.text)}catch(_){}return r.text};
 function zsfDubTag(){
  try{const r=zsfDubReport();if(!r.total)return "";const a=[];
   if(r.late)a.push("យឺត>0.3s "+r.late);if(r.lng)a.push("វែងលើសពេល "+r.lng);if(r.ovl)a.push("ជាន់ "+r.ovl);if(r.bsr)a.push("Sample rate ខុស "+r.bsr);
   try{console.info("[ZSF dub log] "+r.total+" ឃ្លា · "+(a.join(" · ")||"គ្មានបញ្ហា"));console.info(r.text)}catch(_){}
-  let __q="";try{const Q=zsfSyncQC();if(Q.review){__q=" • 🔍 ត្រូវពិនិត្យ "+Q.review+" ឃ្លា (#"+Q.lines.slice(0,10).join(",")+(Q.lines.length>10?"…":"")+")";try{console.info(Q.text)}catch(_){}}}catch(_){}
+  let __q="";try{const Q=zsfSyncQC();if(Q.review){__q=" • 🔍 ត្រូវពិនិត្យ "+Q.review+" ឃ្លា: "+Q.short.slice(0,4).join(", ")+(Q.short.length>4?" …":"")+" (បញ្ជីពេញ៖ zsfSyncReport())";try{console.info(Q.text)}catch(_){}}}catch(_){}
   return (a.length?" • ⚠ "+a.join(" • "):" • ✓ គ្មានឃ្លាយឺត/ជាន់")+__q+((window.__zsfTimebaseWarn&&window.__zsfTimebaseWarn.length)?" • ⚠ Time base: "+window.__zsfTimebaseWarn.length+" បញ្ហា (មើល LOG)":"")}catch(e){return ""}}
 function zsfTrimFade(buf,maxSec){try{const sr=buf.sampleRate,n=Math.max(1,Math.floor(maxSec*sr));if(n>=buf.length)return buf;const nb=new AudioBuffer({length:n,numberOfChannels:buf.numberOfChannels,sampleRate:sr});const fl=Math.min(n,Math.floor(.06*sr));for(let c=0;c<buf.numberOfChannels;c++){const src=buf.getChannelData(c),dst=nb.getChannelData(c);for(let i=0;i<n;i++)dst[i]=src[i];for(let i=0;i<fl;i++)dst[n-1-i]*=i/fl}return nb}catch(e){return buf}}
 function zsfPlaceItems(items){
@@ -9708,7 +9718,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.9.5";
+  var EMB="28.9.6";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
