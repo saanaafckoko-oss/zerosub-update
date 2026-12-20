@@ -1,4 +1,5 @@
 ><!DOCTYPE html>
+<!-- V28.9.14 : កាត់សំឡេង BGM — ជួសជុលសំឡេងដើមលេចចេញនៅបំណែកសំឡេងទីមួយ (០–៦០វិ): fxRenderWin បិទសំឡេងដើមតាំងពីដើម នៅពេលតំបន់និយាយចាប់ផ្តើមក្នុង ០.១៥វិ ដំបូងនៃបំណែក (ស្ដារការជួសជុល V27.8.13/V28.0.3 ដែល V28.9.5 ដកចេញ) -->
 <!-- V28.9.9 : កាត់ឃ្លាតាមចលនាមាត់ឱ្យច្បាស់ជាងមុន — ផ្អាកត្រូវ "ជ្រៅពិត" ≥0.35s · កន្លែងកាត់ក្នុងអត្ថបទ ចូលចិត្តសញ្ញាវណ្ណយុត្តិ ត្រូវនៅក្នុង 15% ពីសមាមាត្រពេលនិយាយ · មិនច្បាស់ = មិនកាត់ ហើយរាយម៉ោងឱ្យពិនិត្យ -->
 <!-- V28.9.8 : ជ្រើស SenseVoice = ដំណើរការឯករាជ្យទាំងស្រុង មិនហៅ Groq (គ្មាន fallback, គ្មានស្តារឃ្លាដោយ Groq, គ្មានប្តូរពេលម៉ោងវែង) · ធ្លាក់ត្រូវបង្ហាញកំហុស មិនលួចប្តូរ -->
 <!-- V28.9.7 : របាយការណ៍ចុងក្រោយ — ឃ្លាត្រូវពិនិត្យបង្ហាញម៉ោង [នាទី:វិនាទី] មិនស្មាន · ចំនួនឃ្លាអាន/សរុប · ពេលសរុប · កូដផ្សេងមិនប្តូរ -->
@@ -3016,7 +3017,7 @@ async function fxRenderWin(s0,s1,SR,bed,bedGain,plan,base,duck,zones){
  const ws=s0/SR,we=s1/SR,oc=new OfflineAudioContext(2,s1-s0,SR);
  const bg=oc.createGain(),bus=oc.createGain();bg.connect(oc.destination);bus.connect(oc.destination);
  const zs=duck?zsMergeZ((zones||[]).concat(zsfBgmGate()?[]:plan.map(x=>[x.st-.06,x.en+.06]))):[];
- let init=bedGain;for(const z of zs)if(z[0]<=ws&&ws<z[1])init=bedGain*zsDk();
+ let init=bedGain;for(const z of zs)if(z[0]-.15<=ws&&ws<z[1])init=bedGain*zsDk();
  bg.gain.setValueAtTime(init,0);
  if(bed){const bs=oc.createBufferSource();bs.buffer=bed;bs.connect(bg);bs.start(0,ws,we-ws)}
  for(const x of plan){
@@ -9728,7 +9729,7 @@ setInterval(function(){
    ដោយប៊ូតុង «ធ្វើបច្ចុប្បន្នភាព» (IndexedDB) ឬអត់។ បើមាន វាដំណើរការកំណែថ្មីនោះ បើអត់ ដំណើរការកំណែក្នុងឯកសារ។
    បើកំណែដែលបានទាញបរាជ័យ ២ ដង វាលុបវា ហើយត្រឡប់ទៅកំណែក្នុងឯកសារវិញដោយស្វ័យប្រវត្តិ។ */
 (function(){
-  var EMB="28.9.13";
+  var EMB="28.9.14";
   function newer(a,b){var x=String(a).split("."),y=String(b).split(".");for(var i=0;i<Math.max(x.length,y.length);i++){var p=parseInt(x[i]||0,10),q=parseInt(y[i]||0,10);if(p!==q)return p>q;}return false;}
   function tries(){try{return parseInt(localStorage.getItem("zsf_upd_try")||"0",10)||0}catch(e){return 0}}
   function setTries(n){try{if(n)localStorage.setItem("zsf_upd_try",String(n));else localStorage.removeItem("zsf_upd_try")}catch(e){}}
